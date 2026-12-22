@@ -1,0 +1,16 @@
+# Normalize line endings: LF in the repository, LF in the working tree on every platform.
+* text=auto eol=lf
+
+# Keep binary media untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.webm binary
+*.mp4 binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
