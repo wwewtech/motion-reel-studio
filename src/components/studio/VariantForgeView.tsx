@@ -1,0 +1,1061 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Code2,
+  Copy,
+  Download,
+  Image as ImageIcon,
+  Plus,
+  Search,
+  Sparkles,
+  Upload,
+  Wand2,
+  X,
+} from 'lucide-react';
+import {
+  buildIconSvgMarkup,
+  filterIconCatalog,
+  getStaticAssetUrl,
+  ICON_CATALOG,
+  type CatalogIconItem,
+  type CatalogOfficialVariant,
+} from '../../library/iconCatalog';
+import { CatalogIconRenderer } from './IconRenderer';
+
+interface VariantForgeViewProps {
+  initialItem?: CatalogIconItem | null;
+  initialVariantKey?: string | null;
+}
+
+type StylePresetId =
+  | 'raw'
+  | 'dark-glass'
+  | 'light-editorial'
+  | 'app-squircle'
+  | 'solid-brand'
+  | 'neon-ring'
+  | 'cli-pill'
+  | 'soft-tint'
+  | 'blueprint'
+  | 'orbit-circle'
+  | 'mono-white'
+  | 'mono-ink';
+
+interface StylePresetSpec {
+  id: StylePresetId;
+  title: string;
+  subtitle: string;
+  stageBg: 'dark' | 'light';
+  isWide?: boolean;
+}
+
+const STYLE_PRESETS: StylePresetSpec[] = [
+  { id: 'raw', title: 'Чистый SVG', subtitle: 'Исходный прозрачный вектор', stageBg: 'dark' },
+  {
+    id: 'dark-glass',
+    title: 'Dark Glass 3D',
+    subtitle: 'Стеклянный тайл (Reel 1)',
+    stageBg: 'dark',
+  },
+  {
+    id: 'light-editorial',
+    title: 'Light Editorial',
+    subtitle: 'Белая карточка с тенью (Reel 2)',
+    stageBg: 'light',
+  },
+  {
+    id: 'app-squircle',
+    title: 'macOS / iOS Squircle',
+    subtitle: 'Градиентная плитка приложения',
+    stageBg: 'dark',
+  },
+  {
+    id: 'solid-brand',
+    title: 'Solid Brand Fill',
+    subtitle: 'Белый глиф на бренд-фоне',
+    stageBg: 'dark',
+  },
+  {
+    id: 'neon-ring',
+    title: 'Neon Plasma Ring',
+    subtitle: 'Тёмное ядро + неоновое свечение',
+    stageBg: 'dark',
+  },
+  {
+    id: 'cli-pill',
+    title: 'CLI / Agent Pill',
+    subtitle: 'Стеклянный чип с подписью',
+    stageBg: 'dark',
+    isWide: true,
+  },
+  {
+    id: 'soft-tint',
+    title: 'Soft Tint Badge',
+    subtitle: 'Полупрозрачная плашка с кантом',
+    stageBg: 'dark',
+  },
+  {
+    id: 'blueprint',
+    title: 'Blueprint Outline',
+    subtitle: 'Техническая рамка-чертёж',
+    stageBg: 'dark',
+  },
+  {
+    id: 'orbit-circle',
+    title: 'Orbit Avatar Circle',
+    subtitle: 'Круглый бейдж для схем и орбит',
+    stageBg: 'dark',
+  },
+  {
+    id: 'mono-white',
+    title: 'Mono White',
+    subtitle: 'Белый силуэт для тёмных сцен',
+    stageBg: 'dark',
+  },
+  {
+    id: 'mono-ink',
+    title: 'Mono Ink',
+    subtitle: 'Тёмный силуэт для светлых сцен',
+    stageBg: 'light',
+  },
+];
+
+const ACCENT_PRESETS = [
+  '#ED8839',
+  '#1D63ED',
+  '#38BDF8',
+  '#22C55E',
+  '#A855F7',
+  '#EF4444',
+  '#F59E0B',
+  '#14B8A6',
+] as const;
+
+const FEATURED_SLUGS = [
+  'modern:minimax-code',
+  'modern:deepseek-harness',
+  'modern:orca-dev',
+  'lobe:claudecode',
+  'lobe:codex',
+  'lobe:opencode',
+  'modern:svgl-zed',
+  'modern:svgl-ghostty',
+  'modern:coderabbit',
+  'social:telegram-color',
+  'social:ru-vk',
+] as const;
+
+function sanitizeUserSvg(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed.includes('<svg') || !trimmed.includes('</svg>')) return null;
+  const cleaned = trimmed
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '');
+  if (!/viewBox=/i.test(cleaned)) {
+    return cleaned.replace(/<svg\b/i, '<svg viewBox="0 0 64 64"');
+  }
+  return cleaned;
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const clean = hex.replace(/^#/, '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  if (full.length !== 6) return { r: 237, g: 136, b: 57 };
+  return {
+    r: parseInt(full.slice(0, 2), 16) || 0,
+    g: parseInt(full.slice(2, 4), 16) || 0,
+    b: parseInt(full.slice(4, 6), 16) || 0,
+  };
+}
+
+/** Synthesizes a completely self-contained SVG file for any of the 12 studio styles */
+function buildCompositeSvg(
+  preset: StylePresetId,
+  innerSvgRaw: string,
+  accent: string,
+  radiusPct: number,
+  padPct: number,
+  pillLabel: string,
+  exportSize: number,
+): string {
+  const isPill = preset === 'cli-pill';
+  const w = isPill ? Math.round(exportSize * 2.4) : exportSize;
+  const h = isPill ? Math.round(exportSize * 0.72) : exportSize;
+  const r = preset === 'orbit-circle' ? h / 2 : Math.round((Math.min(w, h) * radiusPct) / 100);
+  const { r: ar, g: ag, b: ab } = hexToRgb(accent);
+
+  const encodedInner = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(innerSvgRaw)}`;
+  const padPx = Math.round((Math.min(w, h) * padPct) / 100);
+  const iconBox = Math.max(16, Math.min(w, h) - padPx * 2);
+  const iconX = isPill ? Math.round(h * 0.24) : Math.round((w - iconBox) / 2);
+  const iconY = isPill ? Math.round((h - iconBox * 0.78) / 2) : Math.round((h - iconBox) / 2);
+  const pillIconSz = Math.round(iconBox * 0.78);
+
+  const filterDef =
+    preset === 'solid-brand' || preset === 'mono-white'
+      ? `<filter id="monoW"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`
+      : preset === 'mono-ink'
+        ? `<filter id="monoB"><feColorMatrix type="matrix" values="0 0 0 0 0.067  0 0 0 0 0.075  0 0 0 0 0.094  0 0 0 1 0"/></filter>`
+        : '';
+
+  const imgFilterAttr =
+    preset === 'solid-brand' || preset === 'mono-white'
+      ? ' filter="url(#monoW)"'
+      : preset === 'mono-ink'
+        ? ' filter="url(#monoB)"'
+        : '';
+
+  let bgLayer = '';
+  let defsExtra = '';
+
+  if (preset === 'dark-glass') {
+    defsExtra = `<linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#252B37"/><stop offset="100%" stop-color="#14171F"/></linearGradient>`;
+    bgLayer = `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="${r}" fill="url(#dg)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>`;
+  } else if (preset === 'light-editorial') {
+    bgLayer = `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="${r}" fill="#FFFFFF" stroke="rgba(17,19,24,0.12)" stroke-width="2"/>`;
+  } else if (preset === 'app-squircle') {
+    defsExtra = `<linearGradient id="sq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(${ar},${ag},${ab},0.35)"/><stop offset="100%" stop-color="#111520"/></linearGradient>`;
+    bgLayer = `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="${r}" fill="url(#sq)" stroke="rgba(${ar},${ag},${ab},0.55)" stroke-width="2"/>`;
+  } else if (preset === 'solid-brand') {
+    bgLayer = `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${r}" fill="${accent}"/>`;
+  } else if (preset === 'neon-ring') {
+    defsExtra = `<filter id="glow"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="${accent}" flood-opacity="0.65"/></filter>`;
+    bgLayer = `<rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="${r}" fill="#0E1118" stroke="${accent}" stroke-width="2.5" filter="url(#glow)"/>`;
+  } else if (preset === 'cli-pill') {
+    bgLayer = `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="${Math.round(h / 2)}" fill="#161A24" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>`;
+  } else if (preset === 'soft-tint') {
+    bgLayer = `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="${r}" fill="rgba(${ar},${ag},${ab},0.16)" stroke="rgba(${ar},${ag},${ab},0.42)" stroke-width="2"/>`;
+  } else if (preset === 'blueprint') {
+    bgLayer = `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="${r}" fill="#10131A" stroke="rgba(${ar},${ag},${ab},0.75)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  } else if (preset === 'orbit-circle') {
+    bgLayer = `<circle cx="${w / 2}" cy="${h / 2}" r="${w / 2 - 3}" fill="#151923" stroke="${accent}" stroke-width="2.5"/>`;
+  }
+
+  const labelLayer = isPill
+    ? `<text x="${iconX + pillIconSz + Math.round(h * 0.18)}" y="${Math.round(h * 0.56)}" fill="#F5F7FA" font-family="Inter, system-ui, sans-serif" font-size="${Math.round(h * 0.31)}" font-weight="700" dominant-baseline="middle">${escapeXml(pillLabel)}</text>`
+    : '';
+
+  const imgEl = isPill
+    ? `<image href="${encodedInner}" x="${iconX}" y="${iconY}" width="${pillIconSz}" height="${pillIconSz}" preserveAspectRatio="xMidYMid meet"${imgFilterAttr}/>`
+    : `<image href="${encodedInner}" x="${iconX}" y="${iconY}" width="${iconBox}" height="${iconBox}" preserveAspectRatio="xMidYMid meet"${imgFilterAttr}/>`;
+
+  if (preset === 'raw') {
+    return innerSvgRaw;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${filterDef}${defsExtra}</defs>${bgLayer}${imgEl}${labelLayer}</svg>`;
+}
+
+function buildVariantJsx(
+  preset: StylePresetId,
+  item: CatalogIconItem,
+  variant: CatalogOfficialVariant | null,
+  accent: string,
+  pillLabel: string,
+): string {
+  const src = getStaticAssetUrl(
+    item,
+    preset !== 'light-editorial' && preset !== 'mono-ink',
+    variant,
+  );
+  const iconTag = src
+    ? `<img src="${src}" alt="${item.title}" className="w-8 h-8 object-contain${
+        preset === 'solid-brand' || preset === 'mono-white'
+          ? ' brightness-0 invert'
+          : preset === 'mono-ink'
+            ? ' brightness-0'
+            : ''
+      }" />`
+    : item.jsxUsage;
+
+  switch (preset) {
+    case 'raw':
+      return iconTag;
+    case 'dark-glass':
+      return `<div className="w-16 h-16 rounded-2xl bg-gradient-to-b from-[#252B37] to-[#14171F] border border-white/15 shadow-xl flex items-center justify-center">${iconTag}</div>`;
+    case 'light-editorial':
+      return `<div className="w-16 h-16 rounded-2xl bg-white border border-black/10 shadow-lg flex items-center justify-center">${iconTag}</div>`;
+    case 'app-squircle':
+      return `<div className="w-16 h-16 rounded-[22%] border flex items-center justify-center shadow-xl" style={{ background: 'linear-gradient(135deg, ${accent}55, #111520)', borderColor: '${accent}88' }}>${iconTag}</div>`;
+    case 'solid-brand':
+      return `<div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg" style={{ backgroundColor: '${accent}' }}>${iconTag}</div>`;
+    case 'neon-ring':
+      return `<div className="w-16 h-16 rounded-2xl bg-[#0E1118] border-2 flex items-center justify-center" style={{ borderColor: '${accent}', boxShadow: '0 0 24px ${accent}77' }}>${iconTag}</div>`;
+    case 'cli-pill':
+      return `<div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#161A24] border border-white/15 shadow-lg">${iconTag}<span className="text-sm font-bold text-white">${pillLabel}</span></div>`;
+    case 'soft-tint':
+      return `<div className="w-16 h-16 rounded-2xl border flex items-center justify-center" style={{ backgroundColor: '${accent}26', borderColor: '${accent}66' }}>${iconTag}</div>`;
+    case 'blueprint':
+      return `<div className="w-16 h-16 rounded-2xl bg-[#10131A] border border-dashed flex items-center justify-center" style={{ borderColor: '${accent}' }}>${iconTag}</div>`;
+    case 'orbit-circle':
+      return `<div className="w-16 h-16 rounded-full bg-[#151923] border-2 flex items-center justify-center shadow-lg" style={{ borderColor: '${accent}' }}>${iconTag}</div>`;
+    case 'mono-white':
+    case 'mono-ink':
+      return iconTag;
+  }
+}
+
+export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
+  initialItem = null,
+  initialVariantKey = null,
+}) => {
+  const defaultItem =
+    initialItem ?? ICON_CATALOG.find((i) => i.id === 'modern:deepseek-harness') ?? ICON_CATALOG[0];
+
+  const [selectedItem, setSelectedItem] = useState<CatalogIconItem>(defaultItem);
+  const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(
+    initialVariantKey ?? defaultItem.officialVariants?.[0]?.key ?? null,
+  );
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showPicker, setShowPicker] = useState<boolean>(false);
+
+  // Custom SVG uploader state
+  const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [customName, setCustomName] = useState<string>('');
+  const [customSvgInput, setCustomSvgInput] = useState<string>('');
+  const [customError, setCustomError] = useState<string>('');
+
+  // Customization controls
+  const [accent, setAccent] = useState<string>(defaultItem.hex ? `#${defaultItem.hex}` : '#ED8839');
+  const [radiusPct, setRadiusPct] = useState<number>(24);
+  const [padPct, setPadPct] = useState<number>(22);
+  const [exportSize, setExportSize] = useState<number>(256);
+  const [pillLabel, setPillLabel] = useState<string>(defaultItem.title);
+  const [rawSvgCache, setRawSvgCache] = useState<string>('');
+  const [feedbackId, setFeedbackId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialItem) {
+      setSelectedItem(initialItem);
+      setSelectedVariantKey(initialVariantKey ?? initialItem.officialVariants?.[0]?.key ?? null);
+      setPillLabel(initialItem.title);
+      if (initialItem.hex) setAccent(`#${initialItem.hex}`);
+    }
+  }, [initialItem, initialVariantKey]);
+
+  const activeVariant = useMemo<CatalogOfficialVariant | null>(() => {
+    if (!selectedItem.officialVariants || selectedItem.officialVariants.length === 0) {
+      return null;
+    }
+    return (
+      selectedItem.officialVariants.find((v) => v.key === selectedVariantKey) ??
+      selectedItem.officialVariants[0]
+    );
+  }, [selectedItem, selectedVariantKey]);
+
+  const monoPreferredVariant = useMemo<CatalogOfficialVariant | null>(() => {
+    if (!selectedItem.officialVariants || selectedItem.officialVariants.length === 0) {
+      return activeVariant;
+    }
+    if (activeVariant?.isMono) return activeVariant;
+    const monoIcon = selectedItem.officialVariants.find((v) => v.isMono && !v.isWordmark);
+    return monoIcon ?? activeVariant;
+  }, [selectedItem, activeVariant]);
+
+  // Load raw SVG text for standalone SVG & PNG export
+  useEffect(() => {
+    let cancelled = false;
+    const loadSvg = async () => {
+      if (selectedItem.source === 'custom' && selectedItem.customSvgText) {
+        setRawSvgCache(selectedItem.customSvgText);
+        return;
+      }
+      const staticUrl = getStaticAssetUrl(selectedItem, false, activeVariant);
+      if (staticUrl) {
+        try {
+          const res = await fetch(staticUrl);
+          if (res.ok) {
+            const text = await res.text();
+            if (!cancelled) setRawSvgCache(text);
+            return;
+          }
+        } catch {
+          // fallback below
+        }
+      }
+      if (!cancelled) {
+        setRawSvgCache(buildIconSvgMarkup(selectedItem, 64, true, activeVariant));
+      }
+    };
+    void loadSvg();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedItem, activeVariant]);
+
+  const searchHits = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return FEATURED_SLUGS.map((id) => ICON_CATALOG.find((i) => i.id === id)).filter(
+        Boolean,
+      ) as CatalogIconItem[];
+    }
+    return filterIconCatalog(ICON_CATALOG, searchQuery, 'all').slice(0, 18);
+  }, [searchQuery]);
+
+  const handleSelectItem = (item: CatalogIconItem) => {
+    setSelectedItem(item);
+    setSelectedVariantKey(item.officialVariants?.[0]?.key ?? null);
+    setPillLabel(item.title);
+    if (item.hex) setAccent(`#${item.hex}`);
+    setShowPicker(false);
+  };
+
+  const handleCreateCustomSvg = () => {
+    const clean = sanitizeUserSvg(customSvgInput);
+    if (!clean) {
+      setCustomError('Вставьте корректный SVG-код, содержащий тег <svg>...</svg>.');
+      return;
+    }
+    const title = customName.trim() || 'Мой логотип';
+    const customItem: CatalogIconItem = {
+      id: `custom:${Date.now()}`,
+      slug: title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-'),
+      title,
+      category: 'agents',
+      source: 'custom',
+      sourceLabel: 'Пользовательский SVG',
+      tags: title.toLowerCase(),
+      customSvgText: clean,
+      jsxImport: '// Пользовательский SVG',
+      jsxUsage: clean,
+    };
+    setSelectedItem(customItem);
+    setSelectedVariantKey(null);
+    setPillLabel(title);
+    setCustomError('');
+    setShowCustomModal(false);
+  };
+
+  const handleUploadFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const txt = typeof reader.result === 'string' ? reader.result : '';
+      setCustomSvgInput(txt);
+      if (!customName.trim()) {
+        setCustomName(file.name.replace(/\.svg$/i, ''));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const flashFeedback = (key: string) => {
+    setFeedbackId(key);
+    window.setTimeout(() => {
+      setFeedbackId((prev) => (prev === key ? null : prev));
+    }, 1500);
+  };
+
+  const getPresetSvg = (presetId: StylePresetId) => {
+    const base = rawSvgCache || buildIconSvgMarkup(selectedItem, 64, true, activeVariant);
+    return buildCompositeSvg(
+      presetId,
+      base,
+      accent,
+      radiusPct,
+      padPct,
+      pillLabel || selectedItem.title,
+      exportSize,
+    );
+  };
+
+  const handleCopySvg = (presetId: StylePresetId) => {
+    const svg = getPresetSvg(presetId);
+    void navigator.clipboard?.writeText(svg).catch(() => {});
+    flashFeedback(`${presetId}:svg`);
+  };
+
+  const handleCopyJsx = (presetId: StylePresetId) => {
+    const jsx = buildVariantJsx(
+      presetId,
+      selectedItem,
+      activeVariant,
+      accent,
+      pillLabel || selectedItem.title,
+    );
+    void navigator.clipboard?.writeText(jsx).catch(() => {});
+    flashFeedback(`${presetId}:jsx`);
+  };
+
+  const handleDownloadSvg = (presetId: StylePresetId) => {
+    const svg = getPresetSvg(presetId);
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedItem.slug}-${presetId}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    flashFeedback(`${presetId}:dl-svg`);
+  };
+
+  const handleDownloadPng = (presetId: StylePresetId) => {
+    const svg = getPresetSvg(presetId);
+    const isPill = presetId === 'cli-pill';
+    const w = isPill ? exportSize * 2.4 : exportSize;
+    const h = isPill ? exportSize * 0.72 : exportSize;
+    const img = new window.Image();
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * 2);
+      canvas.height = Math.round(h * 2);
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0, w, h);
+        const pngUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = `${selectedItem.slug}-${presetId}@2x.png`;
+        a.click();
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+    flashFeedback(`${presetId}:dl-png`);
+  };
+
+  const renderLiveVariant = (preset: StylePresetSpec) => {
+    const innerPad = `${Math.max(8, Math.round(padPct * 0.45))}px`;
+    const rStyle = preset.id === 'orbit-circle' ? '9999px' : `${radiusPct}%`;
+    const iconSz = preset.id === 'cli-pill' ? 24 : 38;
+
+    switch (preset.id) {
+      case 'raw':
+        return (
+          <CatalogIconRenderer
+            item={selectedItem}
+            size={48}
+            darkSurface={true}
+            variant={activeVariant}
+            allowWideWordmark={true}
+          />
+        );
+      case 'dark-glass':
+        return (
+          <div
+            style={{ borderRadius: rStyle, padding: innerPad }}
+            className="w-[84px] h-[84px] bg-gradient-to-b from-[#252B37] to-[#14171F] border border-white/[0.16] shadow-[0_14px_30px_rgba(0,0,0,0.55)] flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'light-editorial':
+        return (
+          <div
+            style={{ borderRadius: rStyle, padding: innerPad }}
+            className="w-[84px] h-[84px] bg-white border border-black/[0.1] shadow-[0_12px_28px_rgba(15,23,42,0.16)] flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={false}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'app-squircle':
+        return (
+          <div
+            style={{
+              borderRadius: rStyle,
+              padding: innerPad,
+              background: `linear-gradient(135deg, ${accent}55 0%, #111520 100%)`,
+              borderColor: `${accent}88`,
+            }}
+            className="w-[84px] h-[84px] border shadow-[0_16px_32px_rgba(0,0,0,0.5)] flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'solid-brand':
+        return (
+          <div
+            style={{ borderRadius: rStyle, padding: innerPad, backgroundColor: accent }}
+            className="w-[84px] h-[84px] shadow-[0_14px_30px_rgba(0,0,0,0.45)] flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={monoPreferredVariant}
+              forceMono="white"
+            />
+          </div>
+        );
+      case 'neon-ring':
+        return (
+          <div
+            style={{
+              borderRadius: rStyle,
+              padding: innerPad,
+              borderColor: accent,
+              boxShadow: `0 0 28px ${accent}66, inset 0 0 14px ${accent}22`,
+            }}
+            className="w-[84px] h-[84px] bg-[#0D1017] border-2 flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'cli-pill':
+        return (
+          <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#161A24] border border-white/[0.16] shadow-xl max-w-[240px]">
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={22}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+            <span className="text-[13px] font-bold text-[#F5F7FA] truncate">
+              {pillLabel || selectedItem.title}
+            </span>
+          </div>
+        );
+      case 'soft-tint':
+        return (
+          <div
+            style={{
+              borderRadius: rStyle,
+              padding: innerPad,
+              backgroundColor: `${accent}24`,
+              borderColor: `${accent}66`,
+            }}
+            className="w-[84px] h-[84px] border flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'blueprint':
+        return (
+          <div
+            style={{ borderRadius: rStyle, padding: innerPad, borderColor: `${accent}BB` }}
+            className="w-[84px] h-[84px] bg-[#10131A] border-[1.5px] border-dashed flex items-center justify-center"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'orbit-circle':
+        return (
+          <div
+            style={{ borderColor: accent }}
+            className="w-[84px] h-[84px] rounded-full bg-[#151923] border-2 shadow-xl flex items-center justify-center p-3"
+          >
+            <CatalogIconRenderer
+              item={selectedItem}
+              size={iconSz}
+              darkSurface={true}
+              variant={activeVariant}
+            />
+          </div>
+        );
+      case 'mono-white':
+        return (
+          <CatalogIconRenderer
+            item={selectedItem}
+            size={48}
+            darkSurface={true}
+            variant={monoPreferredVariant}
+            forceMono="white"
+            allowWideWordmark={true}
+          />
+        );
+      case 'mono-ink':
+        return (
+          <CatalogIconRenderer
+            item={selectedItem}
+            size={48}
+            darkSurface={false}
+            variant={monoPreferredVariant}
+            forceMono="black"
+            allowWideWordmark={true}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="space-y-5 pb-8">
+      {/* Top Control Studio Panel */}
+      <div className="rounded-2xl bg-[#12151d] border border-white/[0.09] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Active Base Icon Summary + Switcher */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#181d28] border border-white/[0.12] flex items-center justify-center shrink-0">
+              <CatalogIconRenderer
+                item={selectedItem}
+                size={34}
+                darkSurface={true}
+                variant={activeVariant}
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base font-bold text-[#F5F7FA] truncate">
+                  {selectedItem.title}
+                </h2>
+                <span className="text-[11px] font-mono text-[#ED8839]">12 видео-вариантов</span>
+              </div>
+              <p className="text-xs text-[#8E95A3] truncate mt-0.5">
+                {selectedItem.sourceLabel ?? selectedItem.source} · Экспорт в чистый SVG, 2x PNG и
+                JSX
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowPicker((p) => !p)}
+              className="px-3.5 py-2 rounded-xl bg-[#1a1f2b] hover:bg-[#232a39] border border-white/[0.1] text-xs font-semibold text-[#F5F7FA] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Search size={14} />
+              <span>Сменить иконку ({ICON_CATALOG.length.toLocaleString('ru-RU')})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCustomModal((p) => !p)}
+              className="px-3.5 py-2 rounded-xl bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Добавить свой SVG</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Inline Icon Picker */}
+        {showPicker && (
+          <div className="rounded-xl bg-[#0e1017] border border-white/[0.1] p-3.5 space-y-3">
+            <div className="relative">
+              <Search
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737B8C]"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Поиск по 1 700+ иконкам: MiniMax, DeepSeek, Orca, Zed, Ghostty, Claude, VK, Telegram..."
+                className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#151821] border border-white/[0.1] focus:border-[#ED8839]/70 focus:outline-none text-xs text-[#F5F7FA]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8E95A3] hover:text-white cursor-pointer"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+              {searchHits.map((hit) => (
+                <button
+                  key={hit.id}
+                  type="button"
+                  onClick={() => handleSelectItem(hit)}
+                  className={`p-2 rounded-lg border text-left flex items-center gap-2 cursor-pointer transition-colors ${
+                    hit.id === selectedItem.id
+                      ? 'bg-[#1d2330] border-[#ED8839]'
+                      : 'bg-[#141720] border-white/[0.07] hover:border-white/[0.2]'
+                  }`}
+                >
+                  <CatalogIconRenderer item={hit} size={20} darkSurface={true} />
+                  <span className="text-[11px] font-medium text-[#E5E9F0] truncate">
+                    {hit.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Custom SVG Upload / Paste Drawer */}
+        {showCustomModal && (
+          <div className="rounded-xl bg-[#0e1017] border border-[#ED8839]/40 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#F5F7FA] inline-flex items-center gap-1.5">
+                <Upload size={14} className="text-[#ED8839]" />
+                Загрузите .svg файл или вставьте SVG-код любого нового инструмента
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowCustomModal(false)}
+                className="text-[#8E95A3] hover:text-white cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5">
+              <input
+                type="text"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Название инструмента (например, My Agent CLI)"
+                className="h-9 px-3 rounded-lg bg-[#151821] border border-white/[0.1] text-xs text-[#F5F7FA]"
+              />
+              <label className="px-3.5 h-9 rounded-lg bg-[#1b202c] hover:bg-[#232a39] border border-white/[0.1] text-xs font-semibold text-[#E5E9F0] inline-flex items-center gap-1.5 cursor-pointer">
+                <Upload size={13} />
+                <span>Файл .svg</span>
+                <input
+                  type="file"
+                  accept=".svg,image/svg+xml"
+                  onChange={handleUploadFile}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            <textarea
+              value={customSvgInput}
+              onChange={(e) => setCustomSvgInput(e.target.value)}
+              rows={3}
+              placeholder='<svg viewBox="0 0 24 24" ...>...</svg>'
+              className="w-full p-2.5 rounded-lg bg-[#151821] border border-white/[0.1] font-mono text-[11px] text-[#D8DEE9]"
+            />
+            {customError && <div className="text-xs text-[#F87171]">{customError}</div>}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleCreateCustomSvg}
+                className="px-4 py-1.5 rounded-lg bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold cursor-pointer"
+              >
+                Сгенерировать 12 вариантов
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Official SVG Source Variants Switcher (if item has multiple official SVGs) */}
+        {selectedItem.officialVariants && selectedItem.officialVariants.length > 1 && (
+          <div className="flex items-center gap-2 flex-wrap pt-1 border-t border-white/[0.06]">
+            <span className="text-[11px] font-semibold text-[#8E95A3] inline-flex items-center gap-1">
+              <Sparkles size={12} className="text-[#ED8839]" />
+              Официальные исходники ({selectedItem.officialVariants.length}):
+            </span>
+            {selectedItem.officialVariants.map((v) => {
+              const active = activeVariant?.key === v.key;
+              return (
+                <button
+                  key={v.key}
+                  type="button"
+                  onClick={() => setSelectedVariantKey(v.key)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[#ED8839] text-[#111317]'
+                      : 'bg-[#181c26] text-[#A8B0BF] hover:text-white border border-white/[0.08]'
+                  }`}
+                >
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Customization Controls: Accent, Radius, Padding, Size, Pill Label */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-2 border-t border-white/[0.06]">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#8E95A3] block">
+              Акцентный цвет ({accent})
+            </label>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {ACCENT_PRESETS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setAccent(c)}
+                  aria-label={`Цвет ${c}`}
+                  className={`w-5 h-5 rounded-md cursor-pointer border ${
+                    accent.toLowerCase() === c.toLowerCase()
+                      ? 'border-white scale-110'
+                      : 'border-white/20'
+                  }`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+              <input
+                type="color"
+                value={accent}
+                onChange={(e) => setAccent(e.target.value)}
+                aria-label="Свой цвет"
+                className="w-6 h-6 rounded bg-transparent border border-white/20 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#8E95A3] flex justify-between">
+              <span>Скругление углов</span>
+              <span className="font-mono text-[#D8DEE9]">{radiusPct}%</span>
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={50}
+              value={radiusPct}
+              onChange={(e) => setRadiusPct(Number(e.target.value))}
+              className="w-full accent-[#ED8839]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#8E95A3] flex justify-between">
+              <span>Отступ внутри плитки</span>
+              <span className="font-mono text-[#D8DEE9]">{padPct}%</span>
+            </label>
+            <input
+              type="range"
+              min={10}
+              max={34}
+              value={padPct}
+              onChange={(e) => setPadPct(Number(e.target.value))}
+              className="w-full accent-[#ED8839]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#8E95A3] block">
+              Подпись CLI-чипа и размер PNG
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={pillLabel}
+                onChange={(e) => setPillLabel(e.target.value)}
+                className="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#171b24] border border-white/[0.1] text-xs text-[#F5F7FA]"
+              />
+              <select
+                value={exportSize}
+                onChange={(e) => setExportSize(Number(e.target.value))}
+                aria-label="Размер экспорта"
+                className="h-8 px-2 rounded-lg bg-[#171b24] border border-white/[0.1] text-xs font-mono text-[#D8DEE9]"
+              >
+                <option value={64}>64px</option>
+                <option value={128}>128px</option>
+                <option value={256}>256px</option>
+                <option value={512}>512px</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 12 Live Generated Variants Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        {STYLE_PRESETS.map((preset) => (
+          <article
+            key={preset.id}
+            className="rounded-2xl bg-[#12151c] border border-white/[0.08] overflow-hidden flex flex-col"
+          >
+            <div
+              className={`h-[144px] flex items-center justify-center p-4 border-b border-white/[0.06] ${
+                preset.stageBg === 'light' ? 'bg-[#F3F5F8]' : 'bg-[#0c0e13] mg-stage-grid'
+              }`}
+            >
+              {renderLiveVariant(preset)}
+            </div>
+            <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[13px] font-bold text-[#F5F7FA]">{preset.title}</h3>
+                  <Wand2 size={12} className="text-[#ED8839] shrink-0" />
+                </div>
+                <p className="text-[11px] text-[#8E95A3] mt-0.5">{preset.subtitle}</p>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-white/[0.06]">
+                <button
+                  type="button"
+                  onClick={() => handleCopySvg(preset.id)}
+                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  title="Копировать SVG"
+                >
+                  {feedbackId === `${preset.id}:svg` ? (
+                    <Check size={11} className="text-[#76C88C]" />
+                  ) : (
+                    <Copy size={11} />
+                  )}
+                  <span>SVG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadSvg(preset.id)}
+                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  title="Скачать .svg"
+                >
+                  <Download size={11} />
+                  <span>.svg</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPng(preset.id)}
+                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  title="Скачать PNG @2x"
+                >
+                  <ImageIcon size={11} />
+                  <span>PNG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyJsx(preset.id)}
+                  className="py-1.5 rounded-md bg-[#ED8839]/20 hover:bg-[#ED8839]/35 text-[10.5px] font-bold text-[#F5A864] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  title="Копировать React JSX"
+                >
+                  {feedbackId === `${preset.id}:jsx` ? (
+                    <Check size={11} className="text-[#76C88C]" />
+                  ) : (
+                    <Code2 size={11} />
+                  )}
+                  <span>JSX</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,21 @@
+# Build output
+dist/
+coverage/
+
+# Vendored icon & logo assets
+public/assets/lobe-icons/
+public/assets/logo-history/
+public/assets/ecosystem-icons/
+public/assets/leaders/
+public/assets/modern-ai/
+public/assets/social-icons/
+
+# Generated data extracts
+src/library/brandIconsData.ts
+src/library/lucideIconsData.ts
+src/library/lobeIconsData.ts
+src/library/logoHistoryData.ts
+src/library/ecosystemIconsData.ts
+src/library/modernAiIconsData.ts
+src/library/socialIconsData.ts
+src/library/techLeadersData.ts
