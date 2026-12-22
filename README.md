@@ -15,6 +15,22 @@
 
 ---
 
+## Скриншоты
+
+| Плеер с покадровым таймлайном | Сравнение 1:1 с оригиналом |
+| --- | --- |
+| ![Плеер](docs/screenshots/player.png) | ![Сравнение 1:1](docs/screenshots/compare-1x1.png) |
+
+| Все сцены ролика | Библиотека компонентов |
+| --- | --- |
+| ![Сцены](docs/screenshots/scenes.png) | ![Компоненты](docs/screenshots/library-components.png) |
+
+Пак иконок: 1925 брендов и иконок, 3832 SVG-варианта, 609 эр логотипов в 195 историях.
+
+![Пак иконок](docs/screenshots/library-icons.png)
+
+---
+
 ## Что это
 
 Motion Reel Studio — не видеоредактор, а **инструмент для реконструкции motion-графики
