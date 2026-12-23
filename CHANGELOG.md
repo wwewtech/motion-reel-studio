@@ -19,6 +19,9 @@
   `library-openui.png`.
 - `tools/capture-screenshots.mjs` умеет снимать с DPR 2 и ждать загрузку изображений
   (ленивые и удалённые постеры Open UI), не блокируясь на картинках ниже fold.
+- **Демо для README**: 10 секунд `neon-audit` (1080×1920 @ 60 fps, звук) отрендерены
+  настоящим `npm run render`; в `docs/demo/` лежат MP4 и GIF-превью, а `npm run demo`
+  пересобирает оба файла.
 
 ### Изменено
 
