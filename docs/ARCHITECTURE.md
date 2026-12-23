@@ -82,6 +82,22 @@ Cue срабатывает только при движении времени �
 `public/assets/agent-component-manifest.json`, который отдаётся агентам.
 Тест сверяет, что манифест и реестр не разошлись.
 
+### Open UI — внешний каталог, а не копия
+
+`public/assets/open-ui/catalog.json` — компактный индекс 2 475 записей
+(2 177 роликов приложений, 99 сайтов, 199 motion-роликов), собранный из
+`library/index/{shots,appsites,motion}.json` коммита `e12565d5`. Медиа, описания и
+гиды не вендорятся: постеры и MP4 грузятся с CDN Open UI по ссылкам из индекса, гид
+открывается с raw.githubusercontent.com. В индексе только фактические поля:
+`ref`, `section`, `title`, `app`, `category`, `tags`, `poster`, `video`, `duration`, `size`.
+
+`src/library/openUiCatalog.ts` — чистые функции: `parseOpenUiCatalog`,
+`filterOpenUi` (AND по словам, фильтры по разделу/категории/тегу), `countOpenUiFacet`,
+`openUiGuideUrl`. Компонент `OpenUiView` мемоизирует загрузку, показывает ошибку
+с кнопкой повтора, пагинацию по 48 и диалог с видео (Esc/клик по фону закрывают).
+Тест `openUiCatalog.test.ts` сверяет закреплённый коммит и полноту индекса.
+Лицензия upstream не заявлена — см. [open-ui.md](open-ui.md) и [ASSETS.md](ASSETS.md).
+
 ## Стек
 
 | Слой              | Технология                                        |

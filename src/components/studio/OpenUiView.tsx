@@ -1,0 +1,401 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ExternalLink, Play, Search, Tag, X } from 'lucide-react';
+import {
+  countOpenUiFacet,
+  filterOpenUi,
+  formatOpenUiDuration,
+  loadOpenUiCatalog,
+  openUiGuideUrl,
+  type OpenUiCatalog,
+  type OpenUiEntry,
+  type OpenUiSection,
+} from '../../library/openUiCatalog';
+
+const SECTIONS: { id: OpenUiSection | 'all'; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'shots', label: 'Экраны приложений' },
+  { id: 'appsites', label: 'Сайты' },
+  { id: 'motion', label: 'Motion-ролики' },
+];
+
+const PAGE_SIZE = 48;
+
+let cachedCatalog: Promise<OpenUiCatalog> | null = null;
+
+function getCatalog(): Promise<OpenUiCatalog> {
+  if (!cachedCatalog) {
+    cachedCatalog = loadOpenUiCatalog().catch((error) => {
+      cachedCatalog = null;
+      throw error;
+    });
+  }
+  return cachedCatalog;
+}
+
+/** Open UI is a remote library; a failed load must be retryable. */
+export const OpenUiView: React.FC = () => {
+  const [catalog, setCatalog] = useState<OpenUiCatalog | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState('');
+  const [section, setSection] = useState<OpenUiSection | 'all'>('all');
+  const [category, setCategory] = useState('');
+  const [tag, setTag] = useState('');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [active, setActive] = useState<OpenUiEntry | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError(null);
+    getCatalog()
+      .then((loaded) => {
+        if (!cancelled) setCatalog(loaded);
+      })
+      .catch((reason: unknown) => {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : 'Неизвестная ошибка');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+
+  // Escape closes the detail dialog.
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active]);
+
+  const filtered = useMemo(
+    () => (catalog ? filterOpenUi(catalog.entries, { query, section, category, tag }) : []),
+    [catalog, query, section, category, tag],
+  );
+
+  const categories = useMemo(
+    () => (catalog ? countOpenUiFacet(catalog.entries, 'category') : []),
+    [catalog],
+  );
+  const tags = useMemo(
+    () => (catalog ? countOpenUiFacet(catalog.entries, 'tag').slice(0, 24) : []),
+    [catalog],
+  );
+
+  // A filter change should not leave the page on the old scroll position.
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [query, section, category, tag]);
+
+  const hasFilters = Boolean(query || section !== 'all' || category || tag);
+  const resetFilters = () => {
+    setQuery('');
+    setSection('all');
+    setCategory('');
+    setTag('');
+    setVisible(PAGE_SIZE);
+  };
+
+  if (!catalog && !error) {
+    return <p className="text-ui text-ink-muted py-16 text-center">Загружаем Open UI…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-lg bg-surface px-6 py-12 text-center">
+        <p className="text-body text-ink">Каталог Open UI не загрузился</p>
+        <p className="text-ui text-ink-muted mt-1.5">{error}</p>
+        <button
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+          className="btn btn--ghost mt-4"
+        >
+          Повторить
+        </button>
+      </div>
+    );
+  }
+
+  if (!catalog) return null;
+
+  const shown = filtered.slice(0, visible);
+
+  return (
+    <div className="space-y-5 min-w-0">
+      <p className="text-ui text-ink-muted max-w-3xl">
+        <span className="text-ink">{catalog.entries.length}</span> разобранных взаимодействий из{' '}
+        {catalog.counts.shots} роликов приложений, {catalog.counts.appsites} сайтов и{' '}
+        {catalog.counts.motion} motion-роликов. Карточка открывает запись, гид и оригинал — каталог
+        ссылается на Open UI, а не копирует его.
+      </p>
+
+      {/* Search */}
+      <div className="relative">
+        <Search
+          size={16}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
+        />
+        <input
+          type="text"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setVisible(PAGE_SIZE);
+          }}
+          placeholder="Поиск по приложению, названию или тегу: Bevel, onboarding, carousel, swipe…"
+          aria-label="Поиск по Open UI"
+          className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setVisible(PAGE_SIZE);
+            }}
+            aria-label="Очистить поиск"
+            className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
+      {/* Section + category */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="segment flex-wrap self-start" role="group" aria-label="Раздел Open UI">
+            {SECTIONS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={section === item.id}
+                onClick={() => {
+                  setSection(item.id);
+                  setVisible(PAGE_SIZE);
+                }}
+                className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <label className="flex items-center gap-2 text-ui text-ink-faint">
+            <span>Категория</span>
+            <select
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value);
+                setVisible(PAGE_SIZE);
+              }}
+              className="h-9 rounded-sm bg-surface border border-line px-2 text-ui text-ink"
+            >
+              <option value="">Все категории</option>
+              {categories.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.value} ({item.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="text-ui text-ink-faint inline-flex items-center gap-1.5">
+            <Tag size={13} />
+            Теги
+          </span>
+          {tags.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={tag === item.value}
+              onClick={() => {
+                setTag(tag === item.value ? '' : item.value);
+                setVisible(PAGE_SIZE);
+              }}
+              className={`text-ui px-2 py-1 rounded-xs transition-colors ${
+                tag === item.value ? 'bg-raised text-ink' : 'text-ink-faint hover:text-ink'
+              }`}
+            >
+              {item.value}
+              <span className="font-mono tnum text-micro text-ink-faint ml-1">{item.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-ui text-ink-muted">
+        <p>
+          Показано <span className="font-mono tnum text-ink">{shown.length}</span> из{' '}
+          <span className="font-mono tnum text-ink">{filtered.length}</span>
+          {hasFilters && (
+            <>
+              {' '}
+              · фильтр:{' '}
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-ink underline underline-offset-2"
+              >
+                сбросить
+              </button>
+            </>
+          )}
+        </p>
+        <span className="text-micro text-ink-faint">
+          Источник каталога:{' '}
+          <span className="font-mono">{catalog.source.replace('https://github.com/', '')}</span>
+        </span>
+      </div>
+
+      {/* Grid */}
+      {filtered.length === 0 ? (
+        <div className="rounded-lg bg-surface px-6 py-14 text-center">
+          <p className="text-body text-ink">Ничего не найдено</p>
+          <p className="text-ui text-ink-muted mt-1.5">
+            Попробуйте другое слово или сбросьте фильтры.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-4">
+          {shown.map((entry) => (
+            <button
+              key={entry.ref}
+              type="button"
+              onClick={() => setActive(entry)}
+              aria-label={`${entry.title} — ${entry.app}`}
+              className="group text-left rounded-lg bg-surface overflow-hidden flex flex-col transition-colors hover:bg-raised focus-visible:outline-offset-2"
+            >
+              <span className="relative block aspect-square w-full bg-ground overflow-hidden">
+                <img
+                  src={entry.poster}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <span className="absolute bottom-2 right-2 h-7 w-7 rounded-sm bg-ground/85 text-ink inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Play size={13} />
+                </span>
+              </span>
+              <span className="p-2.5 min-w-0">
+                <span className="block text-micro text-ink-faint truncate">{entry.app}</span>
+                <span className="block text-ui text-ink leading-snug line-clamp-2 mt-0.5">
+                  {entry.title}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {visible < filtered.length && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setVisible((n) => n + PAGE_SIZE)}
+            className="btn btn--ghost"
+          >
+            Показать ещё {Math.min(PAGE_SIZE, filtered.length - visible)}
+          </button>
+        </div>
+      )}
+
+      {/* Detail dialog */}
+      {active && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={active.title}
+          className="fixed inset-0 z-50 bg-ground/80 grid place-items-center p-4 sm:p-8"
+          onClick={() => setActive(null)}
+        >
+          <div
+            className="w-full max-w-[720px] max-h-[88vh] overflow-y-auto studio-scroll rounded-lg bg-surface border border-line"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 p-4 border-b border-line">
+              <div className="min-w-0">
+                <p className="text-ui text-ink-faint">{active.app}</p>
+                <h3 className="text-title font-semibold text-ink mt-0.5">{active.title}</h3>
+                <p className="text-micro text-ink-faint mt-1.5 font-mono">
+                  #{active.ref}
+                  {active.category ? ` · ${active.category}` : ''}
+                  {active.size ? ` · ${active.size}` : ''}
+                  {active.duration ? ` · ${formatOpenUiDuration(active.duration)}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                aria-label="Закрыть"
+                className="btn btn--icon shrink-0"
+                autoFocus
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-4">
+              <video
+                key={active.ref}
+                src={active.video}
+                poster={active.poster}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full aspect-square bg-ground rounded-md"
+              />
+
+              {active.tags.length > 0 && (
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+                  {active.tags.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => {
+                        setTag(item);
+                        setVisible(PAGE_SIZE);
+                        setActive(null);
+                      }}
+                      className="text-ui text-ink-faint hover:text-ink"
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={openUiGuideUrl(active.ref)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost"
+                >
+                  <ExternalLink size={14} />
+                  <span>Гид Open UI</span>
+                </a>
+                <a
+                  href={catalog.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost"
+                >
+                  <ExternalLink size={14} />
+                  <span>Репозиторий Open UI</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

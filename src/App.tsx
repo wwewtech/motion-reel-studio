@@ -77,7 +77,9 @@ function getInitialQueryState(): {
           ? 'forge'
           : subParam === 'history'
             ? 'history'
-            : 'icons';
+            : subParam === 'openui'
+              ? 'openui'
+              : 'icons';
   const fpsRaw = Number(params.get('fps'));
   const fps: TargetFps = fpsRaw === 30 || fpsRaw === 60 || fpsRaw === 120 ? fpsRaw : 120;
   return { reelId: reel.id, time, tab, librarySub, fps };

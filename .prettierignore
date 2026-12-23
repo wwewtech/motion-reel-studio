@@ -25,3 +25,6 @@ renders/
 
 # Vendored upstream skill (its own formatting and an example HTML that Prettier cannot parse)
 skills/
+
+# Generated Open UI index (compact JSON)
+public/assets/open-ui/catalog.json

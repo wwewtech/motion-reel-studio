@@ -32,11 +32,23 @@ const MIME = {
 };
 
 const SHOTS = [
-  { name: 'player.png', query: '?reel=neon-audit&t=12.6&fps=60' },
+  { name: 'hero.png', query: '?reel=neon-audit&t=12.6&fps=60', scale: 2 },
   { name: 'compare-1x1.png', query: '?reel=neon-audit&t=12.6&mode=compare&fps=60' },
-  { name: 'scenes.png', query: '?reel=limits&mode=scenes' },
+  {
+    name: 'scenes.png',
+    query: '?reel=limits&mode=scenes',
+    settle: 1200,
+  },
   { name: 'library-icons.png', query: '?mode=library&sub=icons' },
   { name: 'library-components.png', query: '?mode=library&sub=components' },
+  { name: 'library-history.png', query: '?mode=library&sub=history' },
+  {
+    name: 'library-openui.png',
+    query: '?mode=library&sub=openui',
+    wait: 25000,
+    settle: 2500,
+    extraWait: 800,
+  },
 ];
 
 function parseArgs(argv) {
@@ -104,13 +116,27 @@ async function main() {
     await browser.viewport(args.width, args.height, 1);
 
     for (const shot of SHOTS) {
+      await browser.viewport(args.width, args.height, shot.scale ?? 1);
       await browser.goto(`${baseUrl}/${shot.query}`);
-      // Wait for fonts, lazy chunks and images; the library view decodes many SVGs.
+      if (shot.prepare) await browser.evaluate(shot.prepare);
+      // Wait for fonts and for images that are actually on screen (lazy images
+      // below the fold never load, so they must not block the capture).
       await browser.evaluate(`(async () => {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        await new Promise((r) => setTimeout(r, 900));
-        await Promise.all(Array.from(document.images).map((img) => img.complete ? null : img.decode().catch(() => null)));
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, ${shot.settle ?? 900}));
+        const deadline = Date.now() + ${shot.wait ?? 15000};
+        while (Date.now() < deadline) {
+          const pending = Array.from(document.images).filter((img) => {
+            if (img.loading === 'lazy') {
+              const rect = img.getBoundingClientRect();
+              if (rect.bottom < -200 || rect.top > innerHeight + 200) return false;
+            }
+            return !img.complete;
+          });
+          if (pending.length === 0) break;
+          await new Promise((r) => setTimeout(r, 150));
+        }
+        await new Promise((r) => setTimeout(r, ${shot.extraWait ?? 300}));
       })()`);
       if (shot.query.includes('mode=compare')) {
         await browser.evaluate(`(async () => {
