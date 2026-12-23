@@ -65,39 +65,34 @@ export const TransportBar: React.FC<TransportBarProps> = ({
   const stepResolution = Number((1 / targetFps).toFixed(4));
 
   return (
-    <div className="w-full bg-[#111317] border-t border-white/[0.08] px-4 sm:px-6 py-2.5 shrink-0">
-      <div className="max-w-[1440px] mx-auto flex flex-col gap-2">
-        {/* Interactive timeline scrubber with scene cuts & SFX markers */}
-        <div className="relative h-6 flex items-center group">
-          <div className="w-full h-2 rounded-full bg-[#1e222a] relative overflow-hidden">
-            <div
-              style={{ width: `${pct.toFixed(3)}%` }}
-              className="h-full bg-gradient-to-r from-[#E57A2E] to-[#F39644] rounded-full"
-            />
+    <div className="w-full bg-ground border-t border-line px-4 sm:px-6 py-3 shrink-0">
+      <div className="max-w-[1440px] mx-auto flex flex-col gap-3">
+        {/* Timeline: scene cuts and sound cues under a scrubbable track */}
+        <div className="timeline">
+          <div className="timeline__track">
+            <div className="timeline__played" style={{ width: `${pct.toFixed(3)}%` }} />
             {reel.scenes.slice(1).map((scene) => (
               <span
                 key={scene.id}
                 style={{ left: `${((scene.start / reel.duration) * 100).toFixed(3)}%` }}
-                className="absolute top-0 bottom-0 w-[1px] bg-black/55 pointer-events-none"
+                className="timeline__cut"
               />
             ))}
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 h-[4px] pointer-events-none">
-            {reel.cues.map((cue) => (
-              <span
-                key={cue.id}
-                style={{ left: `${((cue.time / reel.duration) * 100).toFixed(3)}%` }}
-                className={`absolute bottom-0 w-[2px] h-[3px] rounded-full ${
-                  currentTime >= cue.time ? 'bg-[#ED8839]/75' : 'bg-white/15'
-                }`}
-              />
-            ))}
-          </div>
+          {reel.cues.map((cue) => (
+            <span
+              key={cue.id}
+              style={{ left: `${((cue.time / reel.duration) * 100).toFixed(3)}%` }}
+              data-played={currentTime >= cue.time}
+              className="timeline__cue"
+            />
+          ))}
 
           <div
             style={{ left: `${pct.toFixed(3)}%` }}
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#F5F7FA] shadow-[0_0_0_3px_rgba(237,136,57,0.35)] pointer-events-none transition-transform group-hover:scale-110"
+            className="timeline__playhead"
+            aria-hidden="true"
           />
 
           <input
@@ -108,19 +103,18 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             value={currentTime}
             aria-label="Таймлайн воспроизведения"
             onChange={(e) => onSeek(parseFloat(e.target.value))}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            className="timeline__input"
           />
         </div>
 
-        {/* Transport buttons, SMPTE frame timecode, FPS selector & audio */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Left: Playback + 1-frame step + SMPTE frame timecode */}
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Playback, one-frame stepping, SMPTE timecode */}
+          <div className="flex items-center flex-wrap gap-1.5 min-w-0">
             <button
               type="button"
               onClick={onTogglePlay}
               aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
-              className="w-9 h-9 rounded-xl bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="btn btn--primary w-9 h-9 px-0 rounded-md"
             >
               {isPlaying ? (
                 <Pause className="w-4 h-4 fill-current" />
@@ -133,17 +127,18 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               type="button"
               onClick={onPrevScene}
               aria-label="Предыдущая сцена"
-              className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title="Предыдущая сцена — ["
+              className="btn btn--icon"
             >
-              <SkipBack className="w-3.5 h-3.5" />
+              <SkipBack className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={() => onStepFrame(-1)}
               aria-label={`Назад на 1 кадр (1/${targetFps}с)`}
-              title={`−1 кадр (1/${targetFps}с)`}
-              className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title={`Назад на 1 кадр — ,`}
+              className="btn btn--icon"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -152,8 +147,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               type="button"
               onClick={() => onStepFrame(1)}
               aria-label={`Вперёд на 1 кадр (1/${targetFps}с)`}
-              title={`+1 кадр (1/${targetFps}с)`}
-              className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title={`Вперёд на 1 кадр — .`}
+              className="btn btn--icon"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -162,63 +157,50 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               type="button"
               onClick={onNextScene}
               aria-label="Следующая сцена"
-              className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              title="Следующая сцена — ]"
+              className="btn btn--icon"
             >
-              <SkipForward className="w-3.5 h-3.5" />
+              <SkipForward className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={onRestart}
-              aria-label="С начала"
-              className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              aria-label="Сначала"
+              title="Сначала"
+              className="btn btn--icon"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
             </button>
 
-            <div className="ml-1.5 font-mono text-xs text-[#D8DEE9] tabular-nums whitespace-nowrap">
+            <div className="timecode ml-1 sm:ml-2 flex items-baseline">
               <span>{formatFrameTimecode(currentTime, reel.duration, targetFps)}</span>
-              <span className="text-[#697180] mx-1">/</span>
-              <span className="text-[#868F9F]">
+              <span className="timecode__total mx-1.5">/</span>
+              <span className="timecode__total hidden sm:inline">
                 {formatFrameTimecode(reel.duration, reel.duration, targetFps)}
               </span>
             </div>
           </div>
 
-          {/* Center: Clean unboxed metadata */}
-          <div className="hidden xl:flex items-center gap-2 text-xs text-[#9098A6] min-w-0 truncate">
-            <span className="text-[#E5E9F0] font-medium truncate">
-              {String(activeScene.id).padStart(2, '0')}. {activeScene.title}
+          {/* What is playing right now */}
+          <div className="hidden xl:flex items-center gap-3 min-w-0 text-ui">
+            <span className="text-ink truncate">{activeScene.title}</span>
+            <span className="font-mono text-micro text-ink-faint tnum shrink-0">
+              {targetFps} fps{isPlaying && measuredFps ? ` · экран ~${measuredFps} Hz` : ''}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-[#A5AEBD]">
-              {targetFps} fps{isPlaying && measuredFps ? ` (экран ~${measuredFps} Hz)` : ''}
-            </span>
-            {lastSfxLabel && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#ED8839] truncate">{lastSfxLabel}</span>
-              </>
-            )}
+            {lastSfxLabel && <span className="text-accent truncate">{lastSfxLabel}</span>}
           </div>
 
-          {/* Right: Target FPS (30/60/120) + Speed + Audio */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div
-              className="flex items-center gap-0.5 p-0.5 bg-[#181b21] rounded-lg"
-              role="group"
-              aria-label="Частота кадров (FPS)"
-            >
+          {/* Target FPS, playback rate, audio */}
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-2 shrink-0 max-w-full">
+            <div className="segment" role="group" aria-label="Частота кадров">
               {FPS_OPTIONS.map((fps) => (
                 <button
                   key={fps}
                   type="button"
                   onClick={() => onChangeFps(fps)}
-                  className={`px-2 py-1 text-[11px] font-mono rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    targetFps === fps
-                      ? 'bg-[#ED8839] text-[#111317] font-bold'
-                      : 'text-[#848C9B] hover:text-[#D5DBE5]'
-                  }`}
+                  aria-pressed={targetFps === fps}
+                  className="segment__item"
                 >
                   {fps} fps
                 </button>
@@ -226,7 +208,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             </div>
 
             <div
-              className="hidden sm:flex items-center gap-0.5 p-0.5 bg-[#181b21] rounded-lg"
+              className="hidden sm:flex segment"
               role="group"
               aria-label="Скорость воспроизведения"
             >
@@ -235,29 +217,23 @@ export const TransportBar: React.FC<TransportBarProps> = ({
                   key={r}
                   type="button"
                   onClick={() => onChangeRate(r)}
-                  className={`px-1.5 py-1 text-[11px] font-mono rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    playbackRate === r
-                      ? 'bg-[#2a303b] text-[#F5F7FA]'
-                      : 'text-[#848C9B] hover:text-[#D5DBE5]'
-                  }`}
+                  aria-pressed={playbackRate === r}
+                  className="segment__item"
                 >
                   {r}×
                 </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onToggleMute}
                 aria-label={isMuted ? 'Включить саунд-дизайн' : 'Выключить звук'}
-                className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-[#D7DDE8] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                aria-pressed={isMuted}
+                className="btn btn--icon"
               >
-                {isMuted ? (
-                  <VolumeX className="w-4 h-4 text-[#E56B5D]" />
-                ) : (
-                  <Volume2 className="w-4 h-4 text-[#ED8839]" />
-                )}
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>
               <input
                 type="range"
@@ -267,7 +243,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
                 value={isMuted ? 0 : volume}
                 aria-label="Громкость саунд-дизайна"
                 onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
-                className="w-14 sm:w-16 accent-[#ED8839] cursor-pointer"
+                className="w-16 accent-accent cursor-pointer"
               />
             </div>
           </div>

@@ -204,8 +204,12 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
     }
 
     if (item.source === 'studio' && item.studioKey) {
+      // Studio marks sit on a quiet, square ground of their own size — no ring, no glow.
       return (
-        <span className={`inline-flex items-center justify-center shrink-0 ${monoFilterClass}`}>
+        <span
+          className={`inline-flex items-center justify-center shrink-0 ${monoFilterClass}`}
+          style={{ width: size, height: size }}
+        >
           {renderStudioIcon(item.studioKey, size, time)}
         </span>
       );
@@ -257,16 +261,16 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
     if (item.source === 'simple-icons' && item.brandPath) {
       const fill =
         forceMono === 'white'
-          ? '#FFFFFF'
+          ? 'var(--color-ink)'
           : forceMono === 'black'
-            ? '#111318'
+            ? 'var(--color-ground)'
             : resolveBrandColor(item.hex ?? 'FFFFFF', darkSurface);
       return (
         <svg
           width={size}
           height={size}
           viewBox="0 0 24 24"
-          fill={fill}
+          style={{ fill }}
           className="shrink-0"
           aria-hidden="true"
         >
@@ -278,19 +282,19 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
     if (item.source === 'lucide' && item.lucideNodes) {
       const stroke =
         forceMono === 'white'
-          ? '#FFFFFF'
+          ? 'var(--color-ink)'
           : forceMono === 'black'
-            ? '#111318'
+            ? 'var(--color-ground)'
             : darkSurface
-              ? '#E6EAF2'
-              : '#111318';
+              ? 'var(--color-ink)'
+              : 'var(--color-ground)';
       return (
         <svg
           width={size}
           height={size}
           viewBox="0 0 24 24"
           fill="none"
-          stroke={stroke}
+          style={{ stroke }}
           strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"

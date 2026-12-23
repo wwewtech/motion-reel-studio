@@ -102,10 +102,36 @@ Cue срабатывает только при движении времени �
 
 | Метрика                 | Значение             |
 | ----------------------- | -------------------- |
-| Основной бандл          | 581 КБ (163 КБ gzip) |
-| Ленивый чанк библиотеки | 1.5 МБ (429 КБ gzip) |
-| CSS                     | 105 КБ (17 КБ gzip)  |
+| Основной бандл          | 575 КБ (162 КБ gzip) |
+| Ленивый чанк библиотеки | 1.5 МБ (428 КБ gzip) |
+| CSS                     | 106 КБ (17 КБ gzip)  |
 | Модулей в сборке        | ~2100                |
+
+## Рендер роликов
+
+`npm run render -- --reel <id>` — это отдельный путь, не связанный с живым плеером:
+
+```
+tools/render-reel.mjs
+   ├─ vite build → dist/
+   ├─ локальный HTTP-сервер на 127.0.0.1
+   ├─ headless Chrome/Edge → /?mode=render&reel=…&fps=…
+   │     RenderStage (540×960, frameMode)
+   │       window.__reelRender.setTime(t)  — шаг по таймлайну
+   │       window.__reelRender.renderAudio() — OfflineAudioContext → WAV
+   ├─ кадры PNG ×2 (1080×1920) потоком в ffmpeg (image2pipe)
+   └─ ffmpeg: libx264 + AAC, +faststart → renders/<id>-<fps>fps.mp4
+```
+
+В `frameMode` переходы сцен считаются от часов ролика (`frameTransitionStyle`),
+а `motion/react` не используется — так один и тот же момент времени всегда даёт
+один и тот же кадр. В обычном приложении `frameMode` выключен, и переходы
+остаются живыми анимациями.
+
+Звук для рендера собирается `soundEngine.renderOffline(cues, duration)`: движок
+временно подменяет свои узлы на `OfflineAudioContext`, планирует все cues и
+возвращает `AudioBuffer`; `src/audio/wav.ts` кодирует его в PCM WAV. Живой
+синтез и офлайн-рендер используют один и тот же набор узлов.
 
 ## Расширение
 

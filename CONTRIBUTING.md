@@ -18,6 +18,10 @@ npm run check      # typecheck + тесты + сборка
 npm run format     # prettier
 ```
 
+Если меняете вид студии — переснимите скриншоты для README: `npm run build && npm run screenshots`.
+Если добавили или изменили сцену — проверьте рендер короткого отрезка:
+`npm run render -- --reel <id> --from 0 --to 3` (нужны `ffmpeg` и Chrome/Edge).
+
 ## Правила
 
 - **Одна задача — один PR.** Не смешивайте рефакторинг с фичей.

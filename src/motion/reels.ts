@@ -491,7 +491,7 @@ export const REEL4_CUES: SoundCue[] = [
 export const REELS: ReelConfig[] = [
   {
     id: 'limits',
-    shortTitle: '01 · Лимиты Claude',
+    shortTitle: 'Лимиты Claude Code',
     title: 'Почему лимиты улетают (5 советов)',
     subtitle: 'Тёмный стиль · 1:1 по видео №1',
     theme: 'dark',
@@ -503,7 +503,7 @@ export const REELS: ReelConfig[] = [
   },
   {
     id: 'neon-audit',
-    shortTitle: '02 · Neon аудит',
+    shortTitle: 'Neon аудит',
     title: 'Neon убирает за Claude Code (5 кейсов)',
     subtitle: 'Светлый + Аврора · 1:1 по видео №2',
     theme: 'light',
@@ -515,7 +515,7 @@ export const REELS: ReelConfig[] = [
   },
   {
     id: 'prompt-mistakes',
-    shortTitle: '03 · 4 ошибки промптов',
+    shortTitle: '4 ошибки в промптах',
     title: '4 ошибки в промптах для AI-агентов',
     subtitle: 'Тёмный стиль · новый ролик',
     theme: 'dark',
@@ -526,7 +526,7 @@ export const REELS: ReelConfig[] = [
   },
   {
     id: 'dual-review',
-    shortTitle: '04 · Ревью 3× быстрее',
+    shortTitle: 'Ревью 3× быстрее',
     title: 'Ревью кода в 3× быстрее с двумя моделями',
     subtitle: 'Светлый + Аврора · новый ролик',
     theme: 'light',

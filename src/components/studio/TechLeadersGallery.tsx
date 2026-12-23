@@ -8,23 +8,27 @@ import {
 
 type FrameStyle = 'speaker' | 'lowerthird' | 'quote' | 'circle' | 'portrait';
 
-const GROUP_TABS: { id: LeaderGroup; label: string }[] = [
-  { id: 'all', label: `Все (${TECH_LEADERS.length})` },
+const GROUP_TABS: { id: LeaderGroup; label: string; count: number }[] = [
+  { id: 'all', label: 'Все', count: TECH_LEADERS.length },
   {
     id: 'ai',
-    label: `AI и нейросети (${TECH_LEADERS.filter((l) => l.group === 'ai').length})`,
+    label: 'AI и нейросети',
+    count: TECH_LEADERS.filter((l) => l.group === 'ai').length,
   },
   {
     id: 'ceo',
-    label: `CEO и основатели (${TECH_LEADERS.filter((l) => l.group === 'ceo').length})`,
+    label: 'CEO и основатели',
+    count: TECH_LEADERS.filter((l) => l.group === 'ceo').length,
   },
   {
     id: 'legends',
-    label: `Легенды IT (${TECH_LEADERS.filter((l) => l.group === 'legends').length})`,
+    label: 'Легенды IT',
+    count: TECH_LEADERS.filter((l) => l.group === 'legends').length,
   },
   {
     id: 'creators',
-    label: `Медиа и креаторы (${TECH_LEADERS.filter((l) => l.group === 'creators').length})`,
+    label: 'Медиа и креаторы',
+    count: TECH_LEADERS.filter((l) => l.group === 'creators').length,
   },
 ];
 
@@ -80,13 +84,13 @@ export const TechLeadersGallery: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Search + Video Frame Style Toolbar */}
+    <div className="space-y-4 min-w-0">
+      {/* Search + video frame style preset */}
       <div className="flex flex-col xl:flex-row xl:items-center gap-3">
         <div className="relative flex-1 min-w-0">
           <Search
             size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737B8C] pointer-events-none"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
           />
           <input
             type="text"
@@ -94,23 +98,23 @@ export const TechLeadersGallery: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Поиск по ${TECH_LEADERS.length} персонам IT/ИИ: Альтман, Хуанг, Лян Вэньфэн, Джек Ма, Дуров, Брин, MKBHD, Тьюринг...`}
             aria-label="Поиск личностей IT и ИИ"
-            className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#13161d] border border-white/[0.1] focus:border-[#ED8839]/70 focus:outline-none text-sm text-[#F3F5F8] placeholder:text-[#6D7586] transition-colors"
+            className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Очистить поиск"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8890A0] hover:text-white hover:bg-white/[0.08] cursor-pointer"
+              className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
             >
               <X size={14} />
             </button>
           )}
         </div>
 
-        {/* 5 Video Frame Style Presets */}
+        {/* Video frame style presets */}
         <div
-          className="inline-flex items-center p-0.5 rounded-lg bg-[#13161d] border border-white/[0.08] self-start xl:self-auto shrink-0 flex-wrap gap-0.5"
+          className="segment self-start xl:self-auto shrink-0 flex-wrap"
           role="group"
           aria-label="Стиль превью портрета"
         >
@@ -126,12 +130,9 @@ export const TechLeadersGallery: React.FC = () => {
             <button
               key={opt.id}
               type="button"
+              aria-pressed={frame === opt.id}
               onClick={() => setFrame(opt.id)}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                frame === opt.id
-                  ? 'bg-[#232834] text-[#F5F7FA] font-semibold'
-                  : 'text-[#8C94A3] hover:text-[#E5E9F0]'
-              }`}
+              className="segment__item font-sans text-ui px-3 py-2"
             >
               {opt.label}
             </button>
@@ -139,20 +140,19 @@ export const TechLeadersGallery: React.FC = () => {
         </div>
       </div>
 
-      {/* Quick Company / Region Pills */}
-      <div className="flex items-center gap-2 flex-wrap text-xs">
-        <span className="text-[#6F7787] mr-0.5">Быстрый фильтр:</span>
+      {/* Quick company / region filters */}
+      <div className="flex items-center gap-x-2 gap-y-1.5 flex-wrap">
+        <span className="text-ui text-ink-faint mr-1">Быстрый фильтр</span>
         {QUICK_LEADER_FILTERS.map((term) => {
           const active = query.toLowerCase() === term.toLowerCase();
           return (
             <button
               key={term}
               type="button"
+              aria-pressed={active}
               onClick={() => setQuery(active ? '' : term)}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#ED8839]/20 text-[#F4A662] border border-[#ED8839]/45'
-                  : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+              className={`inline-flex min-h-9 items-center text-ui px-2 rounded-xs transition-colors cursor-pointer ${
+                active ? 'bg-raised text-ink' : 'text-ink-faint hover:text-ink hover:bg-surface'
               }`}
             >
               {term}
@@ -161,183 +161,210 @@ export const TechLeadersGallery: React.FC = () => {
         })}
       </div>
 
-      {/* Group Tabs + Source Note */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Group tabs + source note */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-1"
           role="tablist"
           aria-label="Категории личностей"
         >
-          {GROUP_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={group === tab.id}
-              onClick={() => setGroup(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                group === tab.id
-                  ? 'bg-[#ED8839] text-[#111317]'
-                  : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.07]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {GROUP_TABS.map((tab) => {
+            const active = group === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setGroup(tab.id)}
+                className={`inline-flex min-h-9 items-center gap-1.5 px-2 rounded-sm text-ui transition-colors cursor-pointer ${
+                  active ? 'bg-raised text-ink' : 'text-ink-faint hover:text-ink hover:bg-surface'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`font-mono tnum text-micro ${
+                    active ? 'text-ink-muted' : 'text-ink-faint'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <span className="text-xs text-[#7E8798]">
-          Реальные фото загружены из Wikipedia / Wikimedia Commons · {filtered.length} из{' '}
-          {TECH_LEADERS.length}
+        <span className="text-ui text-ink-muted">
+          Реальные фото загружены из Wikipedia / Wikimedia Commons ·{' '}
+          <span className="font-mono tnum text-ink">{filtered.length}</span> из{' '}
+          <span className="font-mono tnum text-ink">{TECH_LEADERS.length}</span>
         </span>
       </div>
 
-      {/* Leaders Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-6">
-        {filtered.map((leader) => {
-          const isCopied = copiedSlug === leader.slug;
-          return (
-            <article
-              key={leader.slug}
-              className="rounded-2xl bg-[#12151c] border border-white/[0.08] hover:border-white/[0.16] transition-colors overflow-hidden flex flex-col"
-            >
-              {/* Video-ready Portrait Preview */}
-              <div className="h-[162px] bg-[#0e1016] border-b border-white/[0.06] flex items-center justify-center p-3.5 relative">
-                {frame === 'speaker' && (
-                  <div className="w-full max-w-[274px] rounded-2xl bg-[#161a24] border border-white/[0.12] px-3.5 py-3 flex items-center gap-3 shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
-                    <img
-                      src={leader.imageSrc}
-                      alt={leader.name}
-                      loading="lazy"
-                      className="w-13 h-13 rounded-full object-cover object-top ring-2 ring-[#ED8839]/80 shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[13.5px] font-bold text-[#F5F7FA] truncate">
-                        {leader.ruName}
-                      </div>
-                      <div className="text-[11px] text-[#9AA2B1] truncate">{leader.role}</div>
-                      <div className="text-[10px] font-mono text-[#ED8839] mt-0.5 truncate">
-                        {leader.company}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {frame === 'lowerthird' && (
-                  <div className="w-full max-w-[278px] rounded-r-xl bg-[#141821] border border-white/[0.1] border-l-[4px] border-l-[#ED8839] px-3 py-2.5 flex items-center gap-3 shadow-xl">
-                    <img
-                      src={leader.imageSrc}
-                      alt={leader.name}
-                      loading="lazy"
-                      className="w-11 h-11 rounded-lg object-cover object-top shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#ED8839] truncate">
-                        {leader.company}
-                      </div>
-                      <div className="text-[13px] font-extrabold text-white truncate">
-                        {leader.ruName}
-                      </div>
-                      <div className="text-[10.5px] text-[#9AA2B1] truncate">{leader.role}</div>
-                    </div>
-                  </div>
-                )}
-
-                {frame === 'quote' && (
-                  <div className="w-full max-w-[276px] rounded-xl bg-[#161a24] border border-white/[0.1] p-3 shadow-lg">
-                    <div className="flex items-center gap-2.5 mb-2">
+      {/* Leaders grid */}
+      {filtered.length === 0 ? (
+        <div className="rounded-lg bg-surface px-6 py-14 text-center">
+          <p className="text-body text-ink">По запросу «{query}» ничего не найдено</p>
+          <p className="text-ui text-ink-muted mt-1.5">
+            Попробуйте выбрать другую группу или сбросить быстрый фильтр.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-6">
+          {filtered.map((leader) => {
+            const isCopied = copiedSlug === leader.slug;
+            return (
+              <article
+                key={leader.slug}
+                className="rounded-lg bg-surface overflow-hidden flex flex-col min-w-0"
+              >
+                {/* Video-ready portrait preview — the overlay itself keeps its video styling */}
+                <div className="h-[162px] bg-ground flex items-center justify-center p-3.5 relative">
+                  {frame === 'speaker' && (
+                    <div className="w-full max-w-[274px] rounded-2xl bg-[#161a24] border border-white/[0.12] px-3.5 py-3 flex items-center gap-3 shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
                       <img
                         src={leader.imageSrc}
                         alt={leader.name}
                         loading="lazy"
-                        className="w-9 h-9 rounded-full object-cover object-top ring-2 ring-[#ED8839]/80 shrink-0"
+                        className="w-13 h-13 rounded-full object-cover object-top ring-2 ring-[#ED8839]/80 shrink-0"
                       />
                       <div className="min-w-0">
-                        <div className="text-[12px] font-bold text-[#F5F7FA] truncate">
+                        <div className="text-[13.5px] font-bold text-[#F5F7FA] truncate">
                           {leader.ruName}
                         </div>
-                        <div className="text-[10px] text-[#8E95A3] truncate">{leader.company}</div>
+                        <div className="text-[11px] text-[#9AA2B1] truncate">{leader.role}</div>
+                        <div className="text-[10px] font-mono text-[#ED8839] mt-0.5 truncate">
+                          {leader.company}
+                        </div>
                       </div>
                     </div>
-                    <p className="text-[11px] leading-[1.35] text-[#D8DEE9] italic">
-                      «Ключевая цитата спикера для видео-врезки»
-                    </p>
-                  </div>
-                )}
+                  )}
 
-                {frame === 'circle' && (
-                  <div className="flex flex-col items-center gap-2">
+                  {frame === 'lowerthird' && (
+                    <div className="w-full max-w-[278px] rounded-r-xl bg-[#141821] border border-white/[0.1] border-l-[4px] border-l-[#ED8839] px-3 py-2.5 flex items-center gap-3 shadow-xl">
+                      <img
+                        src={leader.imageSrc}
+                        alt={leader.name}
+                        loading="lazy"
+                        className="w-11 h-11 rounded-lg object-cover object-top shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#ED8839] truncate">
+                          {leader.company}
+                        </div>
+                        <div className="text-[13px] font-extrabold text-white truncate">
+                          {leader.ruName}
+                        </div>
+                        <div className="text-[10.5px] text-[#9AA2B1] truncate">{leader.role}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {frame === 'quote' && (
+                    <div className="w-full max-w-[276px] rounded-xl bg-[#161a24] border border-white/[0.1] p-3 shadow-lg">
+                      <div className="flex items-center gap-2.5 mb-2">
+                        <img
+                          src={leader.imageSrc}
+                          alt={leader.name}
+                          loading="lazy"
+                          className="w-9 h-9 rounded-full object-cover object-top ring-2 ring-[#ED8839]/80 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[12px] font-bold text-[#F5F7FA] truncate">
+                            {leader.ruName}
+                          </div>
+                          <div className="text-[10px] text-[#8E95A3] truncate">
+                            {leader.company}
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-[11px] leading-[1.35] text-[#D8DEE9] italic">
+                        «Ключевая цитата спикера для видео-врезки»
+                      </p>
+                    </div>
+                  )}
+
+                  {frame === 'circle' && (
+                    <div className="flex flex-col items-center gap-2">
+                      <img
+                        src={leader.imageSrc}
+                        alt={leader.name}
+                        loading="lazy"
+                        className="w-[88px] h-[88px] rounded-full object-cover object-top ring-[3px] ring-white/85 shadow-[0_14px_30px_rgba(0,0,0,0.55)]"
+                      />
+                      <span className="text-xs font-semibold text-[#E5E9F0]">{leader.company}</span>
+                    </div>
+                  )}
+
+                  {frame === 'portrait' && (
                     <img
                       src={leader.imageSrc}
                       alt={leader.name}
                       loading="lazy"
-                      className="w-[88px] h-[88px] rounded-full object-cover object-top ring-[3px] ring-white/85 shadow-[0_14px_30px_rgba(0,0,0,0.55)]"
+                      className="w-[116px] h-[116px] rounded-2xl object-cover object-top ring-1 ring-white/20 shadow-[0_16px_34px_rgba(0,0,0,0.55)]"
                     />
-                    <span className="text-xs font-semibold text-[#E5E9F0]">{leader.company}</span>
+                  )}
+                </div>
+
+                {/* Card info + actions */}
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-body font-semibold text-ink truncate min-w-0">
+                        {leader.ruName}
+                      </h3>
+                      <span className="text-micro text-ink-faint truncate max-w-[45%] shrink-0">
+                        {leader.name}
+                      </span>
+                    </div>
+                    <p className="text-ui text-ink-muted mt-1 truncate" title={leader.role}>
+                      {leader.role}
+                    </p>
                   </div>
-                )}
 
-                {frame === 'portrait' && (
-                  <img
-                    src={leader.imageSrc}
-                    alt={leader.name}
-                    loading="lazy"
-                    className="w-[116px] h-[116px] rounded-2xl object-cover object-top ring-1 ring-white/20 shadow-[0_16px_34px_rgba(0,0,0,0.55)]"
-                  />
-                )}
-              </div>
-
-              {/* Card Info + Actions */}
-              <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-                <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#F5F7FA] truncate">{leader.ruName}</h3>
-                    <span className="text-[11px] text-[#7E8798] truncate">{leader.name}</span>
-                  </div>
-                  <p className="text-xs text-[#9BA3B2] mt-0.5 truncate">{leader.role}</p>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-                  <a
-                    href={leader.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-[#7E8798] hover:text-[#D8DEE9] inline-flex items-center gap-1 transition-colors"
-                  >
-                    <span>Wikimedia</span>
-                    <ExternalLink size={11} />
-                  </a>
-                  <div className="flex items-center gap-1.5">
                     <a
-                      href={leader.imageSrc}
-                      download={`${leader.slug}.${leader.imageSrc.split('.').pop() ?? 'jpg'}`}
-                      aria-label={`Скачать фото ${leader.ruName}`}
-                      className="p-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] text-[#AEB6C4] hover:text-white transition-colors"
-                      title="Скачать портрет"
+                      href={leader.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1 text-ui text-ink-faint hover:text-ink transition-colors"
                     >
-                      <Download size={12} />
+                      <span>Wikimedia</span>
+                      <ExternalLink size={12} />
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(leader)}
-                      className="px-2.5 py-1 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-[11px] font-semibold text-[#F3F5F8] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      {isCopied ? (
-                        <Check size={12} className="text-[#76C88C]" />
-                      ) : frame === 'speaker' || frame === 'lowerthird' || frame === 'quote' ? (
-                        <Code2 size={12} />
-                      ) : (
-                        <Copy size={12} />
-                      )}
-                      <span>{isCopied ? 'Скопировано' : 'JSX'}</span>
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <a
+                        href={leader.imageSrc}
+                        download={`${leader.slug}.${leader.imageSrc.split('.').pop() ?? 'jpg'}`}
+                        aria-label={`Скачать фото ${leader.ruName}`}
+                        className="btn btn--icon"
+                        title="Скачать портрет"
+                      >
+                        <Download size={14} />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(leader)}
+                        aria-label={`Скопировать JSX для ${leader.ruName}`}
+                        className="btn btn--ghost px-3 hover:bg-raised"
+                      >
+                        {isCopied ? (
+                          <Check size={14} />
+                        ) : frame === 'speaker' || frame === 'lowerthird' || frame === 'quote' ? (
+                          <Code2 size={14} />
+                        ) : (
+                          <Copy size={14} />
+                        )}
+                        <span>{isCopied ? 'Скопировано' : 'JSX'}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

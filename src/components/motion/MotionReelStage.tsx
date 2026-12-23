@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { TransitionStyle } from '../../motion/timeline';
+import { frameTransitionStyle, getTransitionVariants } from '../../motion/transitions';
 import { getSceneInReel, type ReelConfig, type TargetFps } from '../../motion/reels';
 import {
   Scene01Limits,
@@ -48,39 +48,16 @@ interface MotionReelStageProps {
   currentTime: number;
   targetFps?: TargetFps;
   className?: string;
+  /**
+   * Deterministic mode for the offline renderer (`?mode=render`): scene
+   * transitions are computed from the reel clock instead of wall-clock time,
+   * so a captured frame always shows the same picture at the same time.
+   */
+  frameMode?: boolean;
 }
 
 const LOGICAL_WIDTH = 540;
 const LOGICAL_HEIGHT = 960;
-
-function getTransitionVariants(style: TransitionStyle) {
-  switch (style) {
-    case 'whipLeft':
-      return {
-        initial: { opacity: 0, x: 70, filter: 'blur(14px)' },
-        animate: { opacity: 1, x: 0, filter: 'blur(0px)' },
-        exit: { opacity: 0, x: -70, filter: 'blur(14px)' },
-      };
-    case 'whipRight':
-      return {
-        initial: { opacity: 0, x: -70, filter: 'blur(14px)' },
-        animate: { opacity: 1, x: 0, filter: 'blur(0px)' },
-        exit: { opacity: 0, x: 70, filter: 'blur(14px)' },
-      };
-    case 'zoomBlur':
-      return {
-        initial: { opacity: 0, scale: 0.94, filter: 'blur(12px)' },
-        animate: { opacity: 1, scale: 1, filter: 'blur(0px)' },
-        exit: { opacity: 0, scale: 1.05, filter: 'blur(12px)' },
-      };
-    default:
-      return {
-        initial: { opacity: 0, y: 12, filter: 'blur(10px)' },
-        animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-        exit: { opacity: 0, y: -12, filter: 'blur(10px)' },
-      };
-  }
-}
 
 function renderReel1Scene(id: number, lt: number, t: number): React.ReactNode {
   switch (id) {
@@ -178,6 +155,7 @@ export const MotionReelStage: React.FC<MotionReelStageProps> = ({
   currentTime,
   targetFps = 120,
   className = '',
+  frameMode = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.65);
@@ -202,6 +180,14 @@ export const MotionReelStage: React.FC<MotionReelStageProps> = ({
   const localTime = Math.max(0, currentTime - scene.start);
   const variants = getTransitionVariants(scene.transition);
   const isLight = reel.theme === 'light';
+
+  // In frame mode the entrance transition is a pure function of the scene-local
+  // clock: at localTime >= 0.24 the frame is fully settled, so a captured frame
+  // never depends on when the browser happened to mount it.
+  const TRANSITION_DURATION = targetFps === 120 ? 0.24 : 0.28;
+  const transitionStyle: React.CSSProperties = frameMode
+    ? frameTransitionStyle(scene.transition, localTime / TRANSITION_DURATION)
+    : {};
 
   return (
     <div
@@ -237,21 +223,27 @@ export const MotionReelStage: React.FC<MotionReelStageProps> = ({
           </>
         )}
 
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.div
-            key={`${reel.id}-${scene.id}`}
-            initial={variants.initial}
-            animate={variants.animate}
-            exit={variants.exit}
-            transition={{
-              duration: targetFps === 120 ? 0.24 : 0.28,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="absolute inset-0"
-          >
+        {frameMode ? (
+          <div key={`${reel.id}-${scene.id}`} style={transitionStyle} className="absolute inset-0">
             {renderActiveScene(reel, scene.id, localTime, currentTime)}
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        ) : (
+          <AnimatePresence mode="sync" initial={false}>
+            <motion.div
+              key={`${reel.id}-${scene.id}`}
+              initial={variants.initial}
+              animate={variants.animate}
+              exit={variants.exit}
+              transition={{
+                duration: targetFps === 120 ? 0.24 : 0.28,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="absolute inset-0"
+            >
+              {renderActiveScene(reel, scene.id, localTime, currentTime)}
+            </motion.div>
+          </AnimatePresence>
+        )}
       </div>
     </div>
   );

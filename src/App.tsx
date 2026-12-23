@@ -18,6 +18,13 @@ import { soundEngine } from './audio/soundEngine';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
 
+const NAV_ITEMS: { id: ViewTab; label: string }[] = [
+  { id: 'player', label: 'Плеер' },
+  { id: 'compare', label: 'Сравнение' },
+  { id: 'scenes', label: 'Сцены' },
+  { id: 'library', label: 'Библиотека' },
+];
+
 /**
  * The library tab pulls ~1.5 MB of icon, logo and component data.
  * It is loaded on demand so the player and timeline stay light.
@@ -68,17 +75,67 @@ function getInitialQueryState(): {
         ? 'leaders'
         : subParam === 'forge'
           ? 'forge'
-          : 'icons';
+          : subParam === 'history'
+            ? 'history'
+            : 'icons';
   const fpsRaw = Number(params.get('fps'));
   const fps: TargetFps = fpsRaw === 30 || fpsRaw === 60 || fpsRaw === 120 ? fpsRaw : 120;
   return { reelId: reel.id, time, tab, librarySub, fps };
 }
 
+function BrandMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <rect width="64" height="64" rx="14" fill="#ed8839" />
+      <rect
+        x="16"
+        y="16"
+        width="32"
+        height="32"
+        rx="7"
+        fill="none"
+        stroke="#14171c"
+        strokeWidth="4"
+      />
+      <path d="M32 16v32" stroke="#14171c" strokeWidth="4" />
+    </svg>
+  );
+}
+
 function LibraryFallback() {
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-4 py-24">
-      <div className="h-10 w-10 rounded-full border-2 border-[#ED8839]/30 border-t-[#ED8839] animate-spin" />
-      <p className="text-sm text-[#8E95A3]">Загружаем библиотеку компонентов…</p>
+    <div className="h-full w-full flex flex-col items-center justify-center gap-3 py-24">
+      <div className="h-8 w-8 rounded-sm border-2 border-line-strong border-t-accent animate-spin" />
+      <p className="text-ui text-ink-faint">Загружаем библиотеку…</p>
+    </div>
+  );
+}
+
+/** A 9:16 frame on the page ground: one hairline ring, no glow. */
+function StageFrame({
+  reel,
+  currentTime,
+  targetFps,
+  size,
+}: {
+  reel: ReelConfig;
+  currentTime: number;
+  targetFps: TargetFps;
+  size: 'player' | 'compare';
+}) {
+  const height =
+    size === 'player' ? 'min(660px, calc(100vh - 232px))' : 'min(600px, calc(100vh - 268px))';
+  return (
+    <div
+      style={{ height, width: `calc(${height} * 9 / 16)` }}
+      className="relative rounded-lg overflow-hidden border border-line bg-surface"
+    >
+      <MotionReelStage
+        reel={reel}
+        currentTime={currentTime}
+        targetFps={targetFps}
+        className="w-full h-full"
+      />
     </div>
   );
 }
@@ -355,157 +412,65 @@ export default function App() {
   ]);
 
   return (
-    <div className="min-h-screen h-screen flex flex-col bg-[#0c0d10] text-[#f3f5f8] overflow-hidden">
-      {/* Clean 3-Zone Top Bar Contract */}
-      <header className="w-full border-b border-white/[0.08] bg-[#0e1014]/95 backdrop-blur-md shrink-0">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-8">
-          <button
-            type="button"
-            onClick={() => setViewTab('player')}
-            className="text-[16px] font-bold tracking-[-0.02em] text-[#F5F7FA] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Motion Reel Studio
-          </button>
+    <div className="min-h-screen h-screen flex flex-col bg-ground text-ink overflow-hidden">
+      <header className="app-bar shrink-0">
+        <div className="app-mark">
+          <BrandMark />
+          <span className="app-mark__name">Motion Reel Studio</span>
+        </div>
 
-          <nav
-            aria-label="Режимы студии"
-            className="flex items-center gap-5 sm:gap-7 text-sm font-medium"
-          >
+        <nav aria-label="Режимы студии" className="app-nav">
+          {NAV_ITEMS.map((item) => (
             <button
-              type="button"
-              onClick={() => setViewTab('player')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewTab === 'player'
-                  ? 'border-[#ED8839] text-[#F5F7FA]'
-                  : 'border-transparent text-[#8F97A5] hover:text-[#E5E9F0]'
-              }`}
-            >
-              Плеер
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab('compare')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewTab === 'compare'
-                  ? 'border-[#ED8839] text-[#F5F7FA]'
-                  : 'border-transparent text-[#8F97A5] hover:text-[#E5E9F0]'
-              }`}
-            >
-              Сравнение 1:1
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab('scenes')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewTab === 'scenes'
-                  ? 'border-[#ED8839] text-[#F5F7FA]'
-                  : 'border-transparent text-[#8F97A5] hover:text-[#E5E9F0]'
-              }`}
-            >
-              Все сцены
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setViewTab('player');
-                setSidebarMode('audio');
-              }}
-              className={`hidden md:inline-block py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewTab === 'player' && sidebarMode === 'audio'
-                  ? 'border-[#ED8839] text-[#F5F7FA]'
-                  : 'border-transparent text-[#8F97A5] hover:text-[#E5E9F0]'
-              }`}
-            >
-              Саунд-дизайн
-            </button>
-            <button
+              key={item.id}
               type="button"
               onClick={() => {
                 setIsPlaying(false);
-                setViewTab('library');
+                setViewTab(item.id);
               }}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewTab === 'library'
-                  ? 'border-[#ED8839] text-[#F5F7FA]'
-                  : 'border-transparent text-[#8F97A5] hover:text-[#E5E9F0]'
-              }`}
+              aria-current={viewTab === item.id ? 'page' : undefined}
+              className="app-nav__item"
             >
-              Компоненты и иконки
+              {item.label}
             </button>
-          </nav>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (viewTab === 'library') {
-                setViewTab('player');
-              } else {
-                handleTogglePlay();
-              }
-            }}
-            className="px-4 py-1.5 rounded-lg bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {viewTab === 'library' ? 'К плееру' : isPlaying ? 'Пауза' : 'Запустить ролик'}
-          </button>
-        </div>
+          ))}
+        </nav>
       </header>
 
-      {/* Workspace Reel Library Switcher (Hidden in Design System Library mode for max canvas room) */}
       {viewTab !== 'library' && (
-        <div className="w-full border-b border-white/[0.06] bg-[#0f1116] shrink-0">
-          <div
-            className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2 flex items-center gap-2 overflow-x-auto studio-scroll"
-            role="tablist"
-            aria-label="Выбор ролика (4 видео)"
-          >
-            {REELS.map((reel) => {
-              const selected = reel.id === activeReel.id;
-              return (
-                <button
-                  key={reel.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => handleSelectReel(reel)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-                    selected
-                      ? 'bg-[#222731] text-[#F5F7FA] ring-1 ring-[#ED8839]/60'
-                      : 'text-[#8C94A3] hover:text-[#E5E9F0] hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <span>{reel.shortTitle}</span>
-                  <span className="font-mono text-[10.5px] text-[#788090] tabular-nums">
-                    {formatShortTime(reel.duration)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="reel-strip shrink-0" role="tablist" aria-label="Выбор ролика">
+          {REELS.map((reel) => {
+            const selected = reel.id === activeReel.id;
+            return (
+              <button
+                key={reel.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => handleSelectReel(reel)}
+                className="reel-strip__item"
+              >
+                <span className="reel-strip__name">{reel.shortTitle}</span>
+                <span className="reel-strip__meta">{formatShortTime(reel.duration)}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {/* Main workspace area */}
       <main className="flex-1 min-h-0 overflow-hidden">
         {viewTab === 'player' && (
-          <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 py-3 lg:py-4 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-center">
+          <div className="max-w-[1440px] mx-auto h-full px-6 py-5 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-center">
             <div className="h-full min-h-0 flex items-center justify-center">
-              <div
-                style={{
-                  height: 'min(640px, calc(100vh - 236px))',
-                  width: 'calc(min(640px, calc(100vh - 236px)) * 9 / 16)',
-                }}
-                className="relative rounded-[28px] overflow-hidden border border-white/[0.12] shadow-[0_28px_70px_rgba(0,0,0,0.65)] shrink-0"
-              >
-                <MotionReelStage
-                  reel={activeReel}
-                  currentTime={currentTime}
-                  targetFps={targetFps}
-                  className="w-full h-full"
-                />
-              </div>
+              <StageFrame
+                reel={activeReel}
+                currentTime={currentTime}
+                targetFps={targetFps}
+                size="player"
+              />
             </div>
 
-            <div className="hidden lg:block h-full max-h-[640px] min-h-0">
+            <div className="hidden lg:block h-full max-h-[660px] min-h-0">
               <SceneNavigator
                 reel={activeReel}
                 activeScene={activeScene}
@@ -519,42 +484,34 @@ export default function App() {
         )}
 
         {viewTab === 'compare' && (
-          <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-8 py-3 flex items-center justify-center min-h-0">
-            <div className="flex items-center justify-center gap-6 sm:gap-12">
+          <div className="max-w-[1440px] mx-auto h-full px-6 py-5 flex items-center justify-center min-h-0">
+            <div className="flex items-center justify-center gap-10">
               <div className="flex flex-col items-center shrink-0">
-                <div className="text-xs font-medium text-[#D8DEE9] mb-2 whitespace-nowrap">
-                  Motion-реконструкция · до {targetFps} fps + SFX
+                <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
+                  Реконструкция · до {targetFps} fps + SFX
                 </div>
-                <div
-                  style={{
-                    height: 'min(610px, calc(100vh - 262px))',
-                    width: 'calc(min(610px, calc(100vh - 262px)) * 9 / 16)',
-                  }}
-                  className="relative rounded-[24px] overflow-hidden border border-[#ED8839]/50 shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
-                >
-                  <MotionReelStage
-                    reel={activeReel}
-                    currentTime={currentTime}
-                    targetFps={targetFps}
-                    className="w-full h-full"
-                  />
-                </div>
+                <StageFrame
+                  reel={activeReel}
+                  currentTime={currentTime}
+                  targetFps={targetFps}
+                  size="compare"
+                />
               </div>
 
               <div className="flex flex-col items-center shrink-0">
-                <div className="text-xs font-medium text-[#8C94A3] mb-2 whitespace-nowrap">
+                <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
                   {activeReel.referenceVideoSrc
-                    ? 'Оригинал MP4 · 1080×1920'
+                    ? 'Оригинал · 1080×1920'
                     : 'Оригинальный ролик студии'}
                 </div>
-                <div
-                  style={{
-                    height: 'min(610px, calc(100vh - 262px))',
-                    width: 'calc(min(610px, calc(100vh - 262px)) * 9 / 16)',
-                  }}
-                  className="relative rounded-[24px] overflow-hidden border border-white/[0.12] bg-[#141518] shadow-[0_24px_60px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center p-6 text-center"
-                >
-                  {activeReel.referenceVideoSrc ? (
+                {activeReel.referenceVideoSrc ? (
+                  <div
+                    style={{
+                      height: 'min(600px, calc(100vh - 268px))',
+                      width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
+                    }}
+                    className="relative rounded-lg overflow-hidden border border-line bg-surface"
+                  >
                     <video
                       key={activeReel.referenceVideoSrc}
                       ref={refVideoRef}
@@ -565,50 +522,52 @@ export default function App() {
                       onLoadedMetadata={() => syncReferenceVideo(timeRef.current, isPlaying, true)}
                       className="w-full h-full object-cover"
                     />
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="text-base font-bold text-[#F5F7FA]">{activeReel.title}</div>
-                      <p className="text-xs text-[#8E95A3] leading-relaxed">
-                        Этот ролик создан напрямую в Motion-движке по мотивам ваших референсов. Для
-                        покадрового сравнения 1:1 с исходным MP4 выберите видео №1 или №2.
-                      </p>
-                      <div className="flex flex-col gap-2 pt-2">
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      height: 'min(600px, calc(100vh - 268px))',
+                      width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
+                    }}
+                    className="rounded-lg border border-line bg-surface flex flex-col items-center justify-center p-8 text-center"
+                  >
+                    <div className="text-title font-semibold">{activeReel.title}</div>
+                    <p className="text-body text-ink-muted leading-relaxed mt-2">
+                      Этот ролик создан напрямую в Motion-движке по мотивам ваших референсов. Для
+                      покадрового сравнения 1:1 с исходным MP4 выберите ролик с референсом.
+                    </p>
+                    <div className="flex flex-col gap-2 pt-4 w-full">
+                      {REELS.filter((r) => r.referenceVideoSrc).map((r) => (
                         <button
+                          key={r.id}
                           type="button"
-                          onClick={() => handleSelectReel(REELS[0])}
-                          className="px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-[#F5F7FA] transition-colors cursor-pointer"
+                          onClick={() => handleSelectReel(r)}
+                          className="btn btn--ghost w-full"
                         >
-                          Сравнить видео №1 (Лимиты)
+                          Сравнить с «{r.shortTitle}»
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSelectReel(REELS[1])}
-                          className="px-4 py-2 rounded-lg bg-[#ED8839] hover:bg-[#f2954b] text-xs font-bold text-[#111317] transition-colors cursor-pointer"
-                        >
-                          Сравнить видео №2 (Neon аудит)
-                        </button>
-                      </div>
+                      ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         )}
 
         {viewTab === 'scenes' && (
-          <div className="max-w-[1200px] mx-auto h-full overflow-y-auto studio-scroll px-5 sm:px-8 py-6">
+          <div className="max-w-[1200px] mx-auto h-full overflow-y-auto studio-scroll px-6 py-6">
             <div className="mb-6">
-              <h1 className="text-2xl font-bold tracking-tight text-[#F5F7FA]">
+              <h1 className="text-title font-semibold text-ink">
                 {activeReel.title} · {activeReel.scenes.length} сцен
               </h1>
-              <p className="text-sm text-[#8E95A3] mt-1">
-                {activeReel.subtitle} · Режим {targetFps} fps. Нажмите на сцену для перехода и
-                воспроизведения со звуком.
+              <p className="text-body text-ink-muted mt-1">
+                {activeReel.subtitle} · Режим {targetFps} fps. Нажмите на сцену, чтобы перейти и
+                включить звук.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 pb-8">
               {activeReel.scenes.map((scene) => {
                 const isActive = scene.id === activeScene.id;
                 return (
@@ -616,30 +575,18 @@ export default function App() {
                     key={scene.id}
                     type="button"
                     onClick={() => handleSelectScene(scene)}
-                    className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#1a1f27] border-[#ED8839]/60'
-                        : 'bg-[#121419] border-white/[0.08] hover:border-white/[0.18] hover:bg-[#171a21]'
-                    }`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className="rail__scene"
                   >
-                    <div className="flex items-center justify-between text-xs text-[#838B9A] mb-1.5">
-                      <span>{scene.chapterLabel}</span>
-                      <span className="font-mono tabular-nums text-[#ED8839]">
-                        {formatShortTime(scene.start)} – {formatShortTime(scene.end)}
-                      </span>
-                    </div>
-                    <div className="text-[15px] font-semibold text-[#F2F5F9]">
-                      <span className="font-mono text-xs text-[#6F7787] mr-2 tabular-nums">
-                        {String(scene.id).padStart(2, '0')}
-                      </span>
-                      {scene.title}
-                    </div>
+                    <span className="rail__scene-title">{scene.title}</span>
+                    <span className="rail__time">{formatShortTime(scene.start)}</span>
                   </button>
                 );
               })}
             </div>
           </div>
         )}
+
         {viewTab === 'library' && (
           <Suspense fallback={<LibraryFallback />}>
             <DesignSystemView initialSection={initial.librarySub} />
@@ -647,7 +594,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Transport & 120 FPS Timeline */}
       {viewTab !== 'library' && (
         <TransportBar
           reel={activeReel}

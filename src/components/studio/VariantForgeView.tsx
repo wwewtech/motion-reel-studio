@@ -9,7 +9,6 @@ import {
   Search,
   Sparkles,
   Upload,
-  Wand2,
   X,
 } from 'lucide-react';
 import {
@@ -721,11 +720,11 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   return (
     <div className="space-y-5 pb-8">
       {/* Top Control Studio Panel */}
-      <div className="rounded-2xl bg-[#12151d] border border-white/[0.09] p-4 sm:p-5 space-y-4">
+      <div className="rounded-lg bg-surface border border-line p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Active Base Icon Summary + Switcher */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-14 h-14 rounded-2xl bg-[#181d28] border border-white/[0.12] flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 rounded-md bg-raised border border-line flex items-center justify-center shrink-0">
               <CatalogIconRenderer
                 item={selectedItem}
                 size={34}
@@ -735,12 +734,10 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-[#F5F7FA] truncate">
-                  {selectedItem.title}
-                </h2>
-                <span className="text-[11px] font-mono text-[#ED8839]">12 видео-вариантов</span>
+                <h2 className="text-title font-semibold text-ink truncate">{selectedItem.title}</h2>
+                <span className="font-mono tnum text-micro text-ink-faint">12 видео-вариантов</span>
               </div>
-              <p className="text-xs text-[#8E95A3] truncate mt-0.5">
+              <p className="text-ui text-ink-muted truncate mt-0.5">
                 {selectedItem.sourceLabel ?? selectedItem.source} · Экспорт в чистый SVG, 2x PNG и
                 JSX
               </p>
@@ -751,15 +748,20 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <button
               type="button"
               onClick={() => setShowPicker((p) => !p)}
-              className="px-3.5 py-2 rounded-xl bg-[#1a1f2b] hover:bg-[#232a39] border border-white/[0.1] text-xs font-semibold text-[#F5F7FA] inline-flex items-center gap-1.5 cursor-pointer"
+              aria-expanded={showPicker}
+              className="btn btn--ghost"
             >
               <Search size={14} />
-              <span>Сменить иконку ({ICON_CATALOG.length.toLocaleString('ru-RU')})</span>
+              <span>Сменить иконку</span>
+              <span className="font-mono tnum text-micro text-ink-faint">
+                ({ICON_CATALOG.length.toLocaleString('ru-RU')})
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setShowCustomModal((p) => !p)}
-              className="px-3.5 py-2 rounded-xl bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              aria-expanded={showCustomModal}
+              className="btn btn--primary"
             >
               <Plus size={14} />
               <span>Добавить свой SVG</span>
@@ -769,63 +771,68 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
 
         {/* Inline Icon Picker */}
         {showPicker && (
-          <div className="rounded-xl bg-[#0e1017] border border-white/[0.1] p-3.5 space-y-3">
+          <div className="rounded-md bg-ground border border-line p-3.5 space-y-3">
             <div className="relative">
               <Search
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737B8C]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по 1 700+ иконкам: MiniMax, DeepSeek, Orca, Zed, Ghostty, Claude, VK, Telegram..."
-                className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#151821] border border-white/[0.1] focus:border-[#ED8839]/70 focus:outline-none text-xs text-[#F5F7FA]"
+                aria-label="Поиск иконок"
+                className="w-full h-10 pl-9 pr-10 rounded-sm bg-surface border border-line hover:border-line-strong text-ui text-ink placeholder:text-ink-faint"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8E95A3] hover:text-white cursor-pointer"
+                  aria-label="Очистить поиск"
+                  className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
                 >
-                  <X size={13} />
+                  <X size={14} />
                 </button>
               )}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-              {searchHits.map((hit) => (
-                <button
-                  key={hit.id}
-                  type="button"
-                  onClick={() => handleSelectItem(hit)}
-                  className={`p-2 rounded-lg border text-left flex items-center gap-2 cursor-pointer transition-colors ${
-                    hit.id === selectedItem.id
-                      ? 'bg-[#1d2330] border-[#ED8839]'
-                      : 'bg-[#141720] border-white/[0.07] hover:border-white/[0.2]'
-                  }`}
-                >
-                  <CatalogIconRenderer item={hit} size={20} darkSurface={true} />
-                  <span className="text-[11px] font-medium text-[#E5E9F0] truncate">
-                    {hit.title}
-                  </span>
-                </button>
-              ))}
+              {searchHits.map((hit) => {
+                const active = hit.id === selectedItem.id;
+                return (
+                  <button
+                    key={hit.id}
+                    type="button"
+                    onClick={() => handleSelectItem(hit)}
+                    aria-pressed={active}
+                    className={`p-2 rounded-sm border text-left flex items-center gap-2 transition-colors ${
+                      active
+                        ? 'bg-raised border-line-strong text-ink'
+                        : 'bg-surface border-line text-ink-muted hover:bg-raised hover:text-ink'
+                    }`}
+                  >
+                    <CatalogIconRenderer item={hit} size={20} darkSurface={true} />
+                    <span className="text-micro font-medium truncate">{hit.title}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
         {/* Custom SVG Upload / Paste Drawer */}
         {showCustomModal && (
-          <div className="rounded-xl bg-[#0e1017] border border-[#ED8839]/40 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#F5F7FA] inline-flex items-center gap-1.5">
-                <Upload size={14} className="text-[#ED8839]" />
-                Загрузите .svg файл или вставьте SVG-код любого нового инструмента
+          <div className="rounded-md bg-ground border border-line p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-ui font-medium text-ink inline-flex items-center gap-1.5 min-w-0">
+                <Upload size={14} className="text-ink-faint shrink-0" />
+                <span>Загрузите .svg файл или вставьте SVG-код любого нового инструмента</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="text-[#8E95A3] hover:text-white cursor-pointer"
+                aria-label="Закрыть загрузку SVG"
+                className="btn btn--icon shrink-0"
               >
                 <X size={14} />
               </button>
@@ -836,9 +843,10 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="Название инструмента (например, My Agent CLI)"
-                className="h-9 px-3 rounded-lg bg-[#151821] border border-white/[0.1] text-xs text-[#F5F7FA]"
+                aria-label="Название инструмента"
+                className="h-9 px-3 rounded-sm bg-surface border border-line focus-visible:border-line-strong text-ui text-ink placeholder:text-ink-faint"
               />
-              <label className="px-3.5 h-9 rounded-lg bg-[#1b202c] hover:bg-[#232a39] border border-white/[0.1] text-xs font-semibold text-[#E5E9F0] inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="btn btn--ghost cursor-pointer">
                 <Upload size={13} />
                 <span>Файл .svg</span>
                 <input
@@ -854,15 +862,12 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               onChange={(e) => setCustomSvgInput(e.target.value)}
               rows={3}
               placeholder='<svg viewBox="0 0 24 24" ...>...</svg>'
-              className="w-full p-2.5 rounded-lg bg-[#151821] border border-white/[0.1] font-mono text-[11px] text-[#D8DEE9]"
+              aria-label="SVG-код"
+              className="w-full p-2.5 rounded-sm bg-surface border border-line focus-visible:border-line-strong font-mono text-micro text-ink-muted"
             />
-            {customError && <div className="text-xs text-[#F87171]">{customError}</div>}
+            {customError && <div className="text-ui text-ink">{customError}</div>}
             <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleCreateCustomSvg}
-                className="px-4 py-1.5 rounded-lg bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold cursor-pointer"
-              >
+              <button type="button" onClick={handleCreateCustomSvg} className="btn btn--ghost">
                 Сгенерировать 12 вариантов
               </button>
             </div>
@@ -871,36 +876,47 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
 
         {/* Official SVG Source Variants Switcher (if item has multiple official SVGs) */}
         {selectedItem.officialVariants && selectedItem.officialVariants.length > 1 && (
-          <div className="flex items-center gap-2 flex-wrap pt-1 border-t border-white/[0.06]">
-            <span className="text-[11px] font-semibold text-[#8E95A3] inline-flex items-center gap-1">
-              <Sparkles size={12} className="text-[#ED8839]" />
-              Официальные исходники ({selectedItem.officialVariants.length}):
+          <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-line">
+            <span className="text-ui text-ink-muted inline-flex items-center gap-1.5 mr-1">
+              <Sparkles size={12} className="text-ink-faint" />
+              <span>
+                Официальные исходники{' '}
+                <span className="font-mono tnum text-ink-faint">
+                  ({selectedItem.officialVariants.length})
+                </span>
+              </span>
             </span>
-            {selectedItem.officialVariants.map((v) => {
-              const active = activeVariant?.key === v.key;
-              return (
-                <button
-                  key={v.key}
-                  type="button"
-                  onClick={() => setSelectedVariantKey(v.key)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-[#ED8839] text-[#111317]'
-                      : 'bg-[#181c26] text-[#A8B0BF] hover:text-white border border-white/[0.08]'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              );
-            })}
+            <div
+              className="segment flex-wrap max-w-full"
+              role="group"
+              aria-label="Официальные исходники"
+            >
+              {selectedItem.officialVariants.map((v) => {
+                const active = activeVariant?.key === v.key;
+                return (
+                  <button
+                    key={v.key}
+                    type="button"
+                    onClick={() => setSelectedVariantKey(v.key)}
+                    aria-pressed={active}
+                    className={`segment__item font-sans text-ui px-3 py-2 transition-colors ${
+                      active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
         {/* Customization Controls: Accent, Radius, Padding, Size, Pill Label */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-2 border-t border-white/[0.06]">
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E95A3] block">
-              Акцентный цвет ({accent})
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pt-4 border-t border-line">
+          <div className="space-y-2">
+            <label className="text-micro font-medium text-ink-faint block">
+              Акцентный цвет{' '}
+              <span className="font-mono tnum text-ink-muted">{accent.toLowerCase()}</span>
             </label>
             <div className="flex items-center gap-1.5 flex-wrap">
               {ACCENT_PRESETS.map((c) => (
@@ -909,10 +925,11 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                   type="button"
                   onClick={() => setAccent(c)}
                   aria-label={`Цвет ${c}`}
-                  className={`w-5 h-5 rounded-md cursor-pointer border ${
+                  aria-pressed={accent.toLowerCase() === c.toLowerCase()}
+                  className={`w-5 h-5 rounded-xs cursor-pointer border transition-colors ${
                     accent.toLowerCase() === c.toLowerCase()
-                      ? 'border-white scale-110'
-                      : 'border-white/20'
+                      ? 'border-ink'
+                      : 'border-line-strong hover:border-ink-muted'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -922,15 +939,15 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 value={accent}
                 onChange={(e) => setAccent(e.target.value)}
                 aria-label="Свой цвет"
-                className="w-6 h-6 rounded bg-transparent border border-white/20 cursor-pointer"
+                className="w-6 h-6 rounded-sm bg-transparent border border-line-strong cursor-pointer"
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E95A3] flex justify-between">
+          <div className="space-y-2">
+            <label className="text-micro font-medium text-ink-faint flex justify-between">
               <span>Скругление углов</span>
-              <span className="font-mono text-[#D8DEE9]">{radiusPct}%</span>
+              <span className="font-mono tnum text-ink-muted">{radiusPct}%</span>
             </label>
             <input
               type="range"
@@ -938,14 +955,14 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               max={50}
               value={radiusPct}
               onChange={(e) => setRadiusPct(Number(e.target.value))}
-              className="w-full accent-[#ED8839]"
+              className="w-full accent-accent"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E95A3] flex justify-between">
+          <div className="space-y-2">
+            <label className="text-micro font-medium text-ink-faint flex justify-between">
               <span>Отступ внутри плитки</span>
-              <span className="font-mono text-[#D8DEE9]">{padPct}%</span>
+              <span className="font-mono tnum text-ink-muted">{padPct}%</span>
             </label>
             <input
               type="range"
@@ -953,26 +970,27 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               max={34}
               value={padPct}
               onChange={(e) => setPadPct(Number(e.target.value))}
-              className="w-full accent-[#ED8839]"
+              className="w-full accent-accent"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-[#8E95A3] block">
+          <div className="space-y-2">
+            <label className="text-micro font-medium text-ink-faint block">
               Подпись CLI-чипа и размер PNG
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={pillLabel}
                 onChange={(e) => setPillLabel(e.target.value)}
-                className="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#171b24] border border-white/[0.1] text-xs text-[#F5F7FA]"
+                aria-label="Подпись CLI-чипа"
+                className="flex-1 min-w-0 h-9 px-2.5 rounded-sm bg-ground border border-line focus-visible:border-line-strong text-ui text-ink"
               />
               <select
                 value={exportSize}
                 onChange={(e) => setExportSize(Number(e.target.value))}
                 aria-label="Размер экспорта"
-                className="h-8 px-2 rounded-lg bg-[#171b24] border border-white/[0.1] text-xs font-mono text-[#D8DEE9]"
+                className="h-9 px-2 rounded-sm bg-ground border border-line focus-visible:border-line-strong text-ui font-mono tnum text-ink"
               >
                 <option value={64}>64px</option>
                 <option value={128}>128px</option>
@@ -989,65 +1007,66 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
         {STYLE_PRESETS.map((preset) => (
           <article
             key={preset.id}
-            className="rounded-2xl bg-[#12151c] border border-white/[0.08] overflow-hidden flex flex-col"
+            className="rounded-lg bg-surface border border-line overflow-hidden flex flex-col"
           >
             <div
-              className={`h-[144px] flex items-center justify-center p-4 border-b border-white/[0.06] ${
+              className={`h-[144px] flex items-center justify-center p-4 border-b border-line ${
                 preset.stageBg === 'light' ? 'bg-[#F3F5F8]' : 'bg-[#0c0e13] mg-stage-grid'
               }`}
             >
               {renderLiveVariant(preset)}
             </div>
             <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[13px] font-bold text-[#F5F7FA]">{preset.title}</h3>
-                  <Wand2 size={12} className="text-[#ED8839] shrink-0" />
-                </div>
-                <p className="text-[11px] text-[#8E95A3] mt-0.5">{preset.subtitle}</p>
+              <div className="min-w-0">
+                <h3 className="text-ui font-semibold text-ink">{preset.title}</h3>
+                <p className="text-micro text-ink-muted mt-0.5">{preset.subtitle}</p>
               </div>
-              <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-white/[0.06]">
+              <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => handleCopySvg(preset.id)}
-                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  aria-label={`Копировать SVG: ${preset.title}`}
                   title="Копировать SVG"
+                  className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   {feedbackId === `${preset.id}:svg` ? (
-                    <Check size={11} className="text-[#76C88C]" />
+                    <Check size={12} className="text-accent shrink-0" />
                   ) : (
-                    <Copy size={11} />
+                    <Copy size={12} className="shrink-0" />
                   )}
                   <span>SVG</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadSvg(preset.id)}
-                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  aria-label={`Скачать .svg: ${preset.title}`}
                   title="Скачать .svg"
+                  className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
-                  <Download size={11} />
+                  <Download size={12} className="shrink-0" />
                   <span>.svg</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadPng(preset.id)}
-                  className="py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.13] text-[10.5px] font-semibold text-[#E5E9F0] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  aria-label={`Скачать PNG @2x: ${preset.title}`}
                   title="Скачать PNG @2x"
+                  className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
-                  <ImageIcon size={11} />
+                  <ImageIcon size={12} className="shrink-0" />
                   <span>PNG</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCopyJsx(preset.id)}
-                  className="py-1.5 rounded-md bg-[#ED8839]/20 hover:bg-[#ED8839]/35 text-[10.5px] font-bold text-[#F5A864] inline-flex items-center justify-center gap-1 cursor-pointer"
+                  aria-label={`Копировать React JSX: ${preset.title}`}
                   title="Копировать React JSX"
+                  className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   {feedbackId === `${preset.id}:jsx` ? (
-                    <Check size={11} className="text-[#76C88C]" />
+                    <Check size={12} className="text-accent shrink-0" />
                   ) : (
-                    <Code2 size={11} />
+                    <Code2 size={12} className="shrink-0" />
                   )}
                   <span>JSX</span>
                 </button>

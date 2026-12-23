@@ -39,7 +39,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run test && vite build",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "taste:fetch": "node tools/fetch-taste-kit.mjs",
+    "taste:gate": "node skills/taste-skill/scripts/gate.mjs",
+    "taste:look": "node skills/taste-skill/scripts/look.mjs",
+    "render": "node tools/render-reel.mjs",
+    "screenshots": "node tools/capture-screenshots.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",

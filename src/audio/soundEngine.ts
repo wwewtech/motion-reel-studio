@@ -1,4 +1,4 @@
-import type { SfxType } from '../motion/timeline';
+import type { SoundCue, SfxType } from '../motion/timeline';
 
 /**
  * Procedural Web Audio API sound-design synthesizer tailored for modern
@@ -35,28 +35,91 @@ class MotionSoundEngine {
       this.compressor.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
-      // Pre-generate 1.5s pink-ish noise buffer for silky whooshes
-      const sampleRate = this.ctx.sampleRate;
-      const length = Math.floor(sampleRate * 1.5);
-      const buffer = this.ctx.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      let b0 = 0;
-      let b1 = 0;
-      let b2 = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.95 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.14) * 0.65;
-      }
-      this.noiseBuffer = buffer;
+      this.noiseBuffer = this.createNoiseBuffer(this.ctx);
     }
 
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  /** 1.5s pink-ish noise bed, shared by the live engine and the offline renderer. */
+  private createNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
+    const sampleRate = ctx.sampleRate;
+    const length = Math.floor(sampleRate * 1.5);
+    const buffer = ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    for (let i = 0; i < length; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.95 * b2 + white * 0.048;
+      data[i] = (b0 + b1 + b2 + white * 0.14) * 0.65;
+    }
+    return buffer;
+  }
+
+  /**
+   * Renders the reel's cue track to an AudioBuffer with an OfflineAudioContext.
+   * Used by `npm run render` so the exported MP4 has sound; the live engine's
+   * nodes are swapped in for the duration of the render and restored after.
+   */
+  public async renderOffline(
+    cues: Pick<SoundCue, 'time' | 'type' | 'pitch' | 'volume'>[],
+    duration: number,
+    sampleRate = 48000,
+  ): Promise<AudioBuffer | null> {
+    if (typeof window === 'undefined') return null;
+    const OfflineCtx =
+      window.OfflineAudioContext ||
+      (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext })
+        .webkitOfflineAudioContext;
+    if (!OfflineCtx) return null;
+
+    const ctx = new OfflineCtx(1, Math.max(1, Math.ceil(duration * sampleRate)), sampleRate);
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-14, 0);
+    compressor.knee.setValueAtTime(18, 0);
+    compressor.ratio.setValueAtTime(6, 0);
+    compressor.attack.setValueAtTime(0.003, 0);
+    compressor.release.setValueAtTime(0.14, 0);
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(this.volume, 0);
+    compressor.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    const saved = {
+      ctx: this.ctx,
+      compressor: this.compressor,
+      masterGain: this.masterGain,
+      noiseBuffer: this.noiseBuffer,
+    };
+    this.ctx = ctx as unknown as AudioContext;
+    this.compressor = compressor;
+    this.masterGain = masterGain;
+    this.noiseBuffer = this.createNoiseBuffer(ctx);
+    try {
+      for (const cue of cues) {
+        if (cue.time >= duration) continue;
+        this.schedule(
+          cue.type,
+          ctx as unknown as AudioContext,
+          cue.time,
+          cue.pitch ?? 1,
+          cue.volume ?? 1,
+        );
+      }
+      return await ctx.startRendering();
+    } finally {
+      this.ctx = saved.ctx;
+      this.compressor = saved.compressor;
+      this.masterGain = saved.masterGain;
+      this.noiseBuffer = saved.noiseBuffer;
+    }
   }
 
   public unlock(): void {
@@ -81,8 +144,17 @@ class MotionSoundEngine {
     if (this.muted || this.volume <= 0.001) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.compressor) return;
-    const now = ctx.currentTime;
+    this.schedule(type, ctx, ctx.currentTime, pitch, gainScale);
+  }
 
+  /** Schedules one SFX at an absolute context time (live playback and offline render). */
+  private schedule(
+    type: SfxType,
+    ctx: BaseAudioContext,
+    now: number,
+    pitch: number,
+    gainScale: number,
+  ): void {
     switch (type) {
       case 'whoosh':
         this.playWhoosh(ctx, now, pitch, gainScale, 0.34, 240, 2200, 1.8);
@@ -125,7 +197,7 @@ class MotionSoundEngine {
   }
 
   private playWhoosh(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     now: number,
     pitch: number,
     gainScale: number,
@@ -159,7 +231,7 @@ class MotionSoundEngine {
   }
 
   private playSubPunch(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     now: number,
     fStart: number,
     fEnd: number,
@@ -183,7 +255,7 @@ class MotionSoundEngine {
     osc.stop(now + duration + 0.02);
   }
 
-  private playPop(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playPop(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
@@ -202,7 +274,7 @@ class MotionSoundEngine {
     osc.stop(now + 0.14);
   }
 
-  private playKeycap(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playKeycap(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     // Warm marimba fundamental + glassy upper harmonic
     const base = 440 * pitch;
@@ -236,7 +308,7 @@ class MotionSoundEngine {
     osc2.stop(now + 0.11);
   }
 
-  private playSweep(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playSweep(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const osc = ctx.createOscillator();
     osc.type = 'triangle';
@@ -263,7 +335,7 @@ class MotionSoundEngine {
     this.playWhoosh(ctx, now, pitch * 1.1, gainScale * 0.45, 0.25, 420, 1900, 2.2);
   }
 
-  private playChime(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playChime(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const notes = [587.33 * pitch, 880 * pitch];
     notes.forEach((freq, idx) => {
@@ -284,7 +356,7 @@ class MotionSoundEngine {
     });
   }
 
-  private playClick(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playClick(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     // Tactile key switch transient
     const osc = ctx.createOscillator();
@@ -311,7 +383,7 @@ class MotionSoundEngine {
     this.playSubPunch(ctx, now, 180, 75, 0.04, 0.14 * gainScale);
   }
 
-  private playAlert(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playAlert(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     // Crisp modern double-tick status switch
     [0, 0.07].forEach((offset, i) => {
@@ -334,7 +406,7 @@ class MotionSoundEngine {
     });
   }
 
-  private playError(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playError(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const osc = ctx.createOscillator();
     osc.type = 'sawtooth';
@@ -358,7 +430,7 @@ class MotionSoundEngine {
     osc.stop(now + 0.26);
   }
 
-  private playCoin(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playCoin(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const freqs = [987.77 * pitch, 1318.51 * pitch];
     freqs.forEach((freq, i) => {
@@ -379,7 +451,7 @@ class MotionSoundEngine {
     });
   }
 
-  private playBlip(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playBlip(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     if (!this.compressor) return;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
@@ -397,7 +469,7 @@ class MotionSoundEngine {
     osc.stop(now + 0.09);
   }
 
-  private playExpand(ctx: AudioContext, now: number, pitch: number, gainScale: number): void {
+  private playExpand(ctx: BaseAudioContext, now: number, pitch: number, gainScale: number): void {
     this.playWhoosh(ctx, now, pitch * 0.9, gainScale * 0.65, 0.26, 260, 1450, 2.0);
     this.playPop(ctx, now + 0.04, pitch * 0.85, gainScale * 0.7);
   }

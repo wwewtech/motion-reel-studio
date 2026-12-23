@@ -3,14 +3,12 @@ import {
   Check,
   Code2,
   Copy,
+  Download,
   ExternalLink,
   History,
-  Layers,
   Moon,
   Search,
-  Sparkles,
   Sun,
-  Users,
   Wand2,
   X,
 } from 'lucide-react';
@@ -62,6 +60,14 @@ const QUICK_QUERIES = [
 
 const SIZE_OPTIONS = [24, 32, 44] as const;
 const PAGE_SIZE = 120;
+
+const SECTIONS: { id: LibrarySection; label: string; count: number | null }[] = [
+  { id: 'icons', label: 'Пак иконок', count: ICON_CATALOG.length },
+  { id: 'history', label: 'История логотипов', count: LOGO_HISTORY_TIMELINES.length },
+  { id: 'forge', label: 'Генератор вариантов', count: null },
+  { id: 'leaders', label: 'Личности IT и ИИ', count: TECH_LEADERS.length },
+  { id: 'components', label: 'Компоненты и графика', count: STANDARD_COMPONENTS.length },
+];
 
 export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSection = 'icons' }) => {
   const [section, setSection] = useState<LibrarySection>(initialSection);
@@ -173,15 +179,11 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
 
   const activeVariantIsPng = Boolean(activeOfficialVariant?.url.toLowerCase().endsWith('.png'));
 
-  const handleCopy = async (mode: 'svg' | 'jsx') => {
-    if (!selectedIcon) return;
-    let payload =
-      mode === 'svg'
-        ? buildIconSvgMarkup(selectedIcon, iconSize, darkSurface, activeOfficialVariant)
-        : buildIconJsxSnippet(selectedIcon, iconSize, activeOfficialVariant);
-
+  const buildSvgPayload = async (): Promise<string> => {
+    if (!selectedIcon) return '';
+    let payload = buildIconSvgMarkup(selectedIcon, iconSize, darkSurface, activeOfficialVariant);
     const staticUrl = getStaticAssetUrl(selectedIcon, false, activeOfficialVariant);
-    if (mode === 'svg' && staticUrl && !staticUrl.toLowerCase().endsWith('.png')) {
+    if (staticUrl && !staticUrl.toLowerCase().endsWith('.png')) {
       try {
         const res = await fetch(staticUrl);
         if (res.ok) {
@@ -191,6 +193,15 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
         // Fallback to sync markup
       }
     }
+    return payload;
+  };
+
+  const handleCopy = async (mode: 'svg' | 'jsx') => {
+    if (!selectedIcon) return;
+    const payload =
+      mode === 'svg'
+        ? await buildSvgPayload()
+        : buildIconJsxSnippet(selectedIcon, iconSize, activeOfficialVariant);
 
     void navigator.clipboard?.writeText(payload).catch(() => {});
     setCopiedMode(mode);
@@ -199,135 +210,170 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
     }, 1500);
   };
 
+  const handleDownload = async () => {
+    if (!selectedIcon) return;
+    const staticUrl = getStaticAssetUrl(selectedIcon, false, activeOfficialVariant);
+
+    if (activeVariantIsPng && staticUrl) {
+      const link = document.createElement('a');
+      link.href = staticUrl;
+      link.download = `${selectedIcon.slug}.png`;
+      link.click();
+      return;
+    }
+
+    const payload = await buildSvgPayload();
+    if (!payload) return;
+    const blob = new Blob([payload], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${selectedIcon.slug}.svg`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copySvgLabel =
+    copiedMode === 'svg'
+      ? activeVariantIsPng
+        ? 'IMG скопирован'
+        : 'SVG скопирован'
+      : activeVariantIsPng
+        ? 'Копировать IMG'
+        : selectedIcon && selectedIcon.source === 'studio' && !activeOfficialVariant
+          ? 'Копировать TSX'
+          : 'Копировать SVG';
+
   return (
-    <div className="h-full flex flex-col min-h-0 bg-[#0c0d10]">
-      {/* Scrollable workspace body */}
-      <div className="flex-1 min-h-0 overflow-y-auto studio-scroll">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-6 pb-8">
-          {/* Top Design System Header */}
-          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
-            <div>
-              <h1 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-[#F5F7FA]">
-                Дизайн-система и пак иконок
-              </h1>
-              <p className="text-xs sm:text-[13px] text-[#8E95A3] mt-1.5">
-                {ICON_CATALOG.length.toLocaleString('ru-RU')} брендов и иконок ·{' '}
-                {TOTAL_OFFICIAL_SVG_VARIANTS.toLocaleString('ru-RU')} официальных вариантов ·{' '}
-                {LOGO_HISTORY_TIMELINES.length} историй эволюции ({TOTAL_LOGO_HISTORY_ERAS} эпох) ·{' '}
-                {TECH_LEADERS.length} портретов IT/ИИ · {STANDARD_COMPONENTS.length}{' '}
+    <div className="h-full flex flex-col min-h-0 bg-ground">
+      {/* View header — title, real counts, segmented switcher, quiet copy/download row */}
+      <header className="shrink-0 border-b border-line bg-ground">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-5 pb-4">
+          <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0">
+              <h1 className="text-title font-semibold text-ink">Дизайн-система и пак иконок</h1>
+              <p className="text-ui text-ink-muted mt-1.5">
+                <span className="font-mono tnum text-ink">
+                  {ICON_CATALOG.length.toLocaleString('ru-RU')}
+                </span>{' '}
+                брендов и иконок ·{' '}
+                <span className="font-mono tnum text-ink">
+                  {TOTAL_OFFICIAL_SVG_VARIANTS.toLocaleString('ru-RU')}
+                </span>{' '}
+                официальных вариантов ·{' '}
+                <span className="font-mono tnum text-ink">{LOGO_HISTORY_TIMELINES.length}</span>{' '}
+                историй эволюции (
+                <span className="font-mono tnum text-ink">{TOTAL_LOGO_HISTORY_ERAS}</span> эпох) ·{' '}
+                <span className="font-mono tnum text-ink">{TECH_LEADERS.length}</span> портретов
+                IT/ИИ ·{' '}
+                <span className="font-mono tnum text-ink">{STANDARD_COMPONENTS.length}</span>{' '}
                 Motion-компонентов
               </p>
             </div>
 
-            {/* Section Switcher */}
             <div
-              className="inline-flex items-center p-1 rounded-xl bg-[#13161d] border border-white/[0.08] self-start xl:self-auto shrink-0 flex-wrap gap-0.5"
-              role="tablist"
-              aria-label="Разделы библиотеки"
+              className="segment self-start shrink-0 flex-wrap"
+              role="group"
+              aria-label="Раздел библиотеки"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={section === 'icons'}
-                onClick={() => setSection('icons')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  section === 'icons'
-                    ? 'bg-[#ED8839] text-[#111317]'
-                    : 'text-[#9BA3B2] hover:text-[#F5F7FA]'
-                }`}
-              >
-                <Sparkles size={14} />
-                <span>Пак иконок ({ICON_CATALOG.length.toLocaleString('ru-RU')})</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={section === 'history'}
-                onClick={() => setSection('history')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  section === 'history'
-                    ? 'bg-[#ED8839] text-[#111317]'
-                    : 'text-[#9BA3B2] hover:text-[#F5F7FA]'
-                }`}
-              >
-                <History size={14} />
-                <span>История логотипов ({LOGO_HISTORY_TIMELINES.length})</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={section === 'forge'}
-                onClick={() => setSection('forge')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  section === 'forge'
-                    ? 'bg-[#ED8839] text-[#111317]'
-                    : 'text-[#9BA3B2] hover:text-[#F5F7FA]'
-                }`}
-              >
-                <Wand2 size={14} />
-                <span>Генератор вариантов</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={section === 'leaders'}
-                onClick={() => setSection('leaders')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  section === 'leaders'
-                    ? 'bg-[#ED8839] text-[#111317]'
-                    : 'text-[#9BA3B2] hover:text-[#F5F7FA]'
-                }`}
-              >
-                <Users size={14} />
-                <span>Личности IT и ИИ ({TECH_LEADERS.length})</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={section === 'components'}
-                onClick={() => setSection('components')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  section === 'components'
-                    ? 'bg-[#ED8839] text-[#111317]'
-                    : 'text-[#9BA3B2] hover:text-[#F5F7FA]'
-                }`}
-              >
-                <Layers size={14} />
-                <span>Компоненты и графика ({STANDARD_COMPONENTS.length})</span>
-              </button>
+              {SECTIONS.map((item) => {
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSection(item.id)}
+                    className={`segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2 ${
+                      active ? 'text-ink' : ''
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.count !== null && (
+                      <span className="font-mono tnum text-micro text-ink-faint">
+                        {item.count.toLocaleString('ru-RU')}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
+          {section === 'icons' && selectedIcon && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-ui text-ink-muted mr-1">
+                Выбрано: <span className="text-ink">{selectedIcon.title}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopy('svg')}
+                className="btn btn--primary"
+                aria-label="Скопировать SVG выбранной иконки"
+              >
+                {copiedMode === 'svg' ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copySvgLabel}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopy('jsx')}
+                className="btn btn--ghost"
+                aria-label="Скопировать JSX выбранной иконки"
+              >
+                {copiedMode === 'jsx' ? <Check size={14} /> : <Code2 size={14} />}
+                <span>{copiedMode === 'jsx' ? 'JSX скопирован' : 'Копировать JSX'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDownload()}
+                className="btn btn--ghost"
+                aria-label="Скачать файл выбранной иконки"
+              >
+                <Download size={14} />
+                <span>{activeVariantIsPng ? 'Скачать IMG' : 'Скачать SVG'}</span>
+              </button>
+              {!activeVariantIsPng && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleOpenInForge(selectedIcon, activeOfficialVariant?.key ?? null)
+                  }
+                  className="btn btn--ghost"
+                >
+                  <Wand2 size={14} />
+                  <span>12 вариантов</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Scrollable workspace body */}
+      <div className="flex-1 min-h-0 overflow-y-auto studio-scroll">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-5">
           {section === 'components' ? (
-            <div className="pt-6">
-              <StandardComponentsKit />
-            </div>
+            <StandardComponentsKit />
           ) : section === 'history' ? (
-            <div className="pt-5">
-              <LogoHistoryView
-                onOpenIconInCatalog={handleOpenIconFromHistory}
-                onOpenEraInForge={(item, variantKey) => handleOpenInForge(item, variantKey)}
-              />
-            </div>
+            <LogoHistoryView
+              onOpenIconInCatalog={handleOpenIconFromHistory}
+              onOpenEraInForge={(item, variantKey) => handleOpenInForge(item, variantKey)}
+            />
           ) : section === 'leaders' ? (
-            <div className="pt-5">
-              <TechLeadersGallery />
-            </div>
+            <TechLeadersGallery />
           ) : section === 'forge' ? (
-            <div className="pt-5">
-              <VariantForgeView
-                initialItem={forgeTarget?.item ?? selectedIcon}
-                initialVariantKey={forgeTarget?.variantKey ?? activeOfficialVariant?.key ?? null}
-              />
-            </div>
+            <VariantForgeView
+              initialItem={forgeTarget?.item ?? selectedIcon}
+              initialVariantKey={forgeTarget?.variantKey ?? activeOfficialVariant?.key ?? null}
+            />
           ) : (
-            <div className="pt-5 space-y-4">
-              {/* Search + Surface + Size Controls */}
+            <div className="space-y-5">
+              {/* Search + preview surface + size */}
               <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                 <div className="relative flex-1 min-w-0">
                   <Search
                     size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737B8C] pointer-events-none"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
                   />
                   <input
                     type="text"
@@ -335,35 +381,27 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder={`Поиск по ${ICON_CATALOG.length.toLocaleString('ru-RU')} иконкам: MiniMax Code, DeepSeek Harness, Orca Dev, Zed, Ghostty, VK, Telegram...`}
                     aria-label="Поиск иконок"
-                    className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#13161d] border border-white/[0.1] focus:border-[#ED8839]/70 focus:outline-none text-sm text-[#F3F5F8] placeholder:text-[#6D7586] transition-colors"
+                    className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => handleSearchChange('')}
                       aria-label="Очистить поиск"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8890A0] hover:text-white hover:bg-white/[0.08] cursor-pointer"
+                      className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
                     >
                       <X size={14} />
                     </button>
                   )}
                 </div>
 
-                {/* Surface & Size toggles */}
-                <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                  <div
-                    className="inline-flex items-center p-0.5 rounded-lg bg-[#13161d] border border-white/[0.08]"
-                    role="group"
-                    aria-label="Фон превью иконок"
-                  >
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <div className="segment" role="group" aria-label="Фон превью иконок">
                     <button
                       type="button"
                       onClick={() => setDarkSurface(true)}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                        darkSurface
-                          ? 'bg-[#232834] text-[#F5F7FA]'
-                          : 'text-[#8C94A3] hover:text-[#E5E9F0]'
-                      }`}
+                      aria-pressed={darkSurface}
+                      className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
                     >
                       <Moon size={13} />
                       <span>Тёмная</span>
@@ -371,32 +409,22 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                     <button
                       type="button"
                       onClick={() => setDarkSurface(false)}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                        !darkSurface
-                          ? 'bg-[#F0F2F7] text-[#111318]'
-                          : 'text-[#8C94A3] hover:text-[#E5E9F0]'
-                      }`}
+                      aria-pressed={!darkSurface}
+                      className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
                     >
                       <Sun size={13} />
                       <span>Светлая</span>
                     </button>
                   </div>
 
-                  <div
-                    className="inline-flex items-center p-0.5 rounded-lg bg-[#13161d] border border-white/[0.08]"
-                    role="group"
-                    aria-label="Размер иконок"
-                  >
+                  <div className="segment" role="group" aria-label="Размер иконок">
                     {SIZE_OPTIONS.map((sz) => (
                       <button
                         key={sz}
                         type="button"
                         onClick={() => setIconSize(sz)}
-                        className={`px-2.5 py-1.5 rounded-md text-xs font-mono tabular-nums transition-colors cursor-pointer ${
-                          iconSize === sz
-                            ? 'bg-[#232834] text-[#F5F7FA] font-semibold'
-                            : 'text-[#8C94A3] hover:text-[#E5E9F0]'
-                        }`}
+                        aria-pressed={iconSize === sz}
+                        className="segment__item font-mono tnum text-ui px-3 py-2"
                       >
                         {sz}px
                       </button>
@@ -406,8 +434,8 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
               </div>
 
               {/* Quick search shortcuts */}
-              <div className="flex items-center gap-2 flex-wrap text-xs">
-                <span className="text-[#6F7787] mr-0.5">Быстрый поиск:</span>
+              <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
+                <span className="text-ui text-ink-faint">Быстрый поиск</span>
                 {QUICK_QUERIES.map((term) => {
                   const active = query.toLowerCase() === term.toLowerCase();
                   return (
@@ -415,10 +443,9 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                       key={term}
                       type="button"
                       onClick={() => handleSearchChange(active ? '' : term)}
-                      className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#ED8839]/20 text-[#F4A662] border border-[#ED8839]/45'
-                          : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+                      aria-pressed={active}
+                      className={`text-ui px-2 py-1 rounded-xs transition-colors ${
+                        active ? 'bg-raised text-ink' : 'text-ink-faint hover:text-ink'
                       }`}
                     >
                       {term}
@@ -427,35 +454,24 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                 })}
               </div>
 
-              {/* Category Filter Tabs */}
-              <div
-                className="flex items-center gap-1.5 flex-wrap pt-1"
-                role="tablist"
-                aria-label="Категории иконок"
-              >
+              {/* Category filters */}
+              <div className="flex items-center gap-x-1 gap-y-1.5 flex-wrap">
                 {ICON_CATEGORIES.map((cat) => {
                   const active = category === cat.id;
                   return (
                     <button
                       key={cat.id}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
+                      aria-pressed={active}
                       onClick={() => handleSelectCategory(cat.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 text-ui px-2 py-1.5 rounded-sm transition-colors ${
                         active
-                          ? 'bg-[#ED8839] text-[#111317]'
-                          : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.07]'
+                          ? 'bg-raised text-ink'
+                          : 'text-ink-faint hover:text-ink hover:bg-surface'
                       }`}
                     >
                       <span>{cat.label}</span>
-                      <span
-                        className={`font-mono text-[10.5px] tabular-nums ${
-                          active ? 'text-[#111317]/75' : 'text-[#6D7586]'
-                        }`}
-                      >
-                        {cat.count}
-                      </span>
+                      <span className="font-mono tnum text-micro text-ink-faint">{cat.count}</span>
                     </button>
                   );
                 })}
@@ -466,34 +482,28 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                     setVisibleCount(PAGE_SIZE);
                   }}
                   aria-pressed={onlyWithHistory}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 text-ui px-2 py-1.5 rounded-sm transition-colors ${
                     onlyWithHistory
-                      ? 'bg-[#ED8839]/20 text-[#F4A662] border border-[#ED8839]/55'
-                      : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.07]'
+                      ? 'bg-raised text-ink'
+                      : 'text-ink-faint hover:text-ink hover:bg-surface'
                   }`}
                 >
                   <History size={13} />
                   <span>С историей логотипа</span>
-                  <span className="font-mono text-[10.5px] tabular-nums opacity-80">
+                  <span className="font-mono tnum text-micro text-ink-faint">
                     {ICONS_WITH_HISTORY_COUNT}
                   </span>
                 </button>
               </div>
 
-              {/* Count summary row */}
-              <div className="flex items-center justify-between text-xs text-[#7E8798] pt-1">
-                <span>
-                  Показано{' '}
-                  <strong className="text-[#D8DEE9] font-mono tabular-nums">
-                    {displayedIcons.length}
-                  </strong>{' '}
-                  из{' '}
-                  <strong className="text-[#D8DEE9] font-mono tabular-nums">
-                    {filtered.length}
-                  </strong>{' '}
-                  иконок · нажмите на любую иконку, чтобы увидеть историю логотипа, переключить
-                  официальные варианты или сгенерировать 12 стилей
-                </span>
+              {/* Count summary */}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <p className="text-ui text-ink-muted">
+                  Показано <span className="font-mono tnum text-ink">{displayedIcons.length}</span>{' '}
+                  из <span className="font-mono tnum text-ink">{filtered.length}</span> иконок ·{' '}
+                  нажмите на иконку, чтобы открыть историю логотипа, официальные варианты или
+                  сгенерировать 12 стилей
+                </p>
                 {(query || category !== 'all' || onlyWithHistory) && (
                   <button
                     type="button"
@@ -503,27 +513,25 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                       setOnlyWithHistory(false);
                       setVisibleCount(PAGE_SIZE);
                     }}
-                    className="text-[#ED8839] hover:text-[#f5a05a] font-medium cursor-pointer shrink-0 ml-3"
+                    className="text-ui text-ink-muted hover:text-ink transition-colors"
                   >
                     Сбросить фильтры
                   </button>
                 )}
               </div>
 
-              {/* Icon Grid */}
+              {/* Icon grid */}
               {displayedIcons.length === 0 ? (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#12151c] py-16 px-6 text-center">
-                  <div className="text-sm font-semibold text-[#E5E9F0]">
-                    По запросу «{query}» ничего не найдено
-                  </div>
-                  <p className="text-xs text-[#808899] mt-1.5">
+                <div className="rounded-lg bg-surface px-6 py-14 text-center">
+                  <p className="text-body text-ink">По запросу «{query}» ничего не найдено</p>
+                  <p className="text-ui text-ink-muted mt-1.5">
                     Попробуйте название инструмента (Apple, Google, OpenAI, VK, МТС, MiniMax,
                     DeepSeek, Telegram) или сбросьте фильтр.
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2">
                     {displayedIcons.map((item) => {
                       const isSelected = selectedIcon?.id === item.id;
                       const variantCount = item.officialVariants?.length ?? 0;
@@ -533,25 +541,30 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                           key={item.id}
                           type="button"
                           onClick={() => handleSelectIcon(item)}
+                          aria-pressed={isSelected}
                           title={`${item.title} (${item.sourceLabel ?? item.source})${
                             variantCount > 1 ? ` · ${variantCount} официальных варианта` : ''
                           }${historyCount > 0 ? ` · История: ${historyCount} эпох` : ''}`}
-                          className={`group relative rounded-xl p-2.5 flex flex-col items-center justify-between gap-2 transition-all cursor-pointer border ${
+                          className={`group relative rounded-md p-2.5 flex flex-col items-center justify-between gap-2 transition-colors ${
                             darkSurface
                               ? isSelected
-                                ? 'bg-[#1c212c] border-[#ED8839] ring-1 ring-[#ED8839]/40'
-                                : 'bg-[#13161d] border-white/[0.07] hover:border-white/[0.2] hover:bg-[#191d27]'
+                                ? 'bg-raised'
+                                : 'bg-surface hover:bg-raised'
                               : isSelected
-                                ? 'bg-[#ffffff] border-[#ED8839] ring-2 ring-[#ED8839]/35'
-                                : 'bg-[#f1f3f7] border-black/[0.08] hover:border-black/[0.22] hover:bg-[#ffffff]'
+                                ? 'bg-white'
+                                : 'bg-ink hover:bg-white'
                           }`}
                         >
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-accent"
+                            />
+                          )}
                           {historyCount > 0 && (
                             <span
-                              className={`absolute top-1.5 left-1.5 font-mono text-[9.5px] font-bold px-1 rounded ${
-                                darkSurface
-                                  ? 'bg-[#ED8839]/18 text-[#F4A662]'
-                                  : 'bg-[#ED8839]/15 text-[#A84D0E]'
+                              className={`absolute top-1.5 left-1.5 font-mono tnum text-micro px-1 rounded-xs ${
+                                darkSurface ? 'bg-raised text-ink-muted' : 'bg-white text-ink-muted'
                               }`}
                             >
                               {historyCount} эп.
@@ -559,10 +572,8 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                           )}
                           {variantCount > 1 && (
                             <span
-                              className={`absolute top-1.5 right-1.5 font-mono text-[9.5px] font-bold px-1 rounded ${
-                                darkSurface
-                                  ? 'bg-white/[0.07] text-[#9BA3B2]'
-                                  : 'bg-black/[0.07] text-[#4B5260]'
+                              className={`absolute top-1.5 right-1.5 font-mono tnum text-micro px-1 rounded-xs ${
+                                darkSurface ? 'bg-raised text-ink-muted' : 'bg-white text-ink-muted'
                               }`}
                             >
                               ×{variantCount}
@@ -576,14 +587,14 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                             />
                           </div>
                           <span
-                            className={`w-full text-center text-[11px] font-medium truncate ${
+                            className={`w-full text-center text-micro truncate ${
                               darkSurface
                                 ? isSelected
-                                  ? 'text-[#F5F7FA]'
-                                  : 'text-[#9AA2B1] group-hover:text-[#E5E9F0]'
+                                  ? 'text-ink'
+                                  : 'text-ink-muted group-hover:text-ink'
                                 : isSelected
-                                  ? 'text-[#111318]'
-                                  : 'text-[#4B5260] group-hover:text-[#111318]'
+                                  ? 'text-ground'
+                                  : 'text-ground/70 group-hover:text-ground'
                             }`}
                           >
                             {item.title}
@@ -593,20 +604,20 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                     })}
                   </div>
 
-                  {/* Pagination Footer */}
+                  {/* Pagination */}
                   {effectiveLimit < filtered.length && (
                     <div className="flex items-center justify-center gap-3 pt-4 pb-2">
                       <button
                         type="button"
                         onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                        className="px-4 py-2 rounded-lg bg-[#191d26] hover:bg-[#232936] border border-white/[0.1] text-xs font-semibold text-[#F3F5F8] transition-colors cursor-pointer"
+                        className="btn btn--ghost"
                       >
                         Показать ещё {Math.min(PAGE_SIZE, filtered.length - effectiveLimit)}
                       </button>
                       <button
                         type="button"
                         onClick={() => setVisibleCount(filtered.length)}
-                        className="px-4 py-2 rounded-lg bg-transparent hover:bg-white/[0.05] border border-white/[0.08] text-xs font-medium text-[#9BA3B2] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+                        className="btn btn--ghost"
                       >
                         Показать все ({filtered.length})
                       </button>
@@ -619,20 +630,19 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
         </div>
       </div>
 
-      {/* Bottom Sticky Selected Icon Inspector (Icons Section Only) */}
+      {/* Selected icon inspector */}
       {section === 'icons' && selectedIcon && (
-        <div className="shrink-0 border-t border-white/[0.1] bg-[#101218]/95 backdrop-blur-md">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-3 space-y-2.5">
-            {/* Universal Logo History Row (Active for EVERY icon in catalog) */}
+        <div className="shrink-0 border-t border-line bg-surface">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-3 space-y-3">
             {selectedHistoryResolution && (
-              <div className="pb-2 border-b border-white/[0.07]">
+              <div className="pb-3 border-b border-line">
                 {selectedHistoryResolution.status === 'multi-era' &&
                 selectedHistoryResolution.timeline ? (
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] font-semibold text-[#F4A662] inline-flex items-center gap-1 shrink-0 mr-0.5">
-                      <History size={12} />
+                    <span className="text-ui text-ink-muted inline-flex items-center gap-1.5 shrink-0">
+                      <History size={13} />
                       <span>
-                        История логотипа ({selectedHistoryResolution.timeline.eras.length}):
+                        История логотипа ({selectedHistoryResolution.timeline.eras.length})
                       </span>
                     </span>
                     {selectedHistoryResolution.timeline.eras.map((era) => {
@@ -643,11 +653,12 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                           key={era.key}
                           type="button"
                           onClick={() => setSelectedVariantKey(eraVariantKey)}
+                          aria-pressed={active}
                           title={`${getStageLabelRu(era.stage)} · ${era.years} — ${era.label} (${era.sourceLabel})`}
-                          className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 text-ui px-2 py-1 rounded-sm transition-colors ${
                             active
-                              ? 'bg-[#ED8839] text-[#111317]'
-                              : 'bg-[#191d27] text-[#C5CCD8] hover:text-white border border-white/[0.08]'
+                              ? 'bg-raised text-ink'
+                              : 'text-ink-muted hover:text-ink hover:bg-ground'
                           }`}
                         >
                           <img
@@ -655,11 +666,17 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                             alt=""
                             aria-hidden="true"
                             className={`w-3.5 h-3.5 object-contain shrink-0 ${
-                              era.isMono ? (active ? 'brightness-0' : 'brightness-0 invert') : ''
+                              era.isMono ? 'brightness-0 invert' : ''
                             }`}
                           />
-                          <span className="opacity-80">{getStageLabelRu(era.stage)}</span>
-                          <span className="font-mono tabular-nums">{era.years}</span>
+                          <span className="text-ink-faint">{getStageLabelRu(era.stage)}</span>
+                          <span className="font-mono tnum">{era.years}</span>
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                            />
+                          )}
                         </button>
                       );
                     })}
@@ -668,7 +685,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                         href={activeHistoryEra.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-[#8E98AA] hover:text-[#F5F7FA] inline-flex items-center gap-1 ml-auto"
+                        className="text-ui text-ink-faint hover:text-ink inline-flex items-center gap-1 ml-auto"
                       >
                         <span>
                           Источник:{' '}
@@ -676,20 +693,20 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                             ? 'Wikimedia Commons'
                             : activeHistoryEra.sourceLabel}
                         </span>
-                        <ExternalLink size={11} />
+                        <ExternalLink size={12} />
                       </a>
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 flex-wrap text-[11px] text-[#8E95A3]">
-                    <span>
-                      <strong className="text-[#C7CFDD] font-semibold">История логотипа:</strong>{' '}
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <p className="text-ui text-ink-muted">
+                      <span className="text-ink">История логотипа:</span>{' '}
                       {selectedHistoryResolution.reason}
-                    </span>
+                    </p>
                     <button
                       type="button"
                       onClick={() => setSection('history')}
-                      className="text-[#F4A662] hover:text-[#f8bc83] font-semibold cursor-pointer shrink-0"
+                      className="text-ui text-ink-muted hover:text-ink transition-colors"
                     >
                       Все {LOGO_HISTORY_TIMELINES.length} брендов с историей →
                     </button>
@@ -698,11 +715,10 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
               </div>
             )}
 
-            {/* Official Variants Strip (current non-historical SVGs) */}
             {currentOfficialVariants.length > 1 && (
-              <div className="flex items-center gap-1.5 flex-wrap pb-2 border-b border-white/[0.07]">
-                <span className="text-[11px] font-semibold text-[#8E95A3] mr-1">
-                  Официальные варианты ({currentOfficialVariants.length}):
+              <div className="flex items-center gap-1.5 flex-wrap pb-3 border-b border-line">
+                <span className="text-ui text-ink-muted mr-1">
+                  Официальные варианты ({currentOfficialVariants.length})
                 </span>
                 {currentOfficialVariants.map((v) => {
                   const active = activeOfficialVariant?.key === v.key;
@@ -711,10 +727,11 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                       key={v.key}
                       type="button"
                       onClick={() => setSelectedVariantKey(v.key)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                      aria-pressed={active}
+                      className={`text-ui px-2 py-1 rounded-sm transition-colors ${
                         active
-                          ? 'bg-[#ED8839] text-[#111317]'
-                          : 'bg-[#191d27] text-[#AEB6C4] hover:text-white border border-white/[0.08]'
+                          ? 'bg-raised text-ink'
+                          : 'text-ink-muted hover:text-ink hover:bg-ground'
                       }`}
                     >
                       {v.label}
@@ -725,11 +742,10 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
             )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              {/* Dual Dark/Light Contrast Preview + Metadata */}
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div
-                    className="h-11 min-w-11 px-2 rounded-lg bg-[#181c24] border border-white/[0.1] flex items-center justify-center"
+                    className="h-11 min-w-11 px-2 rounded-sm bg-raised flex items-center justify-center"
                     title="Превью на тёмном фоне"
                   >
                     <CatalogIconRenderer
@@ -741,7 +757,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
                     />
                   </div>
                   <div
-                    className="h-11 min-w-11 px-2 rounded-lg bg-[#f3f5f8] border border-black/[0.1] flex items-center justify-center"
+                    className="h-11 min-w-11 px-2 rounded-sm bg-ink flex items-center justify-center"
                     title="Превью на светлом фоне"
                   >
                     <CatalogIconRenderer
@@ -756,81 +772,35 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-sm font-bold text-[#F5F7FA] truncate">
+                    <span className="text-body font-semibold text-ink truncate">
                       {selectedIcon.title}
                     </span>
                     {activeHistoryEra && (
-                      <span className="text-xs font-medium text-[#F4A662]">
+                      <span className="text-ui text-ink-muted">
                         {activeHistoryEra.years} · {activeHistoryEra.label}
                       </span>
                     )}
-                    <span className="text-xs text-[#838B9A]">
+                    <span className="text-ui text-ink-faint">
                       {activeHistoryEra
                         ? activeHistoryEra.sourceLabel
                         : (selectedIcon.sourceLabel ?? selectedIcon.source)}
                     </span>
                     {!activeHistoryEra && selectedIcon.hex && (
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#AEB6C4]">
+                      <span className="inline-flex items-center gap-1.5 font-mono tnum text-ui text-ink-muted">
                         <span
-                          className="w-2.5 h-2.5 rounded-xs border border-white/20 inline-block"
+                          className="w-2.5 h-2.5 rounded-xs inline-block border border-line-strong"
                           style={{ backgroundColor: `#${selectedIcon.hex}` }}
                         />
                         #{selectedIcon.hex}
                       </span>
                     )}
                   </div>
-                  <div className="text-[11.5px] font-mono text-[#737B8C] truncate mt-0.5">
+                  <div className="font-mono text-micro text-ink-faint truncate mt-0.5">
                     {activeOfficialVariant
                       ? activeOfficialVariant.url
                       : `${selectedIcon.jsxImport} · ${selectedIcon.jsxUsage}`}
                   </div>
                 </div>
-              </div>
-
-              {/* Copy SVG, Copy JSX & Open 12 Variants Forge */}
-              <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                {!activeVariantIsPng && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleOpenInForge(selectedIcon, activeOfficialVariant?.key ?? null)
-                    }
-                    className="px-3.5 py-2 rounded-lg bg-[#1c2333] hover:bg-[#252f45] border border-[#ED8839]/40 text-xs font-semibold text-[#F5A864] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Wand2 size={14} />
-                    <span>12 вариантов</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleCopy('svg')}
-                  className="px-3.5 py-2 rounded-lg bg-[#1a1f29] hover:bg-[#242a37] border border-white/[0.1] text-xs font-semibold text-[#F3F5F8] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copiedMode === 'svg' ? (
-                    <Check size={14} className="text-[#76C88C]" />
-                  ) : (
-                    <Copy size={14} />
-                  )}
-                  <span>
-                    {copiedMode === 'svg'
-                      ? activeVariantIsPng
-                        ? 'IMG скопирован'
-                        : 'SVG скопирован'
-                      : activeVariantIsPng
-                        ? 'Копировать IMG'
-                        : selectedIcon.source === 'studio' && !activeOfficialVariant
-                          ? 'Копировать TSX'
-                          : 'Копировать SVG'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy('jsx')}
-                  className="px-3.5 py-2 rounded-lg bg-[#ED8839] hover:bg-[#f2954b] text-[#111317] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copiedMode === 'jsx' ? <Check size={14} /> : <Code2 size={14} />}
-                  <span>{copiedMode === 'jsx' ? 'JSX скопирован' : 'Копировать JSX'}</span>
-                </button>
               </div>
             </div>
           </div>

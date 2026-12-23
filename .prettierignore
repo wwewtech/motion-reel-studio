@@ -19,3 +19,9 @@ src/library/ecosystemIconsData.ts
 src/library/modernAiIconsData.ts
 src/library/socialIconsData.ts
 src/library/techLeadersData.ts
+
+# Rendered MP4s (npm run render)
+renders/
+
+# Vendored upstream skill (its own formatting and an example HTML that Prettier cannot parse)
+skills/
