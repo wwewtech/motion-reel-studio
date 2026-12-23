@@ -35,11 +35,12 @@ import {
 import { TECH_LEADERS } from '../../library/techLeadersData';
 import { CatalogIconRenderer } from './IconRenderer';
 import { LogoHistoryView } from './LogoHistoryView';
+import { OpenUiView } from './OpenUiView';
 import { STANDARD_COMPONENTS, StandardComponentsKit } from './StandardComponentsKit';
 import { TechLeadersGallery } from './TechLeadersGallery';
 import { VariantForgeView } from './VariantForgeView';
 
-export type LibrarySection = 'icons' | 'history' | 'forge' | 'leaders' | 'components';
+export type LibrarySection = 'icons' | 'history' | 'forge' | 'leaders' | 'components' | 'openui';
 
 interface DesignSystemViewProps {
   initialSection?: LibrarySection;
@@ -67,6 +68,7 @@ const SECTIONS: { id: LibrarySection; label: string; count: number | null }[] = 
   { id: 'forge', label: 'Генератор вариантов', count: null },
   { id: 'leaders', label: 'Личности IT и ИИ', count: TECH_LEADERS.length },
   { id: 'components', label: 'Компоненты и графика', count: STANDARD_COMPONENTS.length },
+  { id: 'openui', label: 'Open UI', count: null },
 ];
 
 export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSection = 'icons' }) => {
@@ -354,6 +356,8 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-5">
           {section === 'components' ? (
             <StandardComponentsKit />
+          ) : section === 'openui' ? (
+            <OpenUiView />
           ) : section === 'history' ? (
             <LogoHistoryView
               onOpenIconInCatalog={handleOpenIconFromHistory}

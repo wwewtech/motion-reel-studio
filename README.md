@@ -1,88 +1,54 @@
-# <div align="center">
+<p align="center">
+  <img src="docs/logo.svg" width="96" alt="Motion Reel Studio" />
+</p>
 
-# Motion Reel Studio
+<h1 align="center">Motion Reel Studio</h1>
 
-**Покадровая motion-графика прямо в браузере.** Детерминированный таймлайн роликов,
-воспроизведение до 120 fps, процедурный саунд-дизайн на Web Audio и библиотека
-из 1925 иконок, 49 готовых компонентов и 609 эр логотипов.
+<p align="center">
+  <strong>Покадровая motion-графика прямо в браузере.</strong><br />
+  Детерминированный таймлайн, рендер в 1080×1920 MP4, сверка 1:1 с оригиналом и библиотека ассетов для motion-дизайна.
+</p>
 
-[![CI](https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D20.19-green.svg)](https://nodejs.org)
-[![typescript](https://img.shields.io/badge/typescript-7-blue.svg)](https://www.typescriptlang.org)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ED8839.svg" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20.19-3C873A.svg" alt="Node ≥ 20.19" />
+  <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
+  <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
+  <img src="https://img.shields.io/badge/tests-33%20passing-2E7D32.svg" alt="33 tests" />
+  <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
+</p>
 
-</div>
+![Плеер Motion Reel Studio: кадр ролика, таймлайн со сценами и звуковыми метками, рельс сцен](docs/screenshots/hero.png)
 
----
-
-## Скриншоты
-
-| Плеер с покадровым таймлайном         | Сравнение 1:1 с оригиналом                         |
-| ------------------------------------- | -------------------------------------------------- |
-| ![Плеер](docs/screenshots/player.png) | ![Сравнение 1:1](docs/screenshots/compare-1x1.png) |
-
-| Все сцены ролика                      | Библиотека компонентов                                 |
-| ------------------------------------- | ------------------------------------------------------ |
-| ![Сцены](docs/screenshots/scenes.png) | ![Компоненты](docs/screenshots/library-components.png) |
-
-Пак иконок: 1925 брендов и иконок, 3832 SVG-варианта, 609 эр логотипов в 195 историях.
-
-![Пак иконок](docs/screenshots/library-icons.png)
-
----
+<p align="center">
+  <a href="#рендер-видео">Рендер</a> · <a href="#возможности">Возможности</a> · <a href="#библиотека">Библиотека</a> · <a href="#команды">Команды</a> · <a href="docs/ARCHITECTURE.md">Архитектура</a>
+</p>
 
 ## Что это
 
-Motion Reel Studio — не видеоредактор, а **инструмент для реконструкции motion-графики
-покадрово**. Каждый ролик описан как детерминированный таймлайн: сцены с точными
-границами, звуковые cues с привязкой к времени, easing-функции и переходы. Студия
-умеет крутить этот таймлайн в браузере, показывать результат рядом с оригинальным
-MP4 для сверки 1:1 и выдавать готовые ассеты — иконки, компоненты, снипеты кода.
+Motion Reel Studio — не видеоредактор, а **конструктор и плеер детерминированной motion-графики**.
+Каждый ролик описан данными: сцены с точными границами, easing, переходы и звуковые cues.
+Из этого описания студия строит кадр, который можно остановить на любом моменте и сравнить
+с оригинальным MP4, а `npm run render` собирает тот же ролик в MP4 покадрово.
 
-Проект вырос из AI Studio-прототипа и пересобран в самостоятельный open-source
-инструмент: без артефактов генератора, без мёртвых зависимостей, с тестами, CI и
-документацией.
+| Плеер                            | Рендер                                |
+| -------------------------------- | ------------------------------------- |
+| 30 / 60 / 120 fps, шаг на 1 кадр | 1080×1920 H.264, звук из Web Audio    |
+| Сравнение 1:1 с оригиналом       | Детерминированные кадры ×2 (540×960)  |
+| URL на конкретный кадр и сцену   | `npm run render -- --reel neon-audit` |
 
-## Возможности
+### Возможности
 
-### Плеер и таймлайн
-
-- **4 ролика, 68 сцен, 225 звуковых cues** — всё описано декларативно, а не «нарисовано вручную».
-- **Покадровая точность**: шаг вперёд/назад на 1 кадр при 30/60/120 fps, SMPTE-таймкод `MM:SS:FFF`.
-- **Транспорт**: play/pause, скорость 0.25–2×, громкость, mute, перемотка, переход между сценами.
-- **Честный FPS-счётчик** — реальная частота кадров браузера, а не заявленная.
-- **Состояние в URL**: `?reel=neon-audit&t=12.6&mode=compare&fps=120` — можно скинуть ссылкой на конкретный кадр.
-
-### Сравнение 1:1
-
-- Реконструкция и оригинальный MP4 1080×1920 играются синхронно, бок о бок.
-- Референсные видео лежат в репозитории — после клона всё работает сразу, без скачивания ассетов.
-
-### Рендер в MP4
-
-- **`npm run render -- --reel neon-audit`** собирает ролик в **1080×1920 H.264** на 30 или 60 fps.
-- Кадры снимаются с детерминированного артборда 540×960 (×2), поэтому один и тот же момент времени даёт один и тот же кадр.
-- Звук ролика (те самые Web Audio cues) рендерится через `OfflineAudioContext` в WAV и муксится в MP4.
-- Нужны Chrome/Edge и `ffmpeg` в PATH; диапазон можно ограничить: `--from 12 --to 20`.
-
-```bash
-npm run render -- --reel dual-review --fps 60
-npm run render -- --reel neon-audit --from 10 --to 20 --out renders
-```
-
-### Саунд-дизайн
-
-- **Процедурный Web Audio**: звуки синтезируются в рантайме, без единого аудиофайла в репозитории.
-- 8 типов cues (whoosh, whip, alert, pop, sweep, expand, coin, keycap) с индивидуальным pitch.
-- Cue не срабатывает при перемотке и при обратном ходе — только при реальном проигрывании.
-
-### Библиотека
-
-- **1925 иконок** в 14 категориях, **3832 SVG-варианта** (цветные, моно, тёмные).
-- **609 эр логотипов в 195 историях брендов** — от первого логотипа до сегодняшнего.
-- **49 готовых компонентов** (карточки, рейтинги, орбитальные бейджи, таймлайны) — с готовым JSON-манифестом для агентов.
-- **Галерея 101 лидера индустрии** и **forge** для генерации вариаций.
-- Экспорт: SVG-разметка, готовый JSX-сниппет или прямая ссылка на файл.
+- **4 ролика, 68 сцен, 225 звуковых cues** — декларативный таймлайн, а не ручная раскадровка.
+- **Покадровая точность**: шаг ±1 кадр при 30/60/120 fps, SMPTE-таймкод `MM:SS:FFF`, честный счётчик FPS браузера.
+- **Транспорт**: play/pause, скорость 0.5–1.5×, громкость, mute, перемотка, переходы между сценами, рестарт.
+- **Сравнение 1:1**: реконструкция и оригинальный MP4 1080×1920 играются синхронно, бок о бок.
+- **Рендер в MP4**: `npm run render` — Chrome/Edge + ffmpeg, H.264/AAC, звук из `OfflineAudioContext`.
+- **Процедурный звук**: 12 типов cues синтезируются на Web Audio, в репозитории нет аудиофайлов.
+- **Библиотека**: 1925 иконок и брендов, 3832 SVG-варианта, 195 историй логотипов (609 эр), 101 портрет IT/ИИ, 49 motion-компонентов.
+- **Open UI**: 2475 разобранных UI-взаимодействий — галерея с постерами, видео и ссылками на гиды.
+- **Экспорт**: SVG, JSX-сниппет, скачивание файла, JSON-манифест компонентов для агентов.
+- **Состояние в URL**: `?reel=neon-audit&t=12.6&mode=compare&fps=120` — ссылка на конкретный кадр.
 
 ## Быстрый старт
 
@@ -95,20 +61,44 @@ npm run dev
 
 Откроется на `http://localhost:3000`. Нужен **Node.js ≥ 20.19** (проверено на 24.x).
 
+Проверить всё одной командой:
+
+```bash
+npm run check    # typecheck → 33 теста → сборка
+```
+
+## Рендер видео
+
+```bash
+npm run render -- --reel dual-review --fps 60
+npm run render -- --reel neon-audit --from 10 --to 20 --out renders
+```
+
+Флаги: `--reel limits|neon-audit|prompt-mistakes|dual-review`, `--fps 30|60`, `--from`, `--to`,
+`--out`, `--crf`, `--no-audio`, `--serve` (не пересобирать `dist/`), `--url`.
+
+Нужны `ffmpeg` в PATH и Chrome или Edge (`CHROME_PATH`, если браузер в нестандартном месте).
+Кадры снимаются с артборда 540×960 с масштабом 2 и потоком уходят в ffmpeg, поэтому
+промежуточные PNG на диск не пишутся. В режиме рендера переходы сцен считаются от часов
+ролика, а не от реального времени, — один и тот же кадр воспроизводится побайтово.
+Подробнее: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#рендер-роликов).
+
 ## Команды
 
-| Команда                 | Что делает                                                          |
-| ----------------------- | ------------------------------------------------------------------- |
-| `npm run dev`           | Dev-сервер на `:3000` с HMR                                         |
-| `npm run build`         | Typecheck + production-сборка в `dist/`                             |
-| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                     |
-| `npm run typecheck`     | `tsc --noEmit` по всему проекту                                     |
-| `npm test`              | Vitest — 24 теста на таймлайн, ролики, звук и каталоги              |
-| `npm run test:coverage` | Покрытие в `coverage/`                                              |
-| `npm run format`        | Prettier по всему репозиторию                                       |
-| `npm run check`         | Typecheck → тесты → сборка (то же, что в CI)                        |
-| `npm run render`        | Рендер ролика в MP4 1080×1920 (`--reel`, `--fps`, `--from`, `--to`) |
-| `npm run screenshots`   | Переснять скриншоты README из `dist/`                               |
+| Команда                 | Что делает                                          |
+| ----------------------- | --------------------------------------------------- |
+| `npm run dev`           | Dev-сервер на `:3000` с HMR                         |
+| `npm run build`         | Typecheck + production-сборка в `dist/`             |
+| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`     |
+| `npm run typecheck`     | `tsc --noEmit`                                      |
+| `npm test`              | Vitest — 33 теста                                   |
+| `npm run test:coverage` | Покрытие в `coverage/`                              |
+| `npm run format`        | Prettier по репозиторию                             |
+| `npm run check`         | Typecheck → тесты → сборка (как в CI)               |
+| `npm run render`        | Рендер ролика в MP4 1080×1920                       |
+| `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`          |
+| `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита |
+| `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill    |
 
 ## Горячие клавиши
 
@@ -121,40 +111,70 @@ npm run dev
 | `M`       | Mute                            |
 | `C`       | Переключить режим сравнения 1:1 |
 
+## Скриншоты
+
+| Сравнение 1:1 с оригиналом                         | Все сцены ролика                      |
+| -------------------------------------------------- | ------------------------------------- |
+| ![Сравнение 1:1](docs/screenshots/compare-1x1.png) | ![Сцены](docs/screenshots/scenes.png) |
+
+| Пак иконок                                        | Компоненты и графика                                   |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| ![Пак иконок](docs/screenshots/library-icons.png) | ![Компоненты](docs/screenshots/library-components.png) |
+
+| История логотипов                                          | Open UI                                         |
+| ---------------------------------------------------------- | ----------------------------------------------- |
+| ![История логотипов](docs/screenshots/library-history.png) | ![Open UI](docs/screenshots/library-openui.png) |
+
+Все скриншоты снимаются скриптом из собранного приложения: `npm run screenshots`.
+
+## Библиотека
+
+- **Иконки**: 1925 брендов и иконок в 14 категориях, 3832 официальных SVG-варианта.
+- **История логотипов**: 609 эр в 195 историях, у каждой эры — ссылка на источник (Wikimedia Commons или бренд-файл).
+- **Личности IT и ИИ**: 101 портрет из Wikimedia Commons с готовыми JSX-плашками.
+- **Компоненты**: 49 motion-компонентов с превью, правилами использования и JSON-манифестом для агентов.
+- **Генератор вариантов**: 12 стилей для любой иконки — SVG, PNG @2x, JSX.
+- **Open UI**: 2475 взаимодействий (2177 роликов приложений, 99 сайтов, 199 motion-роликов) с поиском, фильтрами и гидами. Медиа открываются с исходных хостов; подробности и лицензия — в [docs/open-ui.md](docs/open-ui.md).
+- **Экспорт**: SVG-разметка, JSX-сниппет, скачивание файла, копирование спеки агента.
+
 ## Структура
 
 ```
 src/
-├── App.tsx                    # корень студии: вкладки, плеер, состояние
+├── App.tsx                 # оболочка: вкладки, плеер, транспорт, состояние
+├── index.css               # токены и классы интерфейса (Tailwind v4)
 ├── motion/
-│   ├── timeline.ts             # детерминированный таймлайн: сцены, cues, easing
-│   ├── reels.ts                # конфигурация четырёх роликов
-│   └── *.test.ts               # тесты таймлайна
+│   ├── timeline.ts         # сцены, cues, easing, форматирование времени
+│   ├── reels.ts            # конфигурация четырёх роликов
+│   └── transitions.ts      # переходы: живые (motion) и покадровые (рендер)
 ├── audio/
-│   ├── soundEngine.ts          # процедурный синтез живьём и офлайн-рендер в WAV
-│   └── wav.ts                  # PCM WAV-энкодер для рендера
+│   ├── soundEngine.ts      # синтез на Web Audio + офлайн-рендер
+│   └── wav.ts              # PCM WAV-энкодер
 ├── components/
-│   ├── motion/                 # сцены роликов, примитивы, иконки, маскот
-│   └── studio/                 # плеер, транспорт, навигатор, библиотека, RenderStage
-├── library/                    # выжимка данных каталогов + тесты
+│   ├── motion/             # кадры роликов — это данные, не стили
+│   └── studio/             # транспорт, навигатор, библиотека, RenderStage
+├── library/                # каталоги ассетов, реестр компонентов, Open UI
+└── ...
 tools/
-├── render-reel.mjs             # рендер ролика в MP4 (Chrome + ffmpeg)
-├── capture-screenshots.mjs     # скриншоты README из dist/
-└── lib/chrome.mjs              # маленький CDP-клиент без зависимостей
+├── render-reel.mjs         # рендер ролика в MP4 (Chrome + ffmpeg)
+├── capture-screenshots.mjs # скриншоты README
+├── fetch-open-ui.mjs       # сборка индекса Open UI
+├── fetch-taste-kit.mjs     # догрузка Taste Skill
+└── lib/chrome.mjs          # CDP-клиент без зависимостей
+skills/taste-skill/         # вендоренный дизайн-скилл (MIT)
+docs/                       # архитектура, ассеты, дизайн-система, Open UI
 ```
 
-Подробнее — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Подробнее — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Как добавить свой ролик
 
-Ролик — это обычные данные. Добавьте файл в `src/motion/` и заведите конфиг:
+Ролик — это данные. Заведите конфиг рядом с `reels.ts`:
 
 ```ts
-import type { ReelConfig } from './reels';
-
 export const MY_REEL: ReelConfig = {
   id: 'my-reel',
-  shortTitle: '05 · Мой ролик',
+  shortTitle: 'Мой ролик',
   title: 'Заголовок ролика',
   subtitle: 'Тёмный стиль · 1:1 по видео №3',
   theme: 'dark',
@@ -166,40 +186,52 @@ export const MY_REEL: ReelConfig = {
 };
 ```
 
-Сцены должны идти **без разрывов и перехлёстов** — это проверяет тест
-`src/motion/reels.test.ts` и не даст сломанный таймлайн уехать в репозиторий.
+Сцены обязаны идти без разрывов и перехлёстов — это проверяет тест `src/motion/reels.test.ts`.
+Компоненты сцен кладутся в `src/components/motion/` и не должны зависеть от часов браузера:
+кадр обязан быть функцией времени.
 
 ## Производительность
 
-Библиотека весит ~1.5 МБ, поэтому она вынесена в ленивый чанк и грузится только
-при открытии вкладки «Библиотека». Основной бандл — **575 КБ** (162 КБ gzip)
-вместо 2.1 МБ.
+Библиотека (≈1.5 МБ данных) вынесена в ленивый чанк и грузится только при открытии вкладки
+«Библиотека». Основной бандл — **579 КБ** (163 КБ gzip), CSS — 108 КБ (18 КБ gzip).
+Индекс Open UI лежит отдельным JSON в `public/assets/open-ui/` и в бандл не попадает.
+
+## AI и агенты
+
+- [AGENTS.md](AGENTS.md) — карта репозитория и границы изменений для кодинг-агентов.
+- [public/assets/agent-component-manifest.json](public/assets/agent-component-manifest.json) — манифест 49 компонентов с тегами, ролями и props.
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — токены и правила интерфейса.
+- [skills/taste-skill](skills/taste-skill) — вендоренный дизайн-скилл (MIT).
+
+## Документация
+
+- [Архитектура](docs/ARCHITECTURE.md) — таймлайн, плеер, рендер, звук, библиотека.
+- [Дизайн-система](docs/DESIGN-SYSTEM.md) — токены, правила, владение файлами.
+- [Ассеты и лицензии](docs/ASSETS.md) — происхождение иконок, логотипов, видео и фото.
+- [Open UI](docs/open-ui.md) — что вендорено, как пересобрать, что с лицензией.
+- [CHANGELOG.md](CHANGELOG.md) — история изменений.
 
 ## Contributing
 
 Присылайте PR — инструкции в [CONTRIBUTING.md](CONTRIBUTING.md), регламент в
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Уязвимости — по [SECURITY.md](SECURITY.md).
 
-## Лицензии ассетов
+## Лицензии
 
-Код — MIT. Иконки и логотипы пришли из сторонних открытых наборов со своими
-лицензиями — подробности в [docs/ASSETS.md](docs/ASSETS.md).
+Код — [MIT](LICENSE). Иконки, логотипы и портреты пришли из сторонних наборов со своими
+лицензиями; индекс Open UI — метаданные публичного каталога без заявленной лицензии.
+Полный разбор — в [docs/ASSETS.md](docs/ASSETS.md). Две фотографии реальных людей в
+`public/assets/` помечены как непроверенные — перед публичным релизом их нужно заменить.
 
-## English summary
+## English
 
-**Motion Reel Studio** is a browser-based, frame-accurate motion graphics tool.
-Reels are declarative timelines (scenes, easing, sound cues) that can be scrubbed
-frame-by-frame at 30/60/120 fps, compared 1:1 against the original MP4, and
-exported as icons, components or snippets. `npm run render` turns any reel into a
-1080×1920 H.264 MP4 with its procedural soundtrack, rendered deterministically
-frame by frame. It ships 1925 icons, 49 ready-made components, a 609-era brand
-logo history, procedural Web Audio sound design — and zero runtime dependencies
-beyond React, Motion and Lucide.
+**Motion Reel Studio** is a browser tool for frame-accurate motion graphics.
+Reels are declarative timelines (scenes, easing, sound cues) that can be scrubbed at
+30/60/120 fps, compared 1:1 against the original MP4, and exported. `npm run render`
+turns any reel into a 1080×1920 H.264 MP4 with its procedural soundtrack, captured
+deterministically frame by frame (headless Chrome + ffmpeg). The studio also ships
+1925 icons, 49 motion components, 609 logo-history eras and an index of 2475
+Open UI interaction references.
 
-The studio interface follows the vendored [Taste Skill](skills/taste-skill/UPSTREAM.md)
-design rules: one accent, one filled button per view, real hierarchy and no
-AI-slop patterns (see [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)).
-
-## License
-
-[MIT](LICENSE) © 2026 Pavel Lebedev
+The interface follows the vendored [Taste Skill](skills/taste-skill/UPSTREAM.md):
+one accent, one filled button per view, real hierarchy, no AI-slop patterns.
