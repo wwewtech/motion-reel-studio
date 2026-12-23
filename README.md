@@ -21,7 +21,11 @@
 ![Плеер Motion Reel Studio: кадр ролика, таймлайн со сценами и звуковыми метками, рельс сцен](docs/screenshots/hero.png)
 
 <p align="center">
-  <a href="#рендер-видео">Рендер</a> · <a href="#возможности">Возможности</a> · <a href="#библиотека">Библиотека</a> · <a href="#команды">Команды</a> · <a href="docs/ARCHITECTURE.md">Архитектура</a>
+  <img src="docs/demo/demo-preview.gif" width="360" alt="10 секунд ролика Neon аудит, отрендеренных в 1080×1920 @ 60 fps" />
+</p>
+
+<p align="center">
+  <sub>10 секунд из <code>neon-audit</code>, отрендеренных <code>npm run render -- --reel neon-audit --fps 60</code> · <a href="docs/demo/neon-audit-60fps.mp4">MP4 1080×1920</a></sub>
 </p>
 
 ## Что это
@@ -97,6 +101,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run check`         | Typecheck → тесты → сборка (как в CI)               |
 | `npm run render`        | Рендер ролика в MP4 1080×1920                       |
 | `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`          |
+| `npm run demo`          | Пересобрать демо `docs/demo/` (MP4 + GIF)           |
 | `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита |
 | `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill    |
 

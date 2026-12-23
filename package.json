@@ -45,7 +45,8 @@
     "taste:look": "node skills/taste-skill/scripts/look.mjs",
     "render": "node tools/render-reel.mjs",
     "screenshots": "node tools/capture-screenshots.mjs",
-    "openui:fetch": "node tools/fetch-open-ui.mjs"
+    "openui:fetch": "node tools/fetch-open-ui.mjs",
+    "demo": "node tools/render-demo.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",

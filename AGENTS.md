@@ -30,6 +30,7 @@ skills/taste-skill/         # vendored design system (MIT) — see UPSTREAM.md
 tools/fetch-taste-kit.mjs   # pulls the non-vendored parts of the skill
 tools/fetch-open-ui.mjs     # rebuilds public/assets/open-ui/catalog.json
 tools/render-reel.mjs       # offline MP4 renderer (headless Chrome + ffmpeg)
+tools/render-demo.mjs       # README demo clip (MP4 + GIF) via render-reel
 tools/capture-screenshots.mjs
 tools/lib/chrome.mjs        # dependency-free CDP client
 docs/DESIGN-SYSTEM.md       # our tokens and the rules we hold
@@ -76,6 +77,7 @@ npm run format     # prettier
 npm run taste:fetch # pull the omitted upstream assets of the vendored skill
 npm run render -- --reel neon-audit   # MP4 1080×1920; needs ffmpeg + Chrome
 npm run screenshots # re-capture docs/screenshots from dist/ (hero is DPR 2)
+npm run demo        # re-render docs/demo/ (10s clip MP4 + GIF)
 npm run openui:fetch # rebuild the Open UI index from the pinned commit
 ```
 
