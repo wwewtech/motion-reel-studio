@@ -1631,28 +1631,28 @@ export const StandardComponentsKit: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Search + Agent Manifest Export + Motion Preview Toggle */}
+    <div className="space-y-5">
+      {/* Page toolbar: search, manifest export, animation toggle */}
       <div className="flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="relative flex-1 min-w-0">
           <Search
             size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737B8C] pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по 49 компонентам: теги (#хук, #сравнение, #код, #linux), роли, props, сценарии..."
+            placeholder="Поиск по 49 компонентам: теги (хук, сравнение, код, linux), роли, props, сценарии..."
             aria-label="Поиск компонентов по тегам и описанию"
-            className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#13161d] border border-white/[0.1] focus:border-[#ED8839]/70 focus:outline-none text-sm text-[#F3F5F8] placeholder:text-[#6D7586] transition-colors"
+            className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Очистить поиск компонентов"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8890A0] hover:text-white hover:bg-white/[0.08] cursor-pointer"
+              className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
             >
               <X size={14} />
             </button>
@@ -1660,26 +1660,14 @@ export const StandardComponentsKit: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <button
-            type="button"
-            onClick={handleCopyManifest}
-            className="px-3 py-2 rounded-lg bg-[#151820] hover:bg-[#1c212b] border border-white/[0.09] text-xs font-semibold text-[#E5E9F0] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            {copiedKey === 'manifest' ? (
-              <Check size={13} className="text-[#76C88C]" />
-            ) : (
-              <FileJson size={13} className="text-[#ED8839]" />
-            )}
+          <button type="button" onClick={handleCopyManifest} className="btn btn--ghost h-9">
+            {copiedKey === 'manifest' ? <Check size={13} /> : <FileJson size={13} />}
             <span>
               {copiedKey === 'manifest' ? 'JSON скопирован' : 'Копировать манифест (JSON)'}
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleDownloadManifest}
-            className="px-3 py-2 rounded-lg bg-[#151820] hover:bg-[#1c212b] border border-white/[0.09] text-xs font-medium text-[#D8DEE9] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
+          <button type="button" onClick={handleDownloadManifest} className="btn btn--ghost h-9">
             <Download size={13} />
             <span>Скачать JSON</span>
           </button>
@@ -1687,7 +1675,8 @@ export const StandardComponentsKit: React.FC = () => {
           <button
             type="button"
             onClick={() => setAnimatePreviews((p) => !p)}
-            className="px-3 py-2 rounded-lg bg-[#151820] hover:bg-[#1c212b] border border-white/[0.09] text-xs font-medium text-[#D8DEE9] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            aria-pressed={animatePreviews}
+            className="btn btn--ghost h-9"
           >
             {animatePreviews ? <Pause size={13} /> : <Play size={13} />}
             <span>{animatePreviews ? 'Пауза' : 'Анимировать'}</span>
@@ -1695,37 +1684,28 @@ export const StandardComponentsKit: React.FC = () => {
         </div>
       </div>
 
-      {/* Group Tabs */}
-      <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="tablist"
-        aria-label="Группы компонентов"
-      >
+      {/* Group filter */}
+      <div className="segment flex-wrap self-start" role="group" aria-label="Группы компонентов">
         {GROUP_TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            role="tab"
-            aria-selected={group === tab.id}
+            aria-pressed={group === tab.id}
             onClick={() => setGroup(tab.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              group === tab.id
-                ? 'bg-[#ED8839] text-[#111317]'
-                : 'bg-[#151820] text-[#9BA3B2] hover:text-white border border-white/[0.07]'
-            }`}
+            className="segment__item inline-flex items-center gap-1.5 text-ui px-3 py-2"
           >
             {tab.label}
           </button>
         ))}
       </div>
 
-      {/* Scene Role Filter Bar */}
+      {/* Scene role filter */}
       <div
-        className="flex flex-wrap items-center gap-1.5"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
         role="group"
         aria-label="Фильтр по роли в сценарии"
       >
-        <span className="text-xs text-[#6F7787] mr-1">Роль в видео:</span>
+        <span className="text-ui text-ink-faint">Роль в видео</span>
         {SCENE_ROLE_OPTIONS.map((opt) => {
           const active = role === opt.id;
           return (
@@ -1734,10 +1714,8 @@ export const StandardComponentsKit: React.FC = () => {
               type="button"
               aria-pressed={active}
               onClick={() => setRole(opt.id)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'bg-white text-[#111318] font-semibold'
-                  : 'bg-[#14171f] text-[#9BA3B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+              className={`text-ui px-2 py-1 rounded-xs transition-colors ${
+                active ? 'bg-raised text-ink' : 'text-ink-faint hover:text-ink'
               }`}
             >
               {opt.label}
@@ -1746,13 +1724,13 @@ export const StandardComponentsKit: React.FC = () => {
         })}
       </div>
 
-      {/* Interactive Tag Filter Bar */}
+      {/* Quick tags */}
       <div
-        className="flex flex-wrap items-center gap-2 text-xs"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
         role="group"
         aria-label="Быстрые теги"
       >
-        <span className="text-[#6F7787]">Теги агента:</span>
+        <span className="text-ui text-ink-faint">Теги агента</span>
         {TOP_COMPONENT_TAGS.map(({ tag, count }) => {
           const active = activeTag === tag;
           return (
@@ -1761,51 +1739,48 @@ export const StandardComponentsKit: React.FC = () => {
               type="button"
               aria-pressed={active}
               onClick={() => setActiveTag((prev) => (prev === tag ? null : tag))}
-              className={`font-mono text-[11.5px] transition-colors cursor-pointer ${
+              className={`font-mono text-micro transition-colors ${
                 active
-                  ? 'text-[#ED8839] font-bold underline underline-offset-4'
-                  : 'text-[#8E95A3] hover:text-[#F5F7FA]'
+                  ? 'text-ink bg-raised px-1.5 py-0.5 rounded-xs'
+                  : 'text-ink-faint hover:text-ink'
               }`}
             >
               #{tag}
-              <span className="text-[#5C6475] ml-0.5">({count})</span>
+              <span className="text-ink-faint ml-0.5">({count})</span>
             </button>
           );
         })}
       </div>
 
-      {/* Results Summary */}
-      <div className="flex items-center justify-between text-xs text-[#7E8798] pt-1">
+      {/* Results summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-ui text-ink-muted">
         <span>
           Найдено{' '}
-          <strong className="text-[#D8DEE9] font-mono tabular-nums" data-testid="component-count">
+          <span className="text-ink font-mono tnum" data-testid="component-count">
             {visible.length}
-          </strong>{' '}
-          из{' '}
-          <strong className="text-[#D8DEE9] font-mono tabular-nums">
-            {STANDARD_COMPONENTS.length}
-          </strong>{' '}
+          </span>{' '}
+          из <span className="text-ink font-mono tnum">{STANDARD_COMPONENTS.length}</span>{' '}
           компонентов · манифест доступен в{' '}
-          <code className="font-mono text-[#AEB6C4]">/assets/agent-component-manifest.json</code>
+          <code className="font-mono text-ink-faint">/assets/agent-component-manifest.json</code>
         </span>
         {hasFilters && (
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-[#ED8839] hover:text-[#f5a05a] font-medium cursor-pointer shrink-0 ml-3"
+            className="text-ui text-ink-muted hover:text-ink shrink-0"
           >
             Сбросить фильтры
           </button>
         )}
       </div>
 
-      {/* Component Grid */}
+      {/* Component grid */}
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-white/[0.08] bg-[#12151c] py-14 px-6 text-center">
-          <div className="text-sm font-semibold text-[#E5E9F0]">
+        <div className="rounded-lg bg-surface py-14 px-6 text-center">
+          <div className="text-body font-semibold text-ink">
             По выбранным фильтрам компоненты не найдены
           </div>
-          <p className="text-xs text-[#808899] mt-1.5">
+          <p className="text-ui text-ink-muted mt-1.5">
             Попробуйте сбросить роль/тег или ввести запрос на русском или английском (например: хук,
             сравнение, terminal, timeline).
           </p>
@@ -1824,10 +1799,10 @@ export const StandardComponentsKit: React.FC = () => {
                 data-component-id={spec.id}
                 data-agent-role={meta?.role}
                 data-agent-tags={meta?.tags.join(',')}
-                className="rounded-2xl bg-[#12141a] border border-white/[0.08] overflow-hidden flex flex-col"
+                className="rounded-lg bg-surface overflow-hidden flex flex-col"
               >
-                {/* Live 120fps preview box */}
-                <div className="h-[196px] w-full overflow-hidden border-b border-white/[0.07] relative">
+                {/* Live preview */}
+                <div className="h-[196px] w-full overflow-hidden border-b border-line relative">
                   {spec.renderPreview(clock, {
                     auroraTone,
                     setAuroraTone,
@@ -1846,27 +1821,24 @@ export const StandardComponentsKit: React.FC = () => {
                   })}
                 </div>
 
-                {/* Metadata, Agent Tags & Expandable Spec */}
+                {/* Metadata, agent tags, expandable spec */}
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                   <div className="space-y-2.5">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[14.5px] font-bold text-[#F5F7FA] leading-snug">
+                        <h3 className="text-body font-semibold text-ink leading-snug">
                           {spec.title}
                         </h3>
-                        <span className="font-mono text-[11px] text-[#ED8839] shrink-0 pt-0.5">
+                        <span className="font-mono text-micro text-ink-faint shrink-0 pt-0.5">
                           {spec.name}
                         </span>
                       </div>
 
-                      {/* Clean unboxed metadata strip (no static pills) */}
                       {meta && (
-                        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#838B9A]">
-                          <span className="text-[#C7CFDD] font-medium">
-                            {SCENE_ROLE_LABELS[meta.role]}
-                          </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-micro text-ink-faint">
+                          <span className="text-ink-muted">{SCENE_ROLE_LABELS[meta.role]}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">
+                          <span className="font-mono tnum">
                             {meta.durationSec[0]}–{meta.durationSec[1]}с
                           </span>
                           <span aria-hidden="true">·</span>
@@ -1877,17 +1849,15 @@ export const StandardComponentsKit: React.FC = () => {
                       )}
                     </div>
 
-                    <p className="text-xs text-[#9BA3B2] leading-relaxed">{spec.description}</p>
+                    <p className="text-ui text-ink-muted leading-relaxed">{spec.description}</p>
 
-                    {/* Agent usage rule */}
                     {meta && (
-                      <p className="text-[11.5px] leading-relaxed text-[#C7CFDD] border-l-2 border-[#ED8839]/60 pl-2.5">
-                        <span className="text-[#F5A864] font-semibold">Когда ставить: </span>
+                      <p className="text-ui leading-relaxed text-ink-muted border-l-2 border-line-strong pl-2.5">
+                        <span className="text-ink font-medium">Когда ставить: </span>
                         {meta.whenToUse}
                       </p>
                     )}
 
-                    {/* Interactive clickable #tags */}
                     {meta && (
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
                         {meta.tags.map((tag) => {
@@ -1898,10 +1868,10 @@ export const StandardComponentsKit: React.FC = () => {
                               type="button"
                               onClick={() => setActiveTag((prev) => (prev === tag ? null : tag))}
                               aria-label={`Фильтровать по тегу ${tag}`}
-                              className={`font-mono text-[11px] transition-colors cursor-pointer ${
+                              className={`font-mono text-micro transition-colors ${
                                 selected
-                                  ? 'text-[#ED8839] font-bold underline underline-offset-2'
-                                  : 'text-[#6F7889] hover:text-[#D8DEE9]'
+                                  ? 'text-ink bg-raised px-1 rounded-xs'
+                                  : 'text-ink-faint hover:text-ink'
                               }`}
                             >
                               #{tag}
@@ -1911,41 +1881,38 @@ export const StandardComponentsKit: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Expandable Agent Specification */}
                     {meta && (
                       <div className="pt-1">
                         <button
                           type="button"
                           aria-expanded={isExpanded}
                           onClick={() => toggleExpanded(spec.id)}
-                          className="text-[11.5px] font-semibold text-[#9BA3B2] hover:text-[#F5F7FA] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="text-ui text-ink-muted hover:text-ink inline-flex items-center gap-1 transition-colors"
                         >
                           {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                           <span>{isExpanded ? 'Скрыть спеку агента' : 'Спека агента и props'}</span>
                         </button>
 
                         {isExpanded && (
-                          <div className="mt-2.5 pt-2.5 border-t border-white/[0.07] space-y-2.5 text-[11.5px]">
-                            <p className="text-[#AEB6C4] leading-relaxed">
-                              <span className="text-[#F87171] font-semibold">
-                                Не использовать:{' '}
-                              </span>
+                          <div className="mt-2.5 pt-2.5 border-t border-line space-y-2.5 text-ui">
+                            <p className="text-ink-muted leading-relaxed">
+                              <span className="text-ink">Не использовать: </span>
                               {meta.avoidWhen}
                             </p>
 
                             <div>
-                              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#788090] mb-1">
-                                Параметры (Props)
+                              <div className="text-micro font-semibold text-ink-faint mb-1">
+                                Параметры (props)
                               </div>
                               <ul className="space-y-1">
                                 {meta.props.map((prop) => (
                                   <li
                                     key={prop.name}
-                                    className="text-[11px] leading-snug text-[#AEB6C4]"
+                                    className="text-micro leading-snug text-ink-muted"
                                   >
-                                    <code className="font-mono text-[#F5F7FA]">{prop.name}</code>
-                                    {!prop.required && <span className="text-[#6F7787]">?</span>}
-                                    <span className="font-mono text-[#7D8594]">
+                                    <code className="font-mono text-ink">{prop.name}</code>
+                                    {!prop.required && <span className="text-ink-faint">?</span>}
+                                    <span className="font-mono text-ink-faint">
                                       : {prop.type}
                                     </span>{' '}
                                     — {prop.description}
@@ -1955,8 +1922,8 @@ export const StandardComponentsKit: React.FC = () => {
                             </div>
 
                             {meta.pairsWith.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-                                <span className="text-[#788090] font-semibold">Сочетается с:</span>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-micro">
+                                <span className="text-ink-faint font-semibold">Сочетается с:</span>
                                 {meta.pairsWith.map((pairId) => {
                                   const pair = COMPONENT_META_BY_ID[pairId];
                                   if (!pair) return null;
@@ -1965,7 +1932,7 @@ export const StandardComponentsKit: React.FC = () => {
                                       key={pairId}
                                       type="button"
                                       onClick={() => handleJumpToPair(pairId)}
-                                      className="font-mono text-[#38BDF8] hover:underline cursor-pointer"
+                                      className="font-mono text-ink-muted hover:text-ink underline underline-offset-2"
                                     >
                                       {pair.name}
                                     </button>
@@ -1974,7 +1941,7 @@ export const StandardComponentsKit: React.FC = () => {
                               </div>
                             )}
 
-                            <div className="text-[10.5px] font-mono text-[#6D7586] truncate">
+                            <div className="text-micro font-mono text-ink-faint truncate">
                               id: {meta.id} · {meta.sourceFile}
                             </div>
                           </div>
@@ -1983,9 +1950,9 @@ export const StandardComponentsKit: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Footer snippet + JSX & Agent Spec copy actions */}
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06]">
-                    <span className="text-[11px] text-[#6F7787] font-mono truncate">
+                  {/* Footer: snippet + copy actions */}
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-line">
+                    <span className="text-micro text-ink-faint font-mono truncate">
                       {spec.snippet}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -1993,20 +1960,16 @@ export const StandardComponentsKit: React.FC = () => {
                         type="button"
                         onClick={() => handleCopyAgentSpec(spec)}
                         aria-label={`Копировать спецификацию агента для ${spec.name}`}
-                        className="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-[#D8DEE9] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        className="btn btn--ghost h-8 px-2 text-micro"
                       >
-                        {isSpecCopied ? (
-                          <Check size={12} className="text-[#76C88C]" />
-                        ) : (
-                          <FileJson size={12} className="text-[#ED8839]" />
-                        )}
+                        {isSpecCopied ? <Check size={12} /> : <FileJson size={12} />}
                         <span>{isSpecCopied ? 'Скопировано' : 'Спека'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCopyJsx(spec)}
                         aria-label={`Копировать JSX для ${spec.name}`}
-                        className="px-2.5 py-1 rounded-md bg-[#ED8839] hover:bg-[#f2954b] text-[11px] font-bold text-[#111317] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        className="btn btn--ghost h-8 px-2 text-micro"
                       >
                         {isJsxCopied ? <Check size={12} /> : <Copy size={12} />}
                         <span>{isJsxCopied ? 'Скопировано' : 'JSX'}</span>

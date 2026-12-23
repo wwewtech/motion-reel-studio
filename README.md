@@ -17,12 +17,12 @@
 
 ## Скриншоты
 
-| Плеер с покадровым таймлайном | Сравнение 1:1 с оригиналом |
-| --- | --- |
+| Плеер с покадровым таймлайном         | Сравнение 1:1 с оригиналом                         |
+| ------------------------------------- | -------------------------------------------------- |
 | ![Плеер](docs/screenshots/player.png) | ![Сравнение 1:1](docs/screenshots/compare-1x1.png) |
 
-| Все сцены ролика | Библиотека компонентов |
-| --- | --- |
+| Все сцены ролика                      | Библиотека компонентов                                 |
+| ------------------------------------- | ------------------------------------------------------ |
 | ![Сцены](docs/screenshots/scenes.png) | ![Компоненты](docs/screenshots/library-components.png) |
 
 Пак иконок: 1925 брендов и иконок, 3832 SVG-варианта, 609 эр логотипов в 195 историях.
@@ -58,6 +58,18 @@ MP4 для сверки 1:1 и выдавать готовые ассеты — 
 - Реконструкция и оригинальный MP4 1080×1920 играются синхронно, бок о бок.
 - Референсные видео лежат в репозитории — после клона всё работает сразу, без скачивания ассетов.
 
+### Рендер в MP4
+
+- **`npm run render -- --reel neon-audit`** собирает ролик в **1080×1920 H.264** на 30 или 60 fps.
+- Кадры снимаются с детерминированного артборда 540×960 (×2), поэтому один и тот же момент времени даёт один и тот же кадр.
+- Звук ролика (те самые Web Audio cues) рендерится через `OfflineAudioContext` в WAV и муксится в MP4.
+- Нужны Chrome/Edge и `ffmpeg` в PATH; диапазон можно ограничить: `--from 12 --to 20`.
+
+```bash
+npm run render -- --reel dual-review --fps 60
+npm run render -- --reel neon-audit --from 10 --to 20 --out renders
+```
+
 ### Саунд-дизайн
 
 - **Процедурный Web Audio**: звуки синтезируются в рантайме, без единого аудиофайла в репозитории.
@@ -85,16 +97,18 @@ npm run dev
 
 ## Команды
 
-| Команда                 | Что делает                                       |
-| ----------------------- | ------------------------------------------------ |
-| `npm run dev`           | Dev-сервер на `:3000` с HMR                      |
-| `npm run build`         | Typecheck + production-сборка в `dist/`          |
-| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`  |
-| `npm run typecheck`     | `tsc --noEmit` по всему проекту                  |
-| `npm test`              | Vitest — 22 теста на таймлайн, ролики и каталоги |
-| `npm run test:coverage` | Покрытие в `coverage/`                           |
-| `npm run format`        | Prettier по всему репозиторию                    |
-| `npm run check`         | Typecheck → тесты → сборка (то же, что в CI)     |
+| Команда                 | Что делает                                                          |
+| ----------------------- | ------------------------------------------------------------------- |
+| `npm run dev`           | Dev-сервер на `:3000` с HMR                                         |
+| `npm run build`         | Typecheck + production-сборка в `dist/`                             |
+| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                     |
+| `npm run typecheck`     | `tsc --noEmit` по всему проекту                                     |
+| `npm test`              | Vitest — 24 теста на таймлайн, ролики, звук и каталоги              |
+| `npm run test:coverage` | Покрытие в `coverage/`                                              |
+| `npm run format`        | Prettier по всему репозиторию                                       |
+| `npm run check`         | Typecheck → тесты → сборка (то же, что в CI)                        |
+| `npm run render`        | Рендер ролика в MP4 1080×1920 (`--reel`, `--fps`, `--from`, `--to`) |
+| `npm run screenshots`   | Переснять скриншоты README из `dist/`                               |
 
 ## Горячие клавиши
 
@@ -117,11 +131,16 @@ src/
 │   ├── reels.ts                # конфигурация четырёх роликов
 │   └── *.test.ts               # тесты таймлайна
 ├── audio/
-│   └── soundEngine.ts          # процедурный синтез звука на Web Audio
+│   ├── soundEngine.ts          # процедурный синтез живьём и офлайн-рендер в WAV
+│   └── wav.ts                  # PCM WAV-энкодер для рендера
 ├── components/
 │   ├── motion/                 # сцены роликов, примитивы, иконки, маскот
-│   └── studio/                 # плеер, транспорт, навигатор, библиотека
-└── library/                    # выжимка данных каталогов + тесты
+│   └── studio/                 # плеер, транспорт, навигатор, библиотека, RenderStage
+├── library/                    # выжимка данных каталогов + тесты
+tools/
+├── render-reel.mjs             # рендер ролика в MP4 (Chrome + ffmpeg)
+├── capture-screenshots.mjs     # скриншоты README из dist/
+└── lib/chrome.mjs              # маленький CDP-клиент без зависимостей
 ```
 
 Подробнее — в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -153,7 +172,7 @@ export const MY_REEL: ReelConfig = {
 ## Производительность
 
 Библиотека весит ~1.5 МБ, поэтому она вынесена в ленивый чанк и грузится только
-при открытии вкладки «Компоненты и иконки». Основной бандл — **581 КБ** (163 КБ gzip)
+при открытии вкладки «Библиотека». Основной бандл — **575 КБ** (162 КБ gzip)
 вместо 2.1 МБ.
 
 ## Contributing
@@ -171,9 +190,15 @@ export const MY_REEL: ReelConfig = {
 **Motion Reel Studio** is a browser-based, frame-accurate motion graphics tool.
 Reels are declarative timelines (scenes, easing, sound cues) that can be scrubbed
 frame-by-frame at 30/60/120 fps, compared 1:1 against the original MP4, and
-exported as icons, components or snippets. It ships 1925 icons, 49 ready-made
-components, a 609-era brand logo history, procedural Web Audio sound design —
-and zero runtime dependencies beyond React, Motion and Lucide.
+exported as icons, components or snippets. `npm run render` turns any reel into a
+1080×1920 H.264 MP4 with its procedural soundtrack, rendered deterministically
+frame by frame. It ships 1925 icons, 49 ready-made components, a 609-era brand
+logo history, procedural Web Audio sound design — and zero runtime dependencies
+beyond React, Motion and Lucide.
+
+The studio interface follows the vendored [Taste Skill](skills/taste-skill/UPSTREAM.md)
+design rules: one accent, one filled button per view, real hierarchy and no
+AI-slop patterns (see [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)).
 
 ## License
 
