@@ -40,12 +40,12 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 65 тестов в 15 файлах (включая `src/release.test.ts`,
+- Vitest — 83 теста в 20 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`).
 - `npm run build` — основной бандл 557 КБ (161 КБ gzip), библиотека 1.53 МБ
   (431 КБ gzip), CSS 107 КБ (18 КБ gzip).
 - `npx prettier --check .` — чисто.
-- `npm run smoke` — 27 проверок в headless Chrome по собранному `dist/`: плеер,
+- `npm run smoke` — 35 проверок в headless Chrome по собранному `dist/`: плеер,
   горячие клавиши (включая `Space` на сфокусированной кнопке), сравнение 1:1,
   сцены, все разделы библиотеки, Open UI (48 карточек, webp-постеры, поиск,
   диалог с фокус-ловушкой и возвратом фокуса), мобильный 390px, ошибки консоли.

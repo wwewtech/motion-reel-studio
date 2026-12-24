@@ -6,6 +6,7 @@ import {
   formatOpenUiDuration,
   loadOpenUiCatalog,
   loadOpenUiDetails,
+  loadOpenUiGuide,
   openUiGuideUrl,
   openUiPosterUrl,
   type OpenUiCatalog,
@@ -68,6 +69,8 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
   const [activeRef, setActiveRef] = useState<string | null>(initialRef);
   const [details, setDetails] = useState<OpenUiDetails | null>(null);
   const [detailsError, setDetailsError] = useState(false);
+  const [guide, setGuide] = useState<string | null>(null);
+  const [guideError, setGuideError] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
@@ -94,6 +97,24 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
     return () => {
       cancelled = true;
     };
+  }, [activeRef]);
+
+  // The upstream DESIGN.md guide is fetched on demand and never vendored.
+  useEffect(() => {
+    const ref = activeRef;
+    if (!ref) return;
+    const controller = new AbortController();
+    loadOpenUiGuide(ref, controller.signal)
+      .then((text) => {
+        setGuide(text);
+        setGuideError(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setGuide(null);
+        setGuideError(true);
+      });
+    return () => controller.abort();
   }, [activeRef]);
 
   useEffect(() => {
@@ -530,6 +551,23 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                   <p className="text-micro text-ink-faint">Как это устроено</p>
                   <p className="text-ui text-ink-muted leading-relaxed">{details.long}</p>
                 </div>
+              )}
+
+              {(guide || guideError) && (
+                <details className="rounded-md bg-ground border border-line p-3">
+                  <summary className="text-micro text-ink-faint cursor-pointer">
+                    Гид Open UI (DESIGN.md)
+                  </summary>
+                  {guideError ? (
+                    <p className="text-ui text-ink-muted mt-2">
+                      Гид не загрузился — откройте его на GitHub.
+                    </p>
+                  ) : (
+                    <pre className="mt-2 whitespace-pre-wrap text-ui text-ink-muted leading-relaxed font-sans">
+                      {guide}
+                    </pre>
+                  )}
+                </details>
               )}
             </div>
           </div>

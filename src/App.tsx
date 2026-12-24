@@ -15,16 +15,18 @@ import {
   type TargetFps,
 } from './motion/reels';
 import { soundEngine } from './audio/soundEngine';
+import { initialLocale, saveLocale, translate, type Locale } from './i18n';
+import { LocaleProvider } from './ui/locale';
 import { shouldHandleShortcut } from './ui/shortcuts';
 import { parseStudioUrl, replaceStudioUrl } from './ui/studioUrl';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
 
-const NAV_ITEMS: { id: ViewTab; label: string }[] = [
-  { id: 'player', label: 'Плеер' },
-  { id: 'compare', label: 'Сравнение' },
-  { id: 'scenes', label: 'Сцены' },
-  { id: 'library', label: 'Библиотека' },
+const NAV_ITEMS: { id: ViewTab; key: 'player' | 'compare' | 'scenes' | 'library' }[] = [
+  { id: 'player', key: 'player' },
+  { id: 'compare', key: 'compare' },
+  { id: 'scenes', key: 'scenes' },
+  { id: 'library', key: 'library' },
 ];
 
 /**
@@ -151,6 +153,17 @@ export default function App() {
   const [lastSfxLabel, setLastSfxLabel] = useState<string>('');
   const [librarySection, setLibrarySection] = useState<LibrarySection>(initial.librarySub);
   const [openUiRef, setOpenUiRef] = useState<string | null>(initial.ref);
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const t = useCallback((key: Parameters<typeof translate>[1]) => translate(locale, key), [locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const handleChangeLocale = useCallback((next: Locale) => {
+    setLocale(next);
+    saveLocale(next);
+  }, []);
 
   const activeReel = getReelById(activeReelId);
   const activeScene = getSceneInReel(activeReel, currentTime);
@@ -461,218 +474,241 @@ export default function App() {
   ]);
 
   return (
-    <div className="min-h-screen h-screen flex flex-col bg-ground text-ink overflow-hidden">
-      <header className="app-bar shrink-0">
-        <div className="app-mark">
-          <BrandMark />
-          <span className="app-mark__name">Motion Reel Studio</span>
-        </div>
+    <LocaleProvider value={{ locale, t, onChangeLocale: handleChangeLocale }}>
+      <div className="min-h-screen h-screen flex flex-col bg-ground text-ink overflow-hidden">
+        <header className="app-bar shrink-0">
+          <div className="app-mark">
+            <BrandMark />
+            <span className="app-mark__name">Motion Reel Studio</span>
+          </div>
 
-        <nav aria-label="Режимы студии" className="app-nav">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                setViewTab(item.id);
-              }}
-              aria-current={viewTab === item.id ? 'page' : undefined}
-              className="app-nav__item"
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      {viewTab !== 'library' && (
-        <div className="reel-strip shrink-0" role="tablist" aria-label="Выбор ролика">
-          {REELS.map((reel) => {
-            const selected = reel.id === activeReel.id;
-            return (
+          <nav aria-label={t('studioModes')} className="app-nav">
+            {NAV_ITEMS.map((item) => (
               <button
-                key={reel.id}
+                key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => handleSelectReel(reel)}
-                className="reel-strip__item"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setViewTab(item.id);
+                }}
+                aria-current={viewTab === item.id ? 'page' : undefined}
+                className="app-nav__item"
               >
-                <span className="reel-strip__name">{reel.shortTitle}</span>
-                <span className="reel-strip__meta">{formatShortTime(reel.duration)}</span>
+                {t(item.key)}
               </button>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </nav>
 
-      <main className="flex-1 min-h-0 overflow-hidden">
-        {viewTab === 'player' && (
-          <div className="max-w-[1440px] mx-auto h-full px-6 py-5 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-center">
-            <div className="h-full min-h-0 flex items-center justify-center">
-              <StageFrame
-                reel={activeReel}
-                currentTime={currentTime}
-                targetFps={targetFps}
-                size="player"
-              />
-            </div>
+          <div
+            className="segment shrink-0"
+            role="group"
+            aria-label={t('language')}
+            title={t('language')}
+          >
+            {(['ru', 'en'] as Locale[]).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={locale === item}
+                onClick={() => handleChangeLocale(item)}
+                className={`segment__item font-mono text-ui px-2 py-1 ${locale === item ? 'text-ink' : ''}`}
+              >
+                {item.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </header>
 
-            <div className="hidden lg:block h-full max-h-[660px] min-h-0">
-              <SceneNavigator
-                reel={activeReel}
-                activeScene={activeScene}
-                currentTime={currentTime}
-                onSelectScene={handleSelectScene}
-                mode={sidebarMode}
-                onChangeMode={setSidebarMode}
-              />
-            </div>
+        {viewTab !== 'library' && (
+          <div className="reel-strip shrink-0" role="tablist" aria-label={t('reelPicker')}>
+            {REELS.map((reel) => {
+              const selected = reel.id === activeReel.id;
+              return (
+                <button
+                  key={reel.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => handleSelectReel(reel)}
+                  className="reel-strip__item"
+                >
+                  <span className="reel-strip__name">{reel.shortTitle}</span>
+                  <span className="reel-strip__meta">{formatShortTime(reel.duration)}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {viewTab === 'compare' && (
-          <div className="max-w-[1440px] mx-auto h-full px-6 py-5 flex items-center justify-center min-h-0">
-            <div className="flex items-center justify-center gap-10">
-              <div className="flex flex-col items-center shrink-0">
-                <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
-                  Реконструкция · до {targetFps} fps + SFX
-                </div>
+        <main className="flex-1 min-h-0 overflow-hidden">
+          {viewTab === 'player' && (
+            <div className="max-w-[1440px] mx-auto h-full px-6 py-5 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-center">
+              <div className="h-full min-h-0 flex items-center justify-center">
                 <StageFrame
                   reel={activeReel}
                   currentTime={currentTime}
                   targetFps={targetFps}
-                  size="compare"
+                  size="player"
                 />
               </div>
 
-              <div className="flex flex-col items-center shrink-0">
-                <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
-                  {activeReel.referenceVideoSrc
-                    ? 'Оригинал · 1080×1920'
-                    : 'Оригинальный ролик студии'}
-                </div>
-                {activeReel.referenceVideoSrc ? (
-                  <div
-                    style={{
-                      height: 'min(600px, calc(100vh - 268px))',
-                      width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
-                    }}
-                    className="relative rounded-lg overflow-hidden border border-line bg-surface"
-                  >
-                    <video
-                      key={activeReel.referenceVideoSrc}
-                      ref={refVideoRef}
-                      src={activeReel.referenceVideoSrc}
-                      muted
-                      playsInline
-                      preload="auto"
-                      onLoadedMetadata={() => syncReferenceVideo(timeRef.current, isPlaying, true)}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      height: 'min(600px, calc(100vh - 268px))',
-                      width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
-                    }}
-                    className="rounded-lg border border-line bg-surface flex flex-col items-center justify-center p-8 text-center"
-                  >
-                    <div className="text-title font-semibold">{activeReel.title}</div>
-                    <p className="text-body text-ink-muted leading-relaxed mt-2">
-                      Этот ролик создан напрямую в Motion-движке по мотивам ваших референсов. Для
-                      покадрового сравнения 1:1 с исходным MP4 выберите ролик с референсом.
-                    </p>
-                    <div className="flex flex-col gap-2 pt-4 w-full">
-                      {REELS.filter((r) => r.referenceVideoSrc).map((r) => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => handleSelectReel(r)}
-                          className="btn btn--ghost w-full"
-                        >
-                          Сравнить с «{r.shortTitle}»
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              <div className="hidden lg:block h-full max-h-[660px] min-h-0">
+                <SceneNavigator
+                  reel={activeReel}
+                  activeScene={activeScene}
+                  currentTime={currentTime}
+                  onSelectScene={handleSelectScene}
+                  mode={sidebarMode}
+                  onChangeMode={setSidebarMode}
+                />
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {viewTab === 'scenes' && (
-          <div className="max-w-[1200px] mx-auto h-full overflow-y-auto studio-scroll px-6 py-6">
-            <div className="mb-6">
-              <h1 className="text-title font-semibold text-ink">
-                {activeReel.title} · {activeReel.scenes.length} сцен
-              </h1>
-              <p className="text-body text-ink-muted mt-1">
-                {activeReel.subtitle} · Режим {targetFps} fps. Нажмите на сцену, чтобы перейти и
-                включить звук.
-              </p>
+          {viewTab === 'compare' && (
+            <div className="max-w-[1440px] mx-auto h-full px-6 py-5 flex items-center justify-center min-h-0">
+              <div className="flex items-center justify-center gap-10">
+                <div className="flex flex-col items-center shrink-0">
+                  <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
+                    {t('reconstruction')} · до {targetFps} fps + SFX
+                  </div>
+                  <StageFrame
+                    reel={activeReel}
+                    currentTime={currentTime}
+                    targetFps={targetFps}
+                    size="compare"
+                  />
+                </div>
+
+                <div className="flex flex-col items-center shrink-0">
+                  <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
+                    {activeReel.referenceVideoSrc
+                      ? `${t('original')} · 1080×1920`
+                      : 'Оригинальный ролик студии'}
+                  </div>
+                  {activeReel.referenceVideoSrc ? (
+                    <div
+                      style={{
+                        height: 'min(600px, calc(100vh - 268px))',
+                        width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
+                      }}
+                      className="relative rounded-lg overflow-hidden border border-line bg-surface"
+                    >
+                      <video
+                        key={activeReel.referenceVideoSrc}
+                        ref={refVideoRef}
+                        src={activeReel.referenceVideoSrc}
+                        muted
+                        playsInline
+                        preload="auto"
+                        onLoadedMetadata={() =>
+                          syncReferenceVideo(timeRef.current, isPlaying, true)
+                        }
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        height: 'min(600px, calc(100vh - 268px))',
+                        width: 'calc(min(600px, calc(100vh - 268px)) * 9 / 16)',
+                      }}
+                      className="rounded-lg border border-line bg-surface flex flex-col items-center justify-center p-8 text-center"
+                    >
+                      <div className="text-title font-semibold">{activeReel.title}</div>
+                      <p className="text-body text-ink-muted leading-relaxed mt-2">
+                        Этот ролик создан напрямую в Motion-движке по мотивам ваших референсов. Для
+                        покадрового сравнения 1:1 с исходным MP4 выберите ролик с референсом.
+                      </p>
+                      <div className="flex flex-col gap-2 pt-4 w-full">
+                        {REELS.filter((r) => r.referenceVideoSrc).map((r) => (
+                          <button
+                            key={r.id}
+                            type="button"
+                            onClick={() => handleSelectReel(r)}
+                            className="btn btn--ghost w-full"
+                          >
+                            Сравнить с «{r.shortTitle}»
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
+          )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 pb-8">
-              {activeReel.scenes.map((scene) => {
-                const isActive = scene.id === activeScene.id;
-                return (
-                  <button
-                    key={scene.id}
-                    type="button"
-                    onClick={() => handleSelectScene(scene)}
-                    aria-current={isActive ? 'true' : undefined}
-                    className="rail__scene"
-                  >
-                    <span className="rail__scene-title">{scene.title}</span>
-                    <span className="rail__time">{formatShortTime(scene.start)}</span>
-                  </button>
-                );
-              })}
+          {viewTab === 'scenes' && (
+            <div className="max-w-[1200px] mx-auto h-full overflow-y-auto studio-scroll px-6 py-6">
+              <div className="mb-6">
+                <h1 className="text-title font-semibold text-ink">
+                  {activeReel.title} · {activeReel.scenes.length} сцен
+                </h1>
+                <p className="text-body text-ink-muted mt-1">
+                  {activeReel.subtitle} · Режим {targetFps} fps. Нажмите на сцену, чтобы перейти и
+                  включить звук.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 pb-8">
+                {activeReel.scenes.map((scene) => {
+                  const isActive = scene.id === activeScene.id;
+                  return (
+                    <button
+                      key={scene.id}
+                      type="button"
+                      onClick={() => handleSelectScene(scene)}
+                      aria-current={isActive ? 'true' : undefined}
+                      className="rail__scene"
+                    >
+                      <span className="rail__scene-title">{scene.title}</span>
+                      <span className="rail__time">{formatShortTime(scene.start)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {viewTab === 'library' && (
-          <Suspense fallback={<LibraryFallback />}>
-            <DesignSystemView
-              initialSection={initial.librarySub}
-              section={librarySection}
-              onSectionChange={setLibrarySection}
-              openUiRef={openUiRef}
-              onOpenUiRefChange={setOpenUiRef}
-            />
-          </Suspense>
-        )}
-      </main>
+          {viewTab === 'library' && (
+            <Suspense fallback={<LibraryFallback />}>
+              <DesignSystemView
+                initialSection={initial.librarySub}
+                section={librarySection}
+                onSectionChange={setLibrarySection}
+                openUiRef={openUiRef}
+                onOpenUiRefChange={setOpenUiRef}
+              />
+            </Suspense>
+          )}
+        </main>
 
-      {viewTab !== 'library' && (
-        <TransportBar
-          reel={activeReel}
-          currentTime={currentTime}
-          isPlaying={isPlaying}
-          playbackRate={playbackRate}
-          targetFps={targetFps}
-          measuredFps={isPlaying ? measuredFps : null}
-          isMuted={isMuted}
-          volume={volume}
-          activeScene={activeScene}
-          lastSfxLabel={lastSfxLabel}
-          onTogglePlay={handleTogglePlay}
-          onSeek={handleSeek}
-          onStepFrame={handleStepFrame}
-          onPrevScene={handlePrevScene}
-          onNextScene={handleNextScene}
-          onRestart={handleRestart}
-          onChangeRate={setPlaybackRate}
-          onChangeFps={setTargetFps}
-          onToggleMute={handleToggleMute}
-          onChangeVolume={handleChangeVolume}
-        />
-      )}
-    </div>
+        {viewTab !== 'library' && (
+          <TransportBar
+            reel={activeReel}
+            currentTime={currentTime}
+            isPlaying={isPlaying}
+            playbackRate={playbackRate}
+            targetFps={targetFps}
+            measuredFps={isPlaying ? measuredFps : null}
+            isMuted={isMuted}
+            volume={volume}
+            activeScene={activeScene}
+            lastSfxLabel={lastSfxLabel}
+            onTogglePlay={handleTogglePlay}
+            onSeek={handleSeek}
+            onStepFrame={handleStepFrame}
+            onPrevScene={handlePrevScene}
+            onNextScene={handleNextScene}
+            onRestart={handleRestart}
+            onChangeRate={setPlaybackRate}
+            onChangeFps={setTargetFps}
+            onToggleMute={handleToggleMute}
+            onChangeVolume={handleChangeVolume}
+          />
+        )}
+      </div>
+    </LocaleProvider>
   );
 }

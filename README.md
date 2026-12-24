@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-65%20passing-2E7D32.svg" alt="65 tests" />
+  <img src="https://img.shields.io/badge/tests-83%20passing-2E7D32.svg" alt="83 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -70,8 +70,8 @@ npm run dev
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → 65 тестов → сборка
-npm run smoke    # 27 проверок в headless Chrome по собранному dist/
+npm run check    # typecheck → 83 теста → сборка
+npm run smoke    # 35 проверок в headless Chrome по собранному dist/
 ```
 
 ## Рендер видео
@@ -98,14 +98,16 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run build`         | Typecheck + production-сборка в `dist/`                         |
 | `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                 |
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
-| `npm test`              | Vitest — 65 тестов                                              |
+| `npm run lint`          | ESLint: правила react-hooks и обычные JS-правила                |
+| `npm test`              | Vitest — 83 теста                                               |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
-| `npm run check`         | Typecheck → тесты → сборка (как в CI)                           |
+| `npm run check`         | Typecheck → lint → тесты → сборка (как в CI)                    |
 | `npm run render`        | Рендер ролика в MP4 1080×1920                                   |
 | `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`                      |
 | `npm run demo`          | Пересобрать демо `docs/demo/` (MP4 + GIF)                       |
-| `npm run smoke`         | Проверить собранный `dist/` в headless Chrome (27 проверок)     |
+| `npm run smoke`         | Проверить собранный `dist/` в headless Chrome (35 проверок)     |
+| `npm run smoke:render`  | Проверить рендер: 0.5 с в 270×480 через ffmpeg                  |
 | `npm run release:pack`  | Собрать `release/motion-reel-studio-<version>.tar.gz` + SHA-256 |
 | `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита             |
 | `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill                |

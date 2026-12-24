@@ -211,6 +211,67 @@ async function main() {
       ),
     );
 
+    console.log('\nOpen UI: deep-link, описания и URL');
+    await goto('?mode=library&sub=openui&ref=1641945550', 3500);
+    await sleep(1000);
+    expect(
+      'ссылка ?ref= открывает нужную карточку',
+      (
+        await browser.evaluate(`document.querySelector('[role=dialog] h3')?.textContent ?? ''`)
+      ).includes('Bevel Personality Picker'),
+    );
+    expect(
+      'в диалоге есть описание и промпт',
+      await browser.evaluate(
+        `(document.querySelector('[role=dialog]')?.textContent ?? '').includes('carousel')`,
+      ),
+    );
+    expect(
+      'адрес содержит ref',
+      (await browser.evaluate(`location.search`)).includes('ref=1641945550'),
+    );
+    await press(browser, 'Escape', 'Escape', 27);
+    await sleep(500);
+    expect(
+      'после закрытия ref убран из адреса',
+      !(await browser.evaluate(`location.search`)).includes('ref='),
+    );
+    await goto('?mode=library&sub=openui&ref=999999999999', 3000);
+    expect(
+      'неизвестный ref не открывает пустой диалог',
+      await browser.evaluate(`!document.querySelector('[role=dialog]')`),
+    );
+    await goto('?mode=library&sub=openui&ref=1641945550', 3500);
+    await sleep(800);
+    await browser.evaluate(`document.querySelector('[role=dialog] summary')?.click()`);
+    await sleep(1200);
+    expect(
+      'гид DESIGN.md читается внутри диалога',
+      await browser.evaluate(
+        `(document.querySelector('[role=dialog] details')?.textContent ?? '').length > 150`,
+      ),
+    );
+
+    console.log('\nЯзык интерфейса');
+    await goto('?reel=neon-audit', 2000);
+    await browser.evaluate(
+      `([...document.querySelectorAll('.segment__item')].find((b) => b.textContent.trim() === 'EN'))?.click()`,
+    );
+    await sleep(600);
+    expect(
+      'переключатель RU/EN меняет навигацию',
+      (await browser.evaluate(
+        `[...document.querySelectorAll('.app-nav__item')].map((b) => b.textContent).join(',')`,
+      )) === 'Player,Compare,Scenes,Library',
+    );
+    expect(
+      'язык применяется к html и сохраняется',
+      (await browser.evaluate(`document.documentElement.lang`)) === 'en' &&
+        (await browser.evaluate(`localStorage.getItem('motion-reel-studio.locale')`)) === 'en',
+    );
+    await browser.evaluate(`localStorage.removeItem('motion-reel-studio.locale')`);
+    await goto('?reel=neon-audit', 1800);
+
     console.log('\nМобильная вёрстка');
     await browser.viewport(390, 844, 1);
     for (const query of ['?reel=neon-audit&t=12.6', '?mode=library&sub=openui']) {

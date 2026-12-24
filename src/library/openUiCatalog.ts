@@ -124,6 +124,15 @@ export function countOpenUiFacet(
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
+/** Fetches the upstream DESIGN.md guide text for one reference. */
+export async function loadOpenUiGuide(ref: string, signal?: AbortSignal): Promise<string> {
+  const response = await fetch(openUiGuideUrl(ref), { signal });
+  if (!response.ok) throw new Error(`Open UI: гид не загрузился (${response.status})`);
+  const text = await response.text();
+  if (!text.trim()) throw new Error('Open UI: пустой гид');
+  return text;
+}
+
 /** Stable, readable id the upstream guide uses for this reference. */
 export function openUiGuideUrl(ref: string): string {
   return `${OPEN_UI_GUIDES_BASE}/${encodeURIComponent(ref)}/DESIGN.md`;

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { SceneDef } from '../../motion/timeline';
 import { formatFrameTimecode, type ReelConfig, type TargetFps } from '../../motion/reels';
+import { useLocale } from '../../ui/locale';
 
 interface TransportBarProps {
   reel: ReelConfig;
@@ -61,6 +62,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
   onToggleMute,
   onChangeVolume,
 }) => {
+  const { t } = useLocale();
   const pct = (currentTime / reel.duration) * 100;
   const stepResolution = Number((1 / targetFps).toFixed(4));
 
@@ -101,7 +103,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             max={reel.duration}
             step={stepResolution}
             value={currentTime}
-            aria-label="Таймлайн воспроизведения"
+            aria-label={t('timeline')}
             onChange={(e) => onSeek(parseFloat(e.target.value))}
             className="timeline__input"
           />
@@ -113,7 +115,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onTogglePlay}
-              aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
+              aria-label={isPlaying ? t('pause') : t('play')}
               className="btn btn--primary w-9 h-9 px-0 rounded-md"
             >
               {isPlaying ? (
@@ -126,8 +128,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onPrevScene}
-              aria-label="Предыдущая сцена"
-              title="Предыдущая сцена — ["
+              aria-label={t('previousScene')}
+              title={`${t('previousScene')} — [`}
               className="btn btn--icon"
             >
               <SkipBack className="w-4 h-4" />
@@ -136,8 +138,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={() => onStepFrame(-1)}
-              aria-label={`Назад на 1 кадр (1/${targetFps}с)`}
-              title={`Назад на 1 кадр — ,`}
+              aria-label={`${t('stepBack')} (1/${targetFps}с)`}
+              title={`${t('stepBack')} — ,`}
               className="btn btn--icon"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -146,8 +148,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={() => onStepFrame(1)}
-              aria-label={`Вперёд на 1 кадр (1/${targetFps}с)`}
-              title={`Вперёд на 1 кадр — .`}
+              aria-label={`${t('stepForward')} (1/${targetFps}с)`}
+              title={`${t('stepForward')} — .`}
               className="btn btn--icon"
             >
               <ChevronRight className="w-4 h-4" />
@@ -156,8 +158,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onNextScene}
-              aria-label="Следующая сцена"
-              title="Следующая сцена — ]"
+              aria-label={t('nextScene')}
+              title={`${t('nextScene')} — ]`}
               className="btn btn--icon"
             >
               <SkipForward className="w-4 h-4" />
@@ -166,8 +168,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onRestart}
-              aria-label="Сначала"
-              title="Сначала"
+              aria-label={t('restart')}
+              title={t('restart')}
               className="btn btn--icon"
             >
               <RotateCcw className="w-4 h-4" />
@@ -186,14 +188,15 @@ export const TransportBar: React.FC<TransportBarProps> = ({
           <div className="hidden xl:flex items-center gap-3 min-w-0 text-ui">
             <span className="text-ink truncate">{activeScene.title}</span>
             <span className="font-mono text-micro text-ink-faint tnum shrink-0">
-              {targetFps} fps{isPlaying && measuredFps ? ` · экран ~${measuredFps} Hz` : ''}
+              {targetFps} fps
+              {isPlaying && measuredFps ? ` · ${t('onScreenHz')} ~${measuredFps} Hz` : ''}
             </span>
             {lastSfxLabel && <span className="text-accent truncate">{lastSfxLabel}</span>}
           </div>
 
           {/* Target FPS, playback rate, audio */}
           <div className="flex items-center flex-wrap gap-x-4 gap-y-2 shrink-0 max-w-full">
-            <div className="segment" role="group" aria-label="Частота кадров">
+            <div className="segment" role="group" aria-label={t('fpsGroup')}>
               {FPS_OPTIONS.map((fps) => (
                 <button
                   key={fps}
@@ -207,11 +210,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               ))}
             </div>
 
-            <div
-              className="hidden sm:flex segment"
-              role="group"
-              aria-label="Скорость воспроизведения"
-            >
+            <div className="hidden sm:flex segment" role="group" aria-label={t('rateGroup')}>
               {RATES.map((r) => (
                 <button
                   key={r}
@@ -229,7 +228,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               <button
                 type="button"
                 onClick={onToggleMute}
-                aria-label={isMuted ? 'Включить саунд-дизайн' : 'Выключить звук'}
+                aria-label={isMuted ? t('unmute') : t('mute')}
                 aria-pressed={isMuted}
                 className="btn btn--icon"
               >
@@ -241,7 +240,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
                 max={1}
                 step={0.05}
                 value={isMuted ? 0 : volume}
-                aria-label="Громкость саунд-дизайна"
+                aria-label={t('volume')}
                 onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
                 className="w-16 accent-accent cursor-pointer"
               />
