@@ -15,6 +15,7 @@ import {
   type TargetFps,
 } from './motion/reels';
 import { soundEngine } from './audio/soundEngine';
+import { shouldHandleShortcut } from './ui/shortcuts';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
 
@@ -371,10 +372,25 @@ export default function App() {
     soundEngine.setVolume(vol);
   }, []);
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts. They belong to the player views: never in the library
+  // (where `c` would navigate away), never while typing or over a focused
+  // button, and never while a modal owns the keyboard.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      const target = e.target;
+      if (e.defaultPrevented) return;
+      if (
+        !shouldHandleShortcut({
+          view: viewTab,
+          tagName: target instanceof Element ? target.tagName : undefined,
+          contentEditable: target instanceof HTMLElement && target.isContentEditable,
+          dialogOpen: Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')),
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          code: e.code,
+        })
+      ) {
         return;
       }
       if (e.code === 'Space') {
@@ -411,6 +427,7 @@ export default function App() {
     handleStepFrame,
     handleToggleMute,
     handleTogglePlay,
+    viewTab,
   ]);
 
   return (

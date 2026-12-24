@@ -18,12 +18,12 @@
  * Set CHROME_PATH if the browser is in a non-standard place.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from './lib/chrome.mjs';
+import { serveFolder } from './lib/serve.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const REELS = {
@@ -31,21 +31,6 @@ const REELS = {
   'neon-audit': { title: 'Neon аудит', duration: 103.3 },
   'prompt-mistakes': { title: '4 ошибки в промптах', duration: 38.0 },
   'dual-review': { title: 'Ревью 3× быстрее', duration: 36.0 },
-};
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.mp4': 'video/mp4',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
 };
 
 function parseArgs(argv) {
@@ -104,28 +89,6 @@ function parseArgs(argv) {
     }
   }
   return args;
-}
-
-function serveDist(folder) {
-  return new Promise((resolveServer, reject) => {
-    const server = createServer((req, res) => {
-      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-      let pathname = decodeURIComponent(url.pathname);
-      if (pathname === '/') pathname = '/index.html';
-      const file = join(folder, pathname);
-      if (!file.startsWith(folder) || !existsSync(file)) {
-        res.writeHead(404).end('Not found');
-        return;
-      }
-      res.writeHead(200, {
-        'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
-      });
-      res.end(readFileSync(file));
-    });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => resolveServer(server));
-  });
 }
 
 function run(command, args, options = {}) {
@@ -193,7 +156,7 @@ async function main() {
       console.error('Нет dist/index.html. Запустите сборку или укажите --url.');
       process.exit(1);
     }
-    server = await serveDist(dist);
+    server = (await serveFolder(dist)).server;
     baseUrl = `http://127.0.0.1:${server.address().port}`;
   }
 

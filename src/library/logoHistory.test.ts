@@ -19,54 +19,61 @@ import {
 
 const PUBLIC_ROOT = path.resolve(process.cwd(), 'public');
 
-test('every brand timeline has >= 2 verified eras, valid stage endpoints, and transparent HTTPS source URLs', () => {
-  assert.ok(
-    LOGO_HISTORY_TIMELINES.length >= 190,
-    `Expected >= 190 brands, got ${LOGO_HISTORY_TIMELINES.length}`,
-  );
-  assert.ok(TOTAL_LOGO_HISTORY_ERAS >= 600, `Expected >= 600 eras, got ${TOTAL_LOGO_HISTORY_ERAS}`);
-
-  const seenBrands = new Set<string>();
-  for (const timeline of LOGO_HISTORY_TIMELINES) {
-    assert.ok(!seenBrands.has(timeline.brandKey), `Duplicate brandKey: ${timeline.brandKey}`);
-    seenBrands.add(timeline.brandKey);
-    assert.ok(timeline.eras.length >= 2, `${timeline.brandKey} must have >= 2 eras`);
-    assert.equal(
-      timeline.eras[0].stage,
-      'first',
-      `${timeline.brandKey} should start with first era`,
+test(
+  'every brand timeline has >= 2 verified eras, valid stage endpoints, and transparent HTTPS source URLs',
+  { timeout: 30_000 },
+  () => {
+    assert.ok(
+      LOGO_HISTORY_TIMELINES.length >= 190,
+      `Expected >= 190 brands, got ${LOGO_HISTORY_TIMELINES.length}`,
     );
-    assert.equal(
-      timeline.eras[timeline.eras.length - 1].stage,
-      'new',
-      `${timeline.brandKey} should end with new era`,
+    assert.ok(
+      TOTAL_LOGO_HISTORY_ERAS >= 600,
+      `Expected >= 600 eras, got ${TOTAL_LOGO_HISTORY_ERAS}`,
     );
 
-    const seenKeys = new Set<string>();
-    for (const era of timeline.eras) {
-      assert.ok(!seenKeys.has(era.key), `Duplicate era key ${era.key} in ${timeline.brandKey}`);
-      seenKeys.add(era.key);
-      assert.ok(
-        era.sourceUrl.startsWith('https://'),
-        `Invalid sourceUrl in ${timeline.brandKey}: ${era.sourceUrl}`,
+    const seenBrands = new Set<string>();
+    for (const timeline of LOGO_HISTORY_TIMELINES) {
+      assert.ok(!seenBrands.has(timeline.brandKey), `Duplicate brandKey: ${timeline.brandKey}`);
+      seenBrands.add(timeline.brandKey);
+      assert.ok(timeline.eras.length >= 2, `${timeline.brandKey} must have >= 2 eras`);
+      assert.equal(
+        timeline.eras[0].stage,
+        'first',
+        `${timeline.brandKey} should start with first era`,
       );
-      assert.ok(era.url.startsWith('/assets/'), `Asset URL must be local: ${era.url}`);
+      assert.equal(
+        timeline.eras[timeline.eras.length - 1].stage,
+        'new',
+        `${timeline.brandKey} should end with new era`,
+      );
 
-      const diskPath = path.join(PUBLIC_ROOT, era.url.replace(/^\//, ''));
-      assert.ok(fs.existsSync(diskPath), `Missing local asset on disk: ${diskPath}`);
-      const buf = fs.readFileSync(diskPath);
-      assert.ok(buf.length > 100, `Asset unexpectedly tiny: ${diskPath}`);
-      if (era.format === 'svg') {
-        assert.ok(buf.toString('utf8').includes('<svg'), `Invalid SVG payload: ${diskPath}`);
-      } else {
-        assert.equal(buf[0], 0x89, `Invalid PNG magic byte 0: ${diskPath}`);
-        assert.equal(buf[1], 0x50, `Invalid PNG magic byte 1: ${diskPath}`);
-        assert.equal(buf[2], 0x4e, `Invalid PNG magic byte 2: ${diskPath}`);
-        assert.equal(buf[3], 0x47, `Invalid PNG magic byte 3: ${diskPath}`);
+      const seenKeys = new Set<string>();
+      for (const era of timeline.eras) {
+        assert.ok(!seenKeys.has(era.key), `Duplicate era key ${era.key} in ${timeline.brandKey}`);
+        seenKeys.add(era.key);
+        assert.ok(
+          era.sourceUrl.startsWith('https://'),
+          `Invalid sourceUrl in ${timeline.brandKey}: ${era.sourceUrl}`,
+        );
+        assert.ok(era.url.startsWith('/assets/'), `Asset URL must be local: ${era.url}`);
+
+        const diskPath = path.join(PUBLIC_ROOT, era.url.replace(/^\//, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing local asset on disk: ${diskPath}`);
+        const buf = fs.readFileSync(diskPath);
+        assert.ok(buf.length > 100, `Asset unexpectedly tiny: ${diskPath}`);
+        if (era.format === 'svg') {
+          assert.ok(buf.toString('utf8').includes('<svg'), `Invalid SVG payload: ${diskPath}`);
+        } else {
+          assert.equal(buf[0], 0x89, `Invalid PNG magic byte 0: ${diskPath}`);
+          assert.equal(buf[1], 0x50, `Invalid PNG magic byte 1: ${diskPath}`);
+          assert.equal(buf[2], 0x4e, `Invalid PNG magic byte 2: ${diskPath}`);
+          assert.equal(buf[3], 0x47, `Invalid PNG magic byte 3: ${diskPath}`);
+        }
       }
     }
-  }
-});
+  },
+);
 
 test('every mapped iconId exists in ICON_CATALOG and enriches officialVariants + searchable tags', () => {
   const byId = new Map(ICON_CATALOG.map((item) => [item.id, item]));

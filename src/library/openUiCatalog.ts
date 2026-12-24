@@ -103,3 +103,22 @@ export function formatOpenUiDuration(seconds: number | null): string {
   const rest = whole % 60;
   return minutes > 0 ? `${minutes}:${String(rest).padStart(2, '0')}` : `${seconds.toFixed(1)} с`;
 }
+
+/**
+ * The catalogue's posters are 800–1200 px PNGs (≈90 KB each). The grid only
+ * needs a thumbnail, so request a smaller webp; fall back to the original URL
+ * for hosts that do not speak Gumlet's query parameters.
+ */
+export function openUiPosterUrl(poster: string, width = 480): string {
+  if (!poster) return poster;
+  try {
+    const url = new URL(poster);
+    // Only rewrite query-parameter CDNs; private/data URLs stay untouched.
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return poster;
+    url.searchParams.set('width', String(width));
+    url.searchParams.set('format', 'webp');
+    return url.toString();
+  } catch {
+    return poster;
+  }
+}

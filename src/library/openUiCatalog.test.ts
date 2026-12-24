@@ -6,6 +6,7 @@ import {
   filterOpenUi,
   formatOpenUiDuration,
   openUiGuideUrl,
+  openUiPosterUrl,
   OPEN_UI_COMMIT,
   parseOpenUiCatalog,
   type OpenUiCatalog,
@@ -118,4 +119,17 @@ test('guide links and durations are stable', () => {
   assert.equal(formatOpenUiDuration(13.716667), '13.7 с');
   assert.equal(formatOpenUiDuration(103.3), '1:43');
   assert.equal(formatOpenUiDuration(null), '');
+});
+
+test('grid posters are downscaled to webp, while unknown urls pass through', () => {
+  const poster =
+    'https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b005ebbc442db95b94578e3/thumbnail-1-0.png?width=800';
+  assert.equal(
+    openUiPosterUrl(poster, 480),
+    'https://video.gumlet.io/66b49d08225b7b88f78b7b44/6b005ebbc442db95b94578e3/thumbnail-1-0.png?width=480&format=webp',
+  );
+  assert.equal(openUiPosterUrl(poster, 320).endsWith('format=webp'), true);
+  assert.equal(openUiPosterUrl('', 480), '');
+  assert.equal(openUiPosterUrl('data:image/png;base64,AAAA', 480), 'data:image/png;base64,AAAA');
+  assert.equal(openUiPosterUrl('not a url', 480), 'not a url');
 });

@@ -6,6 +6,7 @@ import {
   formatOpenUiDuration,
   loadOpenUiCatalog,
   openUiGuideUrl,
+  openUiPosterUrl,
   type OpenUiCatalog,
   type OpenUiEntry,
   type OpenUiSection,
@@ -43,6 +44,8 @@ export const OpenUiView: React.FC = () => {
   const [tag, setTag] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [active, setActive] = useState<OpenUiEntry | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,14 +62,39 @@ export const OpenUiView: React.FC = () => {
     };
   }, [attempt]);
 
-  // Escape closes the detail dialog.
+  // The detail dialog is modal: Escape closes it, Tab stays inside it and focus
+  // returns to the card that opened it. The trigger is captured at click time
+  // because `autoFocus` moves focus before this effect runs.
   useEffect(() => {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActive(null);
+      if (event.key === 'Escape') {
+        setActive(null);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !dialogRef.current.contains(current))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      restoreFocusRef.current?.focus();
+    };
   }, [active]);
 
   const filtered = useMemo(
@@ -83,10 +111,20 @@ export const OpenUiView: React.FC = () => {
     [catalog],
   );
 
-  // A filter change should not leave the page on the old scroll position.
-  const listRef = useRef<HTMLDivElement>(null);
+  // A filter change should not leave the reader halfway down the previous
+  // results. The scroll container is the library shell above this view, so
+  // walk up to whichever ancestor actually scrolls.
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = 0;
+    let node = rootRef.current?.parentElement ?? null;
+    while (node) {
+      const { overflowY } = getComputedStyle(node);
+      if (/(auto|scroll)/.test(overflowY)) {
+        node.scrollTop = 0;
+        break;
+      }
+      node = node.parentElement;
+    }
   }, [query, section, category, tag]);
 
   const hasFilters = Boolean(query || section !== 'all' || category || tag);
@@ -123,7 +161,7 @@ export const OpenUiView: React.FC = () => {
   const shown = filtered.slice(0, visible);
 
   return (
-    <div className="space-y-5 min-w-0">
+    <div ref={rootRef} className="space-y-5 min-w-0">
       <p className="text-ui text-ink-muted max-w-3xl">
         <span className="text-ink">{catalog.entries.length}</span> разобранных взаимодействий из{' '}
         {catalog.counts.shots} роликов приложений, {catalog.counts.appsites} сайтов и{' '}
@@ -267,13 +305,18 @@ export const OpenUiView: React.FC = () => {
             <button
               key={entry.ref}
               type="button"
-              onClick={() => setActive(entry)}
+              onClick={(event) => {
+                restoreFocusRef.current = event.currentTarget;
+                setActive(entry);
+              }}
               aria-label={`${entry.title} — ${entry.app}`}
               className="group text-left rounded-lg bg-surface overflow-hidden flex flex-col transition-colors hover:bg-raised focus-visible:outline-offset-2"
             >
               <span className="relative block aspect-square w-full bg-ground overflow-hidden">
                 <img
-                  src={entry.poster}
+                  src={openUiPosterUrl(entry.poster, 480)}
+                  srcSet={`${openUiPosterUrl(entry.poster, 320)} 320w, ${openUiPosterUrl(entry.poster, 480)} 480w, ${openUiPosterUrl(entry.poster, 640)} 640w`}
+                  sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
                   alt=""
                   loading="lazy"
                   decoding="async"
@@ -317,6 +360,7 @@ export const OpenUiView: React.FC = () => {
           onClick={() => setActive(null)}
         >
           <div
+            ref={dialogRef}
             className="w-full max-w-[720px] max-h-[88vh] overflow-y-auto studio-scroll rounded-lg bg-surface border border-line"
             onClick={(event) => event.stopPropagation()}
           >
@@ -352,7 +396,6 @@ export const OpenUiView: React.FC = () => {
                 preload="metadata"
                 className="w-full aspect-square bg-ground rounded-md"
               />
-
               {active.tags.length > 0 && (
                 <div className="flex flex-wrap gap-x-3 gap-y-1.5">
                   {active.tags.map((item) => (

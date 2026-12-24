@@ -47,7 +47,8 @@
     "render": "node tools/render-reel.mjs",
     "screenshots": "node tools/capture-screenshots.mjs",
     "openui:fetch": "node tools/fetch-open-ui.mjs",
-    "demo": "node tools/render-demo.mjs"
+    "demo": "node tools/render-demo.mjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

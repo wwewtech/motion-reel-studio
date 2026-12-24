@@ -32,6 +32,7 @@ tools/fetch-open-ui.mjs     # rebuilds public/assets/open-ui/catalog.json
 tools/render-reel.mjs       # offline MP4 renderer (headless Chrome + ffmpeg)
 tools/render-demo.mjs       # README demo clip (MP4 + GIF) via render-reel
 tools/pack-release.mjs      # release archive + SHA-256 in release/
+tools/smoke.mjs            # headless-Chrome smoke of dist/ (used by CI)
 tools/capture-screenshots.mjs
 tools/lib/chrome.mjs        # dependency-free CDP client
 docs/DESIGN-SYSTEM.md       # our tokens and the rules we hold
@@ -80,6 +81,7 @@ npm run render -- --reel neon-audit   # MP4 1080×1920; needs ffmpeg + Chrome
 npm run screenshots # re-capture docs/screenshots from dist/ (hero is DPR 2)
 npm run demo        # re-render docs/demo/ (10s clip MP4 + GIF)
 npm run release:pack # build release/ archive + checksum (needs CHANGELOG entry)
+npm run smoke       # browser checks against dist/ (needs npm run build)
 npm run openui:fetch # rebuild the Open UI index from the pinned commit
 ```
 

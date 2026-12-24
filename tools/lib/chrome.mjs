@@ -55,6 +55,10 @@ export async function launchChrome(options = {}) {
     '--mute-audio',
     '--remote-debugging-pipe',
     `--user-data-dir=${profile}`,
+    // GitHub runners restrict unprivileged user namespaces often enough that
+    // Chrome's own sandbox fails to start; CI runs throwaway pages against a
+    // trusted local build, so it can run without it.
+    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     ...(options.args ?? []),
     'about:blank',
   ];

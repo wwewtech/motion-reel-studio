@@ -8,28 +8,13 @@
  * The build is served on 127.0.0.1 for the duration of the run; nothing is
  * written into the source tree except the PNGs.
  */
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from './lib/chrome.mjs';
+import { serveFolder } from './lib/serve.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.mp4': 'video/mp4',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-};
 
 const SHOTS = [
   { name: 'hero.png', query: '?reel=neon-audit&t=12.6&fps=60', scale: 2 },
@@ -73,28 +58,6 @@ function parseArgs(argv) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function serveDist(folder) {
-  return new Promise((resolveServer, reject) => {
-    const server = createServer((req, res) => {
-      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-      let pathname = decodeURIComponent(url.pathname);
-      if (pathname === '/') pathname = '/index.html';
-      const file = join(folder, pathname);
-      if (!file.startsWith(folder) || !existsSync(file)) {
-        res.writeHead(404).end('Not found');
-        return;
-      }
-      res.writeHead(200, {
-        'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
-      });
-      res.end(readFileSync(file));
-    });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => resolveServer(server));
-  });
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const dist = join(ROOT, 'dist');
@@ -108,8 +71,9 @@ async function main() {
   let server = null;
   let chrome = null;
   try {
-    server = await serveDist(dist);
-    const baseUrl = `http://127.0.0.1:${server.address().port}`;
+    const served = await serveFolder(dist);
+    server = served.server;
+    const baseUrl = served.url;
     const launched = await launchChrome({ args: [`--window-size=${args.width},${args.height}`] });
     chrome = launched;
     const browser = launched.browser;

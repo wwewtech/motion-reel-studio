@@ -25,6 +25,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+      - run: npm run smoke
 
       - name: Pack release archive
         run: node tools/pack-release.mjs --no-build
