@@ -13,6 +13,20 @@ export interface OpenUiEntry {
   size: string | null;
 }
 
+/** Text fields that are only fetched when a card is opened. */
+export interface OpenUiDetails {
+  slug: string;
+  short: string;
+  long: string;
+  prompt: string;
+}
+
+export interface OpenUiDetailsIndex {
+  schema: string;
+  commit: string;
+  details: Record<string, OpenUiDetails>;
+}
+
 export interface OpenUiCatalog {
   schema: string;
   source: string;
@@ -27,6 +41,7 @@ export const OPEN_UI_GUIDES_BASE = `https://raw.githubusercontent.com/21ar/open-
 
 /** Raw index shipped as a static asset (not part of the JS bundle). */
 export const OPEN_UI_CATALOG_URL = '/assets/open-ui/catalog.json';
+export const OPEN_UI_DETAILS_URL = '/assets/open-ui/details.json';
 
 export function parseOpenUiCatalog(raw: unknown): OpenUiCatalog {
   if (!raw || typeof raw !== 'object') throw new Error('Open UI: пустой индекс');
@@ -44,6 +59,24 @@ export async function loadOpenUiCatalog(signal?: AbortSignal): Promise<OpenUiCat
   const response = await fetch(OPEN_UI_CATALOG_URL, { signal });
   if (!response.ok) throw new Error(`Open UI: индекс не загрузился (${response.status})`);
   return parseOpenUiCatalog(await response.json());
+}
+
+/**
+ * Descriptions and prompts are a separate file: the gallery needs none of them
+ * until a card is opened (maintenance: 2.7 MB for 2475 entries).
+ */
+export async function loadOpenUiDetails(signal?: AbortSignal): Promise<OpenUiDetailsIndex> {
+  const response = await fetch(OPEN_UI_DETAILS_URL, { signal });
+  if (!response.ok) throw new Error(`Open UI: описания не загрузились (${response.status})`);
+  const raw = (await response.json()) as Partial<OpenUiDetailsIndex>;
+  if (raw.schema !== 'open-ui-details/1') throw new Error('Open UI: неизвестная схема описаний');
+  if (raw.commit !== OPEN_UI_COMMIT) {
+    throw new Error(`Open UI: описания собраны не с той ревизии (${raw.commit})`);
+  }
+  if (!raw.details || typeof raw.details !== 'object') {
+    throw new Error('Open UI: в описаниях нет записей');
+  }
+  return raw as OpenUiDetailsIndex;
 }
 
 export interface OpenUiFilter {

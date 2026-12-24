@@ -3,7 +3,8 @@
  * Offline renderer: turns a reel into a real MP4 at 1080×1920.
  *
  *   node tools/render-reel.mjs --reel neon-audit [--fps 60] [--from 0] [--to 20]
- *                              [--out renders] [--crf 18] [--no-audio] [--keep-frames]
+ *                              [--out renders] [--crf 18] [--no-audio]
+ *                              [--serve] [--url http://…] [--width 1080] [--height 1920]
  *
  * How it works:
  *   1. `vite build` (unless --url is given),
@@ -68,6 +69,12 @@ function parseArgs(argv) {
         break;
       case '--crf':
         args.crf = Number(value());
+        break;
+      case '--width':
+        args.width = Number(value());
+        break;
+      case '--height':
+        args.height = Number(value());
         break;
       case '--url':
         args.url = value();

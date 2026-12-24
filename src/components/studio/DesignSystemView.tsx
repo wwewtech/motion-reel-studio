@@ -44,6 +44,12 @@ export type LibrarySection = 'icons' | 'history' | 'forge' | 'leaders' | 'compon
 
 interface DesignSystemViewProps {
   initialSection?: LibrarySection;
+  /** Controlled section; when omitted the view keeps its own state. */
+  section?: LibrarySection;
+  onSectionChange?: (section: LibrarySection) => void;
+  /** Deep-link target for the Open UI dialog. */
+  openUiRef?: string | null;
+  onOpenUiRefChange?: (ref: string | null) => void;
 }
 
 const QUICK_QUERIES = [
@@ -71,8 +77,19 @@ const SECTIONS: { id: LibrarySection; label: string; count: number | null }[] = 
   { id: 'openui', label: 'Open UI', count: null },
 ];
 
-export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSection = 'icons' }) => {
-  const [section, setSection] = useState<LibrarySection>(initialSection);
+export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
+  initialSection = 'icons',
+  section: controlledSection,
+  onSectionChange,
+  openUiRef = null,
+  onOpenUiRefChange,
+}) => {
+  const [ownSection, setOwnSection] = useState<LibrarySection>(initialSection);
+  const section = controlledSection ?? ownSection;
+  const setSection = (next: LibrarySection) => {
+    if (controlledSection === undefined) setOwnSection(next);
+    onSectionChange?.(next);
+  };
   const [query, setQuery] = useState<string>('');
   const [category, setCategory] = useState<IconCategoryId>('all');
   const [onlyWithHistory, setOnlyWithHistory] = useState<boolean>(false);
@@ -357,7 +374,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
           {section === 'components' ? (
             <StandardComponentsKit />
           ) : section === 'openui' ? (
-            <OpenUiView />
+            <OpenUiView initialRef={openUiRef} onRefChange={(ref) => onOpenUiRefChange?.(ref)} />
           ) : section === 'history' ? (
             <LogoHistoryView
               onOpenIconInCatalog={handleOpenIconFromHistory}
@@ -367,6 +384,7 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({ initialSecti
             <TechLeadersGallery />
           ) : section === 'forge' ? (
             <VariantForgeView
+              key={`${forgeTarget?.item.id ?? selectedIcon?.id ?? ''}:${forgeTarget?.variantKey ?? activeOfficialVariant?.key ?? ''}`}
               initialItem={forgeTarget?.item ?? selectedIcon}
               initialVariantKey={forgeTarget?.variantKey ?? activeOfficialVariant?.key ?? null}
             />

@@ -339,15 +339,6 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   const [rawSvgCache, setRawSvgCache] = useState<string>('');
   const [feedbackId, setFeedbackId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (initialItem) {
-      setSelectedItem(initialItem);
-      setSelectedVariantKey(initialVariantKey ?? initialItem.officialVariants?.[0]?.key ?? null);
-      setPillLabel(initialItem.title);
-      if (initialItem.hex) setAccent(`#${initialItem.hex}`);
-    }
-  }, [initialItem, initialVariantKey]);
-
   const activeVariant = useMemo<CatalogOfficialVariant | null>(() => {
     if (!selectedItem.officialVariants || selectedItem.officialVariants.length === 0) {
       return null;

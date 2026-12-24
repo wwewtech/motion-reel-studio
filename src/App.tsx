@@ -16,6 +16,7 @@ import {
 } from './motion/reels';
 import { soundEngine } from './audio/soundEngine';
 import { shouldHandleShortcut } from './ui/shortcuts';
+import { parseStudioUrl, replaceStudioUrl } from './ui/studioUrl';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
 
@@ -42,6 +43,7 @@ function getInitialQueryState(): {
   tab: ViewTab;
   librarySub: LibrarySection;
   fps: TargetFps;
+  ref: string | null;
 } {
   if (typeof window === 'undefined') {
     return {
@@ -50,25 +52,17 @@ function getInitialQueryState(): {
       tab: 'player',
       librarySub: 'icons',
       fps: 120,
+      ref: null,
     };
   }
-  const params = new URLSearchParams(window.location.search);
-  const reel = getReelById(params.get('reel') ?? 'neon-audit');
-  const tRaw = params.get('t');
-  const parsedT = tRaw !== null ? parseFloat(tRaw) : NaN;
-  const time = Number.isFinite(parsedT)
-    ? Math.max(0, Math.min(reel.duration, parsedT))
-    : reel.defaultPreviewTime;
-  const modeParam = params.get('mode');
-  const tab: ViewTab =
-    modeParam === 'compare'
-      ? 'compare'
-      : modeParam === 'scenes'
-        ? 'scenes'
-        : modeParam === 'library'
-          ? 'library'
-          : 'player';
-  const subParam = params.get('sub');
+  const url = parseStudioUrl(window.location.search);
+  const reel = getReelById(url.reel ?? 'neon-audit');
+  const time =
+    url.time !== undefined
+      ? Math.max(0, Math.min(reel.duration, url.time))
+      : reel.defaultPreviewTime;
+  const tab: ViewTab = url.view === 'player' ? 'player' : url.view;
+  const subParam = url.sub;
   const librarySub: LibrarySection =
     subParam === 'components'
       ? 'components'
@@ -81,9 +75,8 @@ function getInitialQueryState(): {
             : subParam === 'openui'
               ? 'openui'
               : 'icons';
-  const fpsRaw = Number(params.get('fps'));
-  const fps: TargetFps = fpsRaw === 30 || fpsRaw === 60 || fpsRaw === 120 ? fpsRaw : 120;
-  return { reelId: reel.id, time, tab, librarySub, fps };
+  const fps: TargetFps = url.fps ?? 120;
+  return { reelId: reel.id, time, tab, librarySub, fps, ref: url.ref ?? null };
 }
 
 function BrandMark() {
@@ -156,6 +149,8 @@ export default function App() {
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.78);
   const [lastSfxLabel, setLastSfxLabel] = useState<string>('');
+  const [librarySection, setLibrarySection] = useState<LibrarySection>(initial.librarySub);
+  const [openUiRef, setOpenUiRef] = useState<string | null>(initial.ref);
 
   const activeReel = getReelById(activeReelId);
   const activeScene = getSceneInReel(activeReel, currentTime);
@@ -203,7 +198,6 @@ export default function App() {
       lastClockTsRef.current = null;
       lastRenderCommitRef.current = 0;
       fpsSamplesRef.current = [];
-      setMeasuredFps(null);
       syncReferenceVideo(timeRef.current, false, false);
       return;
     }
@@ -371,6 +365,42 @@ export default function App() {
     soundEngine.setMuted(vol <= 0.001);
     soundEngine.setVolume(vol);
   }, []);
+
+  // Keep the address bar shareable: the link always describes the frame, tab,
+  // library section and Open UI card that are on screen. replaceState, not
+  // pushState, so scrubbing does not flood the history.
+  const URL_SYNC_INTERVAL_MS = 250;
+  const lastUrlSyncRef = useRef(0);
+  useEffect(() => {
+    const now = Date.now();
+    if (isPlaying && now - lastUrlSyncRef.current < URL_SYNC_INTERVAL_MS) {
+      const timer = window.setTimeout(() => {
+        lastUrlSyncRef.current = Date.now();
+        replaceStudioUrl({
+          reel: activeReelId,
+          time: timeRef.current,
+          view: viewTab,
+          sub: viewTab === 'library' ? librarySection : undefined,
+          fps: targetFps,
+          ref:
+            viewTab === 'library' && librarySection === 'openui'
+              ? (openUiRef ?? undefined)
+              : undefined,
+        });
+      }, URL_SYNC_INTERVAL_MS);
+      return () => window.clearTimeout(timer);
+    }
+    lastUrlSyncRef.current = now;
+    replaceStudioUrl({
+      reel: activeReelId,
+      time: currentTime,
+      view: viewTab,
+      sub: viewTab === 'library' ? librarySection : undefined,
+      fps: targetFps,
+      ref:
+        viewTab === 'library' && librarySection === 'openui' ? (openUiRef ?? undefined) : undefined,
+    });
+  }, [activeReelId, currentTime, isPlaying, viewTab, librarySection, targetFps, openUiRef]);
 
   // Keyboard shortcuts. They belong to the player views: never in the library
   // (where `c` would navigate away), never while typing or over a focused
@@ -608,7 +638,13 @@ export default function App() {
 
         {viewTab === 'library' && (
           <Suspense fallback={<LibraryFallback />}>
-            <DesignSystemView initialSection={initial.librarySub} />
+            <DesignSystemView
+              initialSection={initial.librarySub}
+              section={librarySection}
+              onSectionChange={setLibrarySection}
+              openUiRef={openUiRef}
+              onOpenUiRefChange={setOpenUiRef}
+            />
           </Suspense>
         )}
       </main>
@@ -620,7 +656,7 @@ export default function App() {
           isPlaying={isPlaying}
           playbackRate={playbackRate}
           targetFps={targetFps}
-          measuredFps={measuredFps}
+          measuredFps={isPlaying ? measuredFps : null}
           isMuted={isMuted}
           volume={volume}
           activeScene={activeScene}

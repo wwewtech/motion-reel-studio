@@ -5,7 +5,7 @@ import type { SoundCue, SfxType } from '../motion/timeline';
  * motion graphics (whooshes, whip-pans, organic UI pops, glass keycaps,
  * harmonic chimes, progress sweeps, mechanical clicks, and coin shimmers).
  */
-class MotionSoundEngine {
+export class MotionSoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;

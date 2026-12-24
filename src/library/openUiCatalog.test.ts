@@ -111,6 +111,27 @@ test('countOpenUiFacet orders by frequency then value and skips empty values', (
   assert.equal(countOpenUiFacet(sample, 'app').length, 3);
 });
 
+test('the catalogue ships a separate details file with descriptions and prompts', () => {
+  const catalog = readOpenUiCatalogFromDisk();
+  const details = JSON.parse(readFileSync('public/assets/open-ui/details.json', 'utf8')) as {
+    schema: string;
+    commit: string;
+    details: Record<string, { slug: string; short: string; long: string; prompt: string }>;
+  };
+  assert.equal(details.schema, 'open-ui-details/1');
+  assert.equal(details.commit, OPEN_UI_COMMIT);
+  assert.equal(Object.keys(details.details).length, catalog.entries.length);
+  assert.equal('details' in catalog.entries[0], false, 'index must stay lean');
+  const withPrompt = Object.values(details.details).filter((item) => item.prompt.length > 0);
+  assert.ok(withPrompt.length > 1500, 'most app shots carry an agent prompt');
+  for (const entry of catalog.entries) {
+    const item = details.details[entry.ref];
+    assert.ok(item, `no details for ${entry.ref}`);
+    assert.ok(item.short.length > 0, `empty short description for ${entry.ref}`);
+    assert.ok(item.slug.length > 0, `empty slug for ${entry.ref}`);
+  }
+});
+
 test('guide links and durations are stable', () => {
   assert.equal(
     openUiGuideUrl('1641945550'),

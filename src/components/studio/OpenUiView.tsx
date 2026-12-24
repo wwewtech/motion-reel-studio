@@ -5,9 +5,12 @@ import {
   filterOpenUi,
   formatOpenUiDuration,
   loadOpenUiCatalog,
+  loadOpenUiDetails,
   openUiGuideUrl,
   openUiPosterUrl,
   type OpenUiCatalog,
+  type OpenUiDetails,
+  type OpenUiDetailsIndex,
   type OpenUiEntry,
   type OpenUiSection,
 } from '../../library/openUiCatalog';
@@ -22,6 +25,7 @@ const SECTIONS: { id: OpenUiSection | 'all'; label: string }[] = [
 const PAGE_SIZE = 48;
 
 let cachedCatalog: Promise<OpenUiCatalog> | null = null;
+let cachedDetails: Promise<OpenUiDetailsIndex> | null = null;
 
 function getCatalog(): Promise<OpenUiCatalog> {
   if (!cachedCatalog) {
@@ -33,8 +37,24 @@ function getCatalog(): Promise<OpenUiCatalog> {
   return cachedCatalog;
 }
 
+function getDetails(): Promise<OpenUiDetailsIndex> {
+  if (!cachedDetails) {
+    cachedDetails = loadOpenUiDetails().catch((error) => {
+      cachedDetails = null;
+      throw error;
+    });
+  }
+  return cachedDetails;
+}
+
+interface OpenUiViewProps {
+  /** Deep-link target: open this reference's dialog on first load. */
+  initialRef?: string | null;
+  onRefChange?: (ref: string | null) => void;
+}
+
 /** Open UI is a remote library; a failed load must be retryable. */
-export const OpenUiView: React.FC = () => {
+export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRefChange }) => {
   const [catalog, setCatalog] = useState<OpenUiCatalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -43,16 +63,51 @@ export const OpenUiView: React.FC = () => {
   const [category, setCategory] = useState('');
   const [tag, setTag] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [active, setActive] = useState<OpenUiEntry | null>(null);
+  // The dialog is keyed by reference code, so a deep-linked URL can open the
+  // card as soon as the catalogue arrives and the URL can always be rebuilt.
+  const [activeRef, setActiveRef] = useState<string | null>(initialRef);
+  const [details, setDetails] = useState<OpenUiDetails | null>(null);
+  const [detailsError, setDetailsError] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
+  const active = useMemo<OpenUiEntry | null>(() => {
+    if (!catalog || !activeRef) return null;
+    return catalog.entries.find((item) => item.ref === activeRef) ?? null;
+  }, [catalog, activeRef]);
+
+  // Descriptions and prompts load when a card opens, not with the gallery.
+  useEffect(() => {
+    const ref = activeRef;
+    if (!ref) return;
+    let cancelled = false;
+    getDetails()
+      .then((index) => {
+        if (!cancelled) {
+          setDetails(index.details[ref] ?? null);
+          setDetailsError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDetailsError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeRef]);
+
+  useEffect(() => {
+    onRefChange?.(active?.ref ?? null);
+  }, [active, onRefChange]);
+
   useEffect(() => {
     let cancelled = false;
-    setError(null);
     getCatalog()
       .then((loaded) => {
-        if (!cancelled) setCatalog(loaded);
+        if (!cancelled) {
+          setCatalog(loaded);
+          setError(null);
+        }
       })
       .catch((reason: unknown) => {
         if (!cancelled) setError(reason instanceof Error ? reason.message : 'Неизвестная ошибка');
@@ -69,7 +124,7 @@ export const OpenUiView: React.FC = () => {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setActive(null);
+        setActiveRef(null);
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
@@ -307,7 +362,7 @@ export const OpenUiView: React.FC = () => {
               type="button"
               onClick={(event) => {
                 restoreFocusRef.current = event.currentTarget;
-                setActive(entry);
+                setActiveRef(entry.ref);
               }}
               aria-label={`${entry.title} — ${entry.app}`}
               className="group text-left rounded-lg bg-surface overflow-hidden flex flex-col transition-colors hover:bg-raised focus-visible:outline-offset-2"
@@ -357,7 +412,7 @@ export const OpenUiView: React.FC = () => {
           aria-modal="true"
           aria-label={active.title}
           className="fixed inset-0 z-50 bg-ground/80 grid place-items-center p-4 sm:p-8"
-          onClick={() => setActive(null)}
+          onClick={() => setActiveRef(null)}
         >
           <div
             ref={dialogRef}
@@ -377,7 +432,7 @@ export const OpenUiView: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setActive(null)}
+                onClick={() => setActiveRef(null)}
                 aria-label="Закрыть"
                 className="btn btn--icon shrink-0"
                 autoFocus
@@ -396,6 +451,31 @@ export const OpenUiView: React.FC = () => {
                 preload="metadata"
                 className="w-full aspect-square bg-ground rounded-md"
               />
+
+              {details?.short && <p className="text-body text-ink">{details.short}</p>}
+              {detailsError && (
+                <p className="text-ui text-ink-faint">
+                  Описание не загрузилось — откройте гид Open UI.
+                </p>
+              )}
+              {details?.prompt && (
+                <div className="rounded-md bg-ground border border-line p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-micro text-ink-faint">Промпт для агента</p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void navigator.clipboard?.writeText(details.prompt).catch(() => {})
+                      }
+                      className="text-ui text-ink-faint hover:text-ink"
+                    >
+                      Копировать
+                    </button>
+                  </div>
+                  <p className="text-ui text-ink-muted mt-1.5 leading-relaxed">{details.prompt}</p>
+                </div>
+              )}
+
               {active.tags.length > 0 && (
                 <div className="flex flex-wrap gap-x-3 gap-y-1.5">
                   {active.tags.map((item) => (
@@ -405,7 +485,7 @@ export const OpenUiView: React.FC = () => {
                       onClick={() => {
                         setTag(item);
                         setVisible(PAGE_SIZE);
-                        setActive(null);
+                        setActiveRef(null);
                       }}
                       className="text-ui text-ink-faint hover:text-ink"
                     >
@@ -426,6 +506,15 @@ export const OpenUiView: React.FC = () => {
                   <span>Гид Open UI</span>
                 </a>
                 <a
+                  href={`${catalog.source}/blob/main/guides/references/${encodeURIComponent(active.ref)}/DESIGN.md`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost"
+                >
+                  <ExternalLink size={14} />
+                  <span>Гид на GitHub</span>
+                </a>
+                <a
                   href={catalog.source}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -435,6 +524,13 @@ export const OpenUiView: React.FC = () => {
                   <span>Репозиторий Open UI</span>
                 </a>
               </div>
+
+              {details && details.long && (
+                <div className="space-y-1.5">
+                  <p className="text-micro text-ink-faint">Как это устроено</p>
+                  <p className="text-ui text-ink-muted leading-relaxed">{details.long}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

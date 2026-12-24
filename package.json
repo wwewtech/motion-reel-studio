@@ -1,5 +1,6 @@
 {
   "name": "motion-reel-studio",
+  "private": true,
   "version": "1.1.0",
   "description": "Frame-accurate motion graphics studio: deterministic reel timeline, 120 fps playback, Web Audio sound design, Open UI references and a 2500+ icon & component library.",
   "type": "module",
@@ -38,7 +39,9 @@
     "test:coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run test && vite build",
+    "lint": "eslint src tools --max-warnings 0",
+    "lint:fix": "eslint src tools --fix",
+    "check": "npm run typecheck && npm run lint && npm run test && vite build",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "release:pack": "node tools/pack-release.mjs",
     "taste:fetch": "node tools/fetch-taste-kit.mjs",
@@ -48,7 +51,8 @@
     "screenshots": "node tools/capture-screenshots.mjs",
     "openui:fetch": "node tools/fetch-open-ui.mjs",
     "demo": "node tools/render-demo.mjs",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "smoke:render": "node tools/smoke-render.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -57,14 +61,24 @@
     "react-dom": "^19.0.1"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "@babel/preset-typescript": "^8.1.8",
+    "@eslint/js": "^10.0.1",
     "@lobehub/icons-static-svg": "^1.107.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^29.1.1",
     "prettier": "^3.6.0",
     "simple-icons": "^16.39.0",
     "tailwindcss": "^4.3.3",

@@ -21,6 +21,7 @@ const SECTIONS = ['shots', 'appsites', 'motion'];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = join(root, 'public', 'assets', 'open-ui', 'catalog.json');
+const detailsFile = join(root, 'public', 'assets', 'open-ui', 'details.json');
 
 function rawUrl(path) {
   return `https://raw.githubusercontent.com/21ar/open-ui/${COMMIT}/${path}`;
@@ -66,7 +67,6 @@ function pickVideoMeta(record) {
 }
 
 function buildEntry(record, section) {
-  const fields = record.fields ?? {};
   const meta = pickVideoMeta(record) ?? {};
   const tags = Array.isArray(record.Interaction)
     ? record.Interaction
@@ -89,13 +89,35 @@ function buildEntry(record, section) {
   };
 }
 
+/**
+ * Descriptions and prompts are text, not media, and they are ~2.7 MB for the
+ * whole catalogue. They live in a separate JSON that the dialog fetches on
+ * demand, so opening the gallery stays cheap.
+ */
+function buildDetails(record) {
+  const fields = record.fields ?? {};
+  const text = (key) => (typeof fields[key] === 'string' ? fields[key] : '');
+  return {
+    slug: text('Slug'),
+    short: text('Short Description'),
+    long: text('Long Description'),
+    prompt: text('Prompt'),
+  };
+}
+
 async function main() {
   const entries = [];
+  const details = {};
   const counts = {};
   for (const section of SECTIONS) {
     const records = await readJson(`library/index/${section}.json`);
     counts[section] = records.length;
     entries.push(...records.map((record) => buildEntry(record, section)));
+    for (const record of records) {
+      const ref = String(record.reference_code ?? '');
+      if (!ref) continue;
+      details[ref] = buildDetails(record);
+    }
   }
 
   const seen = new Set();
@@ -117,10 +139,13 @@ async function main() {
   mkdirSync(dirname(outFile), { recursive: true });
   const json = JSON.stringify(catalog);
   writeFileSync(outFile, json);
+  const detailsJson = JSON.stringify({ schema: 'open-ui-details/1', commit: COMMIT, details });
+  writeFileSync(detailsFile, detailsJson);
   console.log(
     `\n${entries.length} entries (${counts.shots} shots, ${counts.appsites} sites, ${counts.motion} motion)`,
   );
   console.log(`written ${outFile} · ${(json.length / 1024).toFixed(0)} KB`);
+  console.log(`written ${detailsFile} · ${(detailsJson.length / 1024).toFixed(0)} KB`);
 }
 
 main().catch((error) => {

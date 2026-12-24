@@ -56,8 +56,6 @@ function parseArgs(argv) {
   return args;
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const dist = join(ROOT, 'dist');

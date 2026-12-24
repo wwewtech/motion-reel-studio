@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { RenderStage } from './components/studio/RenderStage';
 import { getReelById, type TargetFps } from './motion/reels';
+import { StudioErrorBoundary } from './ui/ErrorBoundary';
 import './index.css';
 
 const root = createRoot(document.getElementById('root')!);
@@ -14,5 +15,9 @@ if (params.get('mode') === 'render') {
   const fps: TargetFps = fpsRaw === 30 || fpsRaw === 60 || fpsRaw === 120 ? fpsRaw : 60;
   root.render(<RenderStage reel={reel} targetFps={fps} />);
 } else {
-  root.render(<App />);
+  root.render(
+    <StudioErrorBoundary>
+      <App />
+    </StudioErrorBoundary>,
+  );
 }
