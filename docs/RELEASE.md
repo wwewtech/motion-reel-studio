@@ -40,7 +40,7 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 83 теста в 20 файлах (включая `src/release.test.ts`,
+- Vitest — 91 тест в 23 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`).
 - `npm run build` — основной бандл 557 КБ (161 КБ gzip), библиотека 1.53 МБ
   (431 КБ gzip), CSS 107 КБ (18 КБ gzip).

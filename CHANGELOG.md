@@ -24,8 +24,9 @@
 - **Граница ошибок рендера** (`src/ui/ErrorBoundary.tsx`): вместо белого экрана —
   сообщение и кнопка перезагрузки; состояние кадра остаётся в адресе.
 - **Тесты оболочки**: `App.test.tsx`, `TransportBar.test.tsx`, `OpenUiView.test.tsx`,
-  `LibraryIcons.test.tsx`, `DesignSystemView.test.tsx`, `soundEngine.test.ts`,
-  `i18n.test.ts` — всего 83 теста.
+  `LibraryIcons.test.tsx`, `DesignSystemView.test.tsx`, `VariantForgeView.test.tsx`,
+  `LogoHistoryView.test.tsx`, `TechLeadersGallery.test.tsx`, `soundEngine.test.ts`,
+  `i18n.test.ts` — всего 91 тест.
 - **Язык интерфейса RU/EN**: переключатель в шапке, выбор хранится в localStorage,
   `html lang` обновляется; переведены навигация, транспорт и оболочка плеера.
 - **Карточка Open UI**: описания, промпт для агента и текст гида `DESIGN.md`
