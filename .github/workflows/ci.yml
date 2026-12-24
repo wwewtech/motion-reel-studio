@@ -47,8 +47,14 @@ jobs:
       - name: Production build
         run: npx vite build
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Browser smoke test
         run: npm run smoke
+
+      - name: Render smoke test
+        run: npm run smoke:render
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
