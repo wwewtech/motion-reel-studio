@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-41%20passing-2E7D32.svg" alt="41 tests" />
+  <img src="https://img.shields.io/badge/tests-65%20passing-2E7D32.svg" alt="65 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -64,11 +64,13 @@ npm run dev
 ```
 
 Откроется на `http://localhost:3000`. Нужен **Node.js ≥ 22.12** (проверено на 24.x).
+Два референсных MP4 для вкладки «Сравнение 1:1» и демо-клип хранятся в Git LFS:
+после клона нужен `git lfs install` (один раз на машину) и `git lfs pull`.
 
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → 41 тест → сборка
+npm run check    # typecheck → 65 тестов → сборка
 npm run smoke    # 27 проверок в headless Chrome по собранному dist/
 ```
 
@@ -80,7 +82,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 ```
 
 Флаги: `--reel limits|neon-audit|prompt-mistakes|dual-review`, `--fps 30|60`, `--from`, `--to`,
-`--out`, `--crf`, `--no-audio`, `--serve` (не пересобирать `dist/`), `--url`.
+`--out`, `--crf`, `--no-audio`, `--serve` (не пересобирать `dist/`), `--url`, `--width`, `--height`.
 
 Нужны `ffmpeg` в PATH и Chrome или Edge (`CHROME_PATH`, если браузер в нестандартном месте).
 Кадры снимаются с артборда 540×960 с масштабом 2 и потоком уходят в ffmpeg, поэтому
@@ -96,7 +98,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run build`         | Typecheck + production-сборка в `dist/`                         |
 | `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                 |
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
-| `npm test`              | Vitest — 41 тест                                                |
+| `npm test`              | Vitest — 65 тестов                                              |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
 | `npm run check`         | Typecheck → тесты → сборка (как в CI)                           |

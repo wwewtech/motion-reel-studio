@@ -14,7 +14,7 @@ npm run dev
 Перед коммитом обязательно прогоните:
 
 ```bash
-npm run check      # typecheck + тесты + сборка
+npm run check      # typecheck + линтер + тесты + сборка
 npm run format     # prettier
 ```
 

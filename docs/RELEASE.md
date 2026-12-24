@@ -40,8 +40,8 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 41 тест в 10 файлах (включая `src/release.test.ts` и
-  `src/ui/shortcuts.test.ts`).
+- Vitest — 65 тестов в 15 файлах (включая `src/release.test.ts`,
+  `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`).
 - `npm run build` — основной бандл 557 КБ (161 КБ gzip), библиотека 1.53 МБ
   (431 КБ gzip), CSS 107 КБ (18 КБ gzip).
 - `npx prettier --check .` — чисто.
