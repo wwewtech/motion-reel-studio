@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ED8839.svg" alt="MIT license" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20.19-3C873A.svg" alt="Node ≥ 20.19" />
+  <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-33%20passing-2E7D32.svg" alt="33 tests" />
+  <img src="https://img.shields.io/badge/tests-36%20passing-2E7D32.svg" alt="36 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -41,7 +41,7 @@ Motion Reel Studio — не видеоредактор, а **конструкт�
 | Сравнение 1:1 с оригиналом       | Детерминированные кадры ×2 (540×960)  |
 | URL на конкретный кадр и сцену   | `npm run render -- --reel neon-audit` |
 
-### Возможности
+## Возможности
 
 - **4 ролика, 68 сцен, 225 звуковых cues** — декларативный таймлайн, а не ручная раскадровка.
 - **Покадровая точность**: шаг ±1 кадр при 30/60/120 fps, SMPTE-таймкод `MM:SS:FFF`, честный счётчик FPS браузера.
@@ -63,12 +63,12 @@ npm install
 npm run dev
 ```
 
-Откроется на `http://localhost:3000`. Нужен **Node.js ≥ 20.19** (проверено на 24.x).
+Откроется на `http://localhost:3000`. Нужен **Node.js ≥ 22.12** (проверено на 24.x).
 
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → 33 теста → сборка
+npm run check    # typecheck → 36 тестов → сборка
 ```
 
 ## Рендер видео
@@ -89,21 +89,22 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 
 ## Команды
 
-| Команда                 | Что делает                                          |
-| ----------------------- | --------------------------------------------------- |
-| `npm run dev`           | Dev-сервер на `:3000` с HMR                         |
-| `npm run build`         | Typecheck + production-сборка в `dist/`             |
-| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`     |
-| `npm run typecheck`     | `tsc --noEmit`                                      |
-| `npm test`              | Vitest — 33 теста                                   |
-| `npm run test:coverage` | Покрытие в `coverage/`                              |
-| `npm run format`        | Prettier по репозиторию                             |
-| `npm run check`         | Typecheck → тесты → сборка (как в CI)               |
-| `npm run render`        | Рендер ролика в MP4 1080×1920                       |
-| `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`          |
-| `npm run demo`          | Пересобрать демо `docs/demo/` (MP4 + GIF)           |
-| `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита |
-| `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill    |
+| Команда                 | Что делает                                                      |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm run dev`           | Dev-сервер на `:3000` с HMR                                     |
+| `npm run build`         | Typecheck + production-сборка в `dist/`                         |
+| `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                 |
+| `npm run typecheck`     | `tsc --noEmit`                                                  |
+| `npm test`              | Vitest — 36 тестов                                              |
+| `npm run test:coverage` | Покрытие в `coverage/`                                          |
+| `npm run format`        | Prettier по репозиторию                                         |
+| `npm run check`         | Typecheck → тесты → сборка (как в CI)                           |
+| `npm run render`        | Рендер ролика в MP4 1080×1920                                   |
+| `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`                      |
+| `npm run demo`          | Пересобрать демо `docs/demo/` (MP4 + GIF)                       |
+| `npm run release:pack`  | Собрать `release/motion-reel-studio-<version>.tar.gz` + SHA-256 |
+| `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита             |
+| `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill                |
 
 ## Горячие клавиши
 
@@ -198,8 +199,9 @@ export const MY_REEL: ReelConfig = {
 ## Производительность
 
 Библиотека (≈1.5 МБ данных) вынесена в ленивый чанк и грузится только при открытии вкладки
-«Библиотека». Основной бандл — **579 КБ** (163 КБ gzip), CSS — 108 КБ (18 КБ gzip).
-Индекс Open UI лежит отдельным JSON в `public/assets/open-ui/` и в бандл не попадает.
+«Библиотека». Основной бандл — **557 КБ** (161 КБ gzip), библиотека — 1.53 МБ (431 КБ gzip),
+CSS — 107 КБ (18 КБ gzip). Индекс Open UI лежит отдельным JSON в `public/assets/open-ui/`
+и в бандл не попадает.
 
 ## AI и агенты
 
@@ -214,7 +216,36 @@ export const MY_REEL: ReelConfig = {
 - [Дизайн-система](docs/DESIGN-SYSTEM.md) — токены, правила, владение файлами.
 - [Ассеты и лицензии](docs/ASSETS.md) — происхождение иконок, логотипов, видео и фото.
 - [Open UI](docs/open-ui.md) — что вендорено, как пересобрать, что с лицензией.
+- [Релизный чеклист](docs/RELEASE.md) — шаги выпуска и блокеры публикации.
 - [CHANGELOG.md](CHANGELOG.md) — история изменений.
+
+## Релиз
+
+```bash
+# 1. Поднять версию и описать изменения
+npm version minor --no-git-tag-version
+$EDITOR CHANGELOG.md
+
+# 2. Собрать архив сайта и контрольную сумму
+npm run release:pack
+# → release/motion-reel-studio-1.1.0.tar.gz + .sha256
+
+# 3. Закоммитить и поставить тег
+git add -A && git commit -m "release: 1.1.0"
+git tag -a v1.1.0 -m "Motion Reel Studio 1.1.0"
+git push && git push --follow-tags
+```
+
+Тег `v*` запускает workflow **Release**: он пересобирает проект, проверяет формат,
+типы и тесты, упаковывает тот же архив и прикладывает его вместе с SHA-256 к
+GitHub Release. Упаковка не зависит от GitHub Actions — `npm run release:pack`
+работает локально, если экшены недоступны.
+
+Архив распаковывается в `motion-reel-studio-<version>/`; внутри `dist/` (готовый
+статический сайт), README, LICENSE, CHANGELOG и `docs/` (архитектура, лицензии ассетов).
+Сайт можно раздавать любым статическим сервером, например
+`npx serve motion-reel-studio-1.1.0/dist`. Сами архивы в git не коммитятся — их
+пересобирает `npm run release:pack`.
 
 ## Contributing
 

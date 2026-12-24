@@ -14,7 +14,7 @@
  *   5. the reel's procedural sound track is rendered with OfflineAudioContext
  *      and muxed in.
  *
- * Requirements: Node ≥ 20.19, ffmpeg on PATH, Chrome or Edge installed.
+ * Requirements: Node ≥ 22.12, ffmpeg on PATH, Chrome or Edge installed.
  * Set CHROME_PATH if the browser is in a non-standard place.
  */
 import { spawn, spawnSync } from 'node:child_process';

@@ -1,7 +1,7 @@
 {
   "name": "motion-reel-studio",
-  "version": "1.0.0",
-  "description": "Frame-accurate motion graphics studio: deterministic reel timeline, 120 fps playback, Web Audio sound design and a 2500+ icon & component library.",
+  "version": "1.1.0",
+  "description": "Frame-accurate motion graphics studio: deterministic reel timeline, 120 fps playback, Web Audio sound design, Open UI references and a 2500+ icon & component library.",
   "type": "module",
   "license": "MIT",
   "author": "Pavel Lebedev",
@@ -26,7 +26,7 @@
   },
   "homepage": "https://github.com/wwewtech/motion-reel-studio#readme",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "vite --port 3000",
@@ -40,6 +40,7 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run test && vite build",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "release:pack": "node tools/pack-release.mjs",
     "taste:fetch": "node tools/fetch-taste-kit.mjs",
     "taste:gate": "node skills/taste-skill/scripts/gate.mjs",
     "taste:look": "node skills/taste-skill/scripts/look.mjs",

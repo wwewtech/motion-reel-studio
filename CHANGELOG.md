@@ -3,7 +3,7 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru-RU/1.1.0/),
 версионирование — [SemVer](https://semver.org/lang/ru/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-24
 
 ### Добавлено
 
@@ -12,7 +12,9 @@
   категории и тегу, постраничной выдачей и диалогом с видео и ссылкой на гид.
   В репозитории только индекс метаданных; медиа и гиды грузятся с исходных хостов.
   `npm run openui:fetch` пересобирает индекс из закреплённого коммита.
-- `src/library/openUiCatalog.ts` + тесты (6 тестов; всего 33).
+- `src/library/openUiCatalog.ts` + тесты (6 тестов).
+- `src/release.test.ts` — версия в `package.json`, `package-lock.json` и CHANGELOG
+  не расходятся, `.nvmrc` не ниже `engines.node` (3 теста; всего 36).
 - README переписан в стиле проектов для motion-дизайнеров: логотип, бейджи, hero-скриншот
   2×, таблицы возможностей и команд, скриншоты всех разделов, разделы про AI/агентов и
   документацию. Скриншоты: добавлены `hero.png` (3200×1800), `library-history.png`,
@@ -22,6 +24,9 @@
 - **Демо для README**: 10 секунд `neon-audit` (1080×1920 @ 60 fps, звук) отрендерены
   настоящим `npm run render`; в `docs/demo/` лежат MP4 и GIF-превью, а `npm run demo`
   пересобирает оба файла.
+- **Упаковка релиза**: `npm run release:pack` собирает сайт и кладёт `dist/`, README,
+  LICENSE, CHANGELOG и `docs/` в `release/motion-reel-studio-<version>.tar.gz` с SHA-256.
+  Workflow `Release` по тегу `v*` публикует этот архив и контрольную сумму.
 
 ### Изменено
 
@@ -44,6 +49,14 @@
 - `--color-ink-faint` поднят до `#828c9c` — контраст метаданных ≥ 4.5:1 на ground.
 - Названия роликов в ленте без «01 ·» префиксов; активная навигация — 2px accent-бар.
 - Мобильный транспорт перестал вылезать за viewport.
+- **Зависимости обновлены** (приняты Dependabot-PR): `lucide-react` 0.546 → 1.94,
+  `motion` 12 → 15, `@types/node` 22 → 26, `vitest` и `@vitest/coverage-v8` 4 → 5.1,
+  а также `actions/checkout` → v7, `actions/setup-node` → v7,
+  `actions/upload-artifact` → v7, `softprops/action-gh-release` → v3.
+- **Минимальный Node — 22.12**: Vitest 5 требует `^22.12.0 || ^24.0.0 || >=26`;
+  `.nvmrc` остаётся на 24, `engines.node` и README обновлены.
+- Сборка после обновления разбила чанки: основной бандл 557 КБ (161 КБ gzip),
+  библиотека 1.53 МБ (431 КБ gzip), CSS 107 КБ (18 КБ gzip).
 
 ### Документация
 

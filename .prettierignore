@@ -23,6 +23,9 @@ src/library/techLeadersData.ts
 # Rendered MP4s (npm run render)
 renders/
 
+# Packed release archives (npm run release:pack)
+release/
+
 # Vendored upstream skill (its own formatting and an example HTML that Prettier cannot parse)
 skills/
 

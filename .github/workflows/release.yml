@@ -21,14 +21,19 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+
+      - name: Pack release archive
+        run: node tools/pack-release.mjs --no-build
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            dist/assets/*.js
-            dist/assets/*.css
+            release/*.tar.gz
+            release/*.sha256

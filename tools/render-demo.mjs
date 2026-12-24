@@ -6,7 +6,7 @@
  *   node tools/render-demo.mjs
  *
  * Writes docs/demo/neon-audit-60fps.mp4 and docs/demo/demo-preview.gif.
- * Needs the same tools as `npm run render`: Node ≥ 20.19, Chrome/Edge, ffmpeg.
+ * Needs the same tools as `npm run render`: Node ≥ 22.12, Chrome/Edge, ffmpeg.
  */
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
