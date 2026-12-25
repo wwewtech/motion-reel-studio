@@ -145,9 +145,9 @@ on a focused button stays with the button.
 | ------------------------------------------------ | ------------------------------------------------------ |
 | ![Icon pack](docs/screenshots/library-icons.png) | ![Components](docs/screenshots/library-components.png) |
 
-| Logo history                                          | IT and AI leaders                                |
-| ----------------------------------------------------- | ------------------------------------------------ |
-| ![Logo history](docs/screenshots/library-history.png) | ![Leaders](docs/screenshots/library-leaders.png) |
+| Logo history                                          | IT and AI leaders                               |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| ![Logo history](docs/screenshots/library-history.png) | ![Open UI](docs/screenshots/library-openui.png) |
 
 ## Structure
 
