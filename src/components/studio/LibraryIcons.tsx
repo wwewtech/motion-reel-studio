@@ -25,12 +25,14 @@ import {
   type IconCategoryId,
 } from '../../library/iconCatalog';
 import {
-  getStageLabelRu,
   LOGO_HISTORY_TIMELINES,
   resolveIconLogoHistory,
   type LogoHistoryEra,
 } from '../../library/logoHistoryData';
 import { CatalogIconRenderer } from './IconRenderer';
+import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
+import type { StringKey } from '../../i18n';
 
 export interface LibraryIconsProps {
   /** Icon to focus when arriving from another library section. */
@@ -47,8 +49,8 @@ const QUICK_QUERIES = [
   'Linux',
   'MiniMax',
   'DeepSeek',
-  'Китай',
-  'Европа',
+  'China',
+  'Europe',
   'Telegram',
   'VK',
 ] as const;
@@ -67,6 +69,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
   onOpenInForge,
   onShowHistory,
 }) => {
+  const { locale, t } = useLocale();
   const initialIcon = initialIconId
     ? (ICON_CATALOG.find((item) => item.id === initialIconId) ?? null)
     : null;
@@ -215,13 +218,13 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
   const copySvgLabel =
     copiedMode === 'svg'
       ? activeVariantIsPng
-        ? 'IMG скопирован'
-        : 'SVG скопирован'
+        ? t('icons.imgCopied')
+        : t('icons.svgCopied')
       : activeVariantIsPng
-        ? 'Копировать IMG'
+        ? t('icons.copyImg')
         : selectedIcon && selectedIcon.source === 'studio' && !activeOfficialVariant
-          ? 'Копировать TSX'
-          : 'Копировать SVG';
+          ? t('icons.copyTsx')
+          : t('icons.copySvg');
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
@@ -230,13 +233,14 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
           <div className="max-w-[1440px] mx-auto px-5 sm:px-8 py-3">
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-ui text-ink-muted mr-1">
-                Выбрано: <span className="text-ink">{selectedIcon.title}</span>
+                {t('icons.selected')}{' '}
+                <span className="text-ink">{localize(locale, selectedIcon.title)}</span>
               </span>
               <button
                 type="button"
                 onClick={() => void handleCopy('svg')}
                 className="btn btn--primary"
-                aria-label="Скопировать SVG выбранной иконки"
+                aria-label={t('icons.copySvgAria')}
               >
                 {copiedMode === 'svg' ? <Check size={14} /> : <Copy size={14} />}
                 <span>{copySvgLabel}</span>
@@ -245,19 +249,19 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                 type="button"
                 onClick={() => void handleCopy('jsx')}
                 className="btn btn--ghost"
-                aria-label="Скопировать JSX выбранной иконки"
+                aria-label={t('icons.copyJsxAria')}
               >
                 {copiedMode === 'jsx' ? <Check size={14} /> : <Code2 size={14} />}
-                <span>{copiedMode === 'jsx' ? 'JSX скопирован' : 'Копировать JSX'}</span>
+                <span>{copiedMode === 'jsx' ? t('icons.jsxCopied') : t('icons.copyJsx')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => void handleDownload()}
                 className="btn btn--ghost"
-                aria-label="Скачать файл выбранной иконки"
+                aria-label={t('icons.downloadAria')}
               >
                 <Download size={14} />
-                <span>{activeVariantIsPng ? 'Скачать IMG' : 'Скачать SVG'}</span>
+                <span>{activeVariantIsPng ? t('icons.downloadImg') : t('icons.download')}</span>
               </button>
               {!activeVariantIsPng && (
                 <button
@@ -266,7 +270,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                   className="btn btn--ghost"
                 >
                   <Wand2 size={14} />
-                  <span>12 вариантов</span>
+                  <span>{t('icons.variantsButton')}</span>
                 </button>
               )}
             </div>
@@ -288,15 +292,17 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                   type="text"
                   value={query}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder={`Поиск по ${ICON_CATALOG.length.toLocaleString('ru-RU')} иконкам: MiniMax Code, DeepSeek Harness, Orca Dev, Zed, Ghostty, VK, Telegram...`}
-                  aria-label="Поиск иконок"
+                  placeholder={t('icons.searchPlaceholder', {
+                    count: ICON_CATALOG.length.toLocaleString(locale === 'en' ? 'en-US' : 'ru-RU'),
+                  })}
+                  aria-label={t('icons.search')}
                   className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => handleSearchChange('')}
-                    aria-label="Очистить поиск"
+                    aria-label={t('icons.clearSearch')}
                     className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
                   >
                     <X size={14} />
@@ -305,7 +311,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
               </div>
 
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                <div className="segment" role="group" aria-label="Фон превью иконок">
+                <div className="segment" role="group" aria-label={t('icons.previewBackground')}>
                   <button
                     type="button"
                     onClick={() => setDarkSurface(true)}
@@ -313,7 +319,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                     className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
                   >
                     <Moon size={13} />
-                    <span>Тёмная</span>
+                    <span>{t('icons.dark')}</span>
                   </button>
                   <button
                     type="button"
@@ -322,11 +328,11 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                     className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
                   >
                     <Sun size={13} />
-                    <span>Светлая</span>
+                    <span>{t('icons.light')}</span>
                   </button>
                 </div>
 
-                <div className="segment" role="group" aria-label="Размер иконок">
+                <div className="segment" role="group" aria-label={t('icons.size')}>
                   {SIZE_OPTIONS.map((sz) => (
                     <button
                       key={sz}
@@ -344,7 +350,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
 
             {/* Quick search shortcuts */}
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
-              <span className="text-ui text-ink-faint">Быстрый поиск</span>
+              <span className="text-ui text-ink-faint">{t('icons.quickSearch')}</span>
               {QUICK_QUERIES.map((term) => {
                 const active = query.toLowerCase() === term.toLowerCase();
                 return (
@@ -379,7 +385,11 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                         : 'text-ink-faint hover:text-ink hover:bg-surface'
                     }`}
                   >
-                    <span>{cat.label}</span>
+                    <span>
+                      {t(
+                        `icons.category${cat.id.charAt(0).toUpperCase()}${cat.id.slice(1)}` as StringKey,
+                      )}
+                    </span>
                     <span className="font-mono tnum text-micro text-ink-faint">{cat.count}</span>
                   </button>
                 );
@@ -398,7 +408,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                 }`}
               >
                 <History size={13} />
-                <span>С историей логотипа</span>
+                <span>{t('icons.withHistory')}</span>
                 <span className="font-mono tnum text-micro text-ink-faint">
                   {ICONS_WITH_HISTORY_COUNT}
                 </span>
@@ -408,10 +418,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
             {/* Count summary */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <p className="text-ui text-ink-muted">
-                Показано <span className="font-mono tnum text-ink">{displayedIcons.length}</span> из{' '}
-                <span className="font-mono tnum text-ink">{filtered.length}</span> иконок · нажмите
-                на иконку, чтобы открыть историю логотипа, официальные варианты или сгенерировать 12
-                стилей
+                {t('icons.showing', { shown: displayedIcons.length, total: filtered.length })}
               </p>
               {(query || category !== 'all' || onlyWithHistory) && (
                 <button
@@ -424,7 +431,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                   }}
                   className="text-ui text-ink-muted hover:text-ink transition-colors"
                 >
-                  Сбросить фильтры
+                  {t('icons.resetFilters')}
                 </button>
               )}
             </div>
@@ -432,11 +439,8 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
             {/* Icon grid */}
             {displayedIcons.length === 0 ? (
               <div className="rounded-lg bg-surface px-6 py-14 text-center">
-                <p className="text-body text-ink">По запросу «{query}» ничего не найдено</p>
-                <p className="text-ui text-ink-muted mt-1.5">
-                  Попробуйте название инструмента (Apple, Google, OpenAI, VK, МТС, MiniMax,
-                  DeepSeek, Telegram) или сбросьте фильтр.
-                </p>
+                <p className="text-body text-ink">{t('icons.empty', { query })}</p>
+                <p className="text-ui text-ink-muted mt-1.5">{t('icons.emptyHint')}</p>
               </div>
             ) : (
               <>
@@ -451,9 +455,11 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                         type="button"
                         onClick={() => handleSelectIcon(item)}
                         aria-pressed={isSelected}
-                        title={`${item.title} (${item.sourceLabel ?? item.source})${
-                          variantCount > 1 ? ` · ${variantCount} официальных варианта` : ''
-                        }${historyCount > 0 ? ` · История: ${historyCount} эпох` : ''}`}
+                        title={`${localize(locale, item.title)} (${item.sourceLabel ?? item.source})${
+                          variantCount > 1
+                            ? ` · ${t('icons.variantCountTitle', { count: variantCount })}`
+                            : ''
+                        }${historyCount > 0 ? ` · ${t('icons.historyCountTitle', { count: historyCount })}` : ''}`}
                         className={`group relative rounded-md p-2.5 flex flex-col items-center justify-between gap-2 transition-colors ${
                           darkSurface
                             ? isSelected
@@ -476,7 +482,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                               darkSurface ? 'bg-raised text-ink-muted' : 'bg-white text-ink-muted'
                             }`}
                           >
-                            {historyCount} эп.
+                            {t('icons.eraBadge', { count: historyCount })}
                           </span>
                         )}
                         {variantCount > 1 && (
@@ -506,7 +512,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                                 : 'text-ground/70 group-hover:text-ground'
                           }`}
                         >
-                          {item.title}
+                          {localize(locale, item.title)}
                         </span>
                       </button>
                     );
@@ -521,14 +527,16 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                       onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
                       className="btn btn--ghost"
                     >
-                      Показать ещё {Math.min(PAGE_SIZE, filtered.length - effectiveLimit)}
+                      {t('icons.showMore', {
+                        count: Math.min(PAGE_SIZE, filtered.length - effectiveLimit),
+                      })}
                     </button>
                     <button
                       type="button"
                       onClick={() => setVisibleCount(filtered.length)}
                       className="btn btn--ghost"
                     >
-                      Показать все ({filtered.length})
+                      {t('icons.showAll', { count: filtered.length })}
                     </button>
                   </div>
                 )}
@@ -549,7 +557,9 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                     <span className="text-ui text-ink-muted inline-flex items-center gap-1.5 shrink-0">
                       <History size={13} />
                       <span>
-                        История логотипа ({selectedHistoryResolution.timeline.eras.length})
+                        {t('icons.historyLabel', {
+                          count: selectedHistoryResolution.timeline.eras.length,
+                        })}
                       </span>
                     </span>
                     {selectedHistoryResolution.timeline.eras.map((era) => {
@@ -561,7 +571,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                           type="button"
                           onClick={() => setSelectedVariantKey(eraVariantKey)}
                           aria-pressed={active}
-                          title={`${getStageLabelRu(era.stage)} · ${era.years} — ${era.label} (${era.sourceLabel})`}
+                          title={`${t(`icons.stage${era.stage}` as StringKey)} · ${era.years} — ${localize(locale, era.label)} (${era.sourceLabel})`}
                           className={`inline-flex items-center gap-1.5 text-ui px-2 py-1 rounded-sm transition-colors ${
                             active
                               ? 'bg-raised text-ink'
@@ -576,7 +586,9 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                               era.isMono ? 'brightness-0 invert' : ''
                             }`}
                           />
-                          <span className="text-ink-faint">{getStageLabelRu(era.stage)}</span>
+                          <span className="text-ink-faint">
+                            {t(`icons.stage${era.stage}` as StringKey)}
+                          </span>
                           <span className="font-mono tnum">{era.years}</span>
                           {active && (
                             <span
@@ -595,7 +607,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                         className="text-ui text-ink-faint hover:text-ink inline-flex items-center gap-1 ml-auto"
                       >
                         <span>
-                          Источник:{' '}
+                          {t('icons.source', { source: '' }).trim()}{' '}
                           {activeHistoryEra.sourceLabel.startsWith('Wikimedia')
                             ? 'Wikimedia Commons'
                             : activeHistoryEra.sourceLabel}
@@ -607,15 +619,15 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                 ) : (
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <p className="text-ui text-ink-muted">
-                      <span className="text-ink">История логотипа:</span>{' '}
-                      {selectedHistoryResolution.reason}
+                      <span className="text-ink">{t('icons.historyLabelShort')}</span>{' '}
+                      {localize(locale, selectedHistoryResolution.reason)}
                     </p>
                     <button
                       type="button"
                       onClick={() => onShowHistory?.()}
                       className="text-ui text-ink-muted hover:text-ink transition-colors"
                     >
-                      Все {LOGO_HISTORY_TIMELINES.length} брендов с историей →
+                      {t('icons.allBrandsWithHistory', { count: LOGO_HISTORY_TIMELINES.length })}
                     </button>
                   </div>
                 )}
@@ -625,7 +637,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
             {currentOfficialVariants.length > 1 && (
               <div className="flex items-center gap-1.5 flex-wrap pb-3 border-b border-line">
                 <span className="text-ui text-ink-muted mr-1">
-                  Официальные варианты ({currentOfficialVariants.length})
+                  {t('icons.officialVariants', { count: currentOfficialVariants.length })}
                 </span>
                 {currentOfficialVariants.map((v) => {
                   const active = activeOfficialVariant?.key === v.key;
@@ -641,7 +653,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                           : 'text-ink-muted hover:text-ink hover:bg-ground'
                       }`}
                     >
-                      {v.label}
+                      {localize(locale, v.label)}
                     </button>
                   );
                 })}
@@ -653,7 +665,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                 <div className="flex items-center gap-1.5 shrink-0">
                   <div
                     className="h-11 min-w-11 px-2 rounded-sm bg-raised flex items-center justify-center"
-                    title="Превью на тёмном фоне"
+                    title={t('icons.previewDark')}
                   >
                     <CatalogIconRenderer
                       item={selectedIcon}
@@ -665,7 +677,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                   </div>
                   <div
                     className="h-11 min-w-11 px-2 rounded-sm bg-ink flex items-center justify-center"
-                    title="Превью на светлом фоне"
+                    title={t('icons.previewLight')}
                   >
                     <CatalogIconRenderer
                       item={selectedIcon}
@@ -680,11 +692,12 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-body font-semibold text-ink truncate">
-                      {selectedIcon.title}
+                      {localize(locale, selectedIcon.title)}
                     </span>
                     {activeHistoryEra && (
                       <span className="text-ui text-ink-muted">
-                        {activeHistoryEra.years} · {activeHistoryEra.label}
+                        {localize(locale, activeHistoryEra.years)} ·{' '}
+                        {localize(locale, activeHistoryEra.label)}
                       </span>
                     )}
                     <span className="text-ui text-ink-faint">

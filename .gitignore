@@ -29,6 +29,7 @@ pnpm-debug.log*
 # Test & coverage artifacts
 coverage/
 .vitest/
+.i18n-missing.json
 
 # taste-skill working files (gate reports, chrome profiles, upstream cache)
 .taste-skill/

@@ -13,6 +13,7 @@ import {
 import type { SceneDef } from '../../motion/timeline';
 import { formatFrameTimecode, type ReelConfig, type TargetFps } from '../../motion/reels';
 import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
 
 interface TransportBarProps {
   reel: ReelConfig;
@@ -62,7 +63,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
   onToggleMute,
   onChangeVolume,
 }) => {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const pct = (currentTime / reel.duration) * 100;
   const stepResolution = Number((1 / targetFps).toFixed(4));
 
@@ -103,7 +104,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             max={reel.duration}
             step={stepResolution}
             value={currentTime}
-            aria-label={t('timeline')}
+            aria-label={t('transport.timeline')}
             onChange={(e) => onSeek(parseFloat(e.target.value))}
             className="timeline__input"
           />
@@ -115,7 +116,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onTogglePlay}
-              aria-label={isPlaying ? t('pause') : t('play')}
+              aria-label={isPlaying ? t('transport.pause') : t('transport.play')}
               className="btn btn--primary w-9 h-9 px-0 rounded-md"
             >
               {isPlaying ? (
@@ -128,8 +129,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onPrevScene}
-              aria-label={t('previousScene')}
-              title={`${t('previousScene')} — [`}
+              aria-label={t('transport.prevScene')}
+              title={`${t('transport.prevScene')} — [`}
               className="btn btn--icon"
             >
               <SkipBack className="w-4 h-4" />
@@ -138,8 +139,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={() => onStepFrame(-1)}
-              aria-label={`${t('stepBack')} (1/${targetFps}с)`}
-              title={`${t('stepBack')} — ,`}
+              aria-label={`${t('transport.stepBack')} (${t('transport.frameSeconds', { fps: targetFps })})`}
+              title={`${t('transport.stepBack')} — ,`}
               className="btn btn--icon"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -148,8 +149,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={() => onStepFrame(1)}
-              aria-label={`${t('stepForward')} (1/${targetFps}с)`}
-              title={`${t('stepForward')} — .`}
+              aria-label={`${t('transport.stepForward')} (${t('transport.frameSeconds', { fps: targetFps })})`}
+              title={`${t('transport.stepForward')} — .`}
               className="btn btn--icon"
             >
               <ChevronRight className="w-4 h-4" />
@@ -158,8 +159,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onNextScene}
-              aria-label={t('nextScene')}
-              title={`${t('nextScene')} — ]`}
+              aria-label={t('transport.nextScene')}
+              title={`${t('transport.nextScene')} — ]`}
               className="btn btn--icon"
             >
               <SkipForward className="w-4 h-4" />
@@ -168,8 +169,8 @@ export const TransportBar: React.FC<TransportBarProps> = ({
             <button
               type="button"
               onClick={onRestart}
-              aria-label={t('restart')}
-              title={t('restart')}
+              aria-label={t('transport.restart')}
+              title={t('transport.restart')}
               className="btn btn--icon"
             >
               <RotateCcw className="w-4 h-4" />
@@ -186,17 +187,17 @@ export const TransportBar: React.FC<TransportBarProps> = ({
 
           {/* What is playing right now */}
           <div className="hidden xl:flex items-center gap-3 min-w-0 text-ui">
-            <span className="text-ink truncate">{activeScene.title}</span>
+            <span className="text-ink truncate">{localize(locale, activeScene.title)}</span>
             <span className="font-mono text-micro text-ink-faint tnum shrink-0">
               {targetFps} fps
-              {isPlaying && measuredFps ? ` · ${t('onScreenHz')} ~${measuredFps} Hz` : ''}
+              {isPlaying && measuredFps ? ` · ${t('transport.onScreenHz')} ~${measuredFps} Hz` : ''}
             </span>
             {lastSfxLabel && <span className="text-accent truncate">{lastSfxLabel}</span>}
           </div>
 
           {/* Target FPS, playback rate, audio */}
           <div className="flex items-center flex-wrap gap-x-4 gap-y-2 shrink-0 max-w-full">
-            <div className="segment" role="group" aria-label={t('fpsGroup')}>
+            <div className="segment" role="group" aria-label={t('transport.fps')}>
               {FPS_OPTIONS.map((fps) => (
                 <button
                   key={fps}
@@ -210,7 +211,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               ))}
             </div>
 
-            <div className="hidden sm:flex segment" role="group" aria-label={t('rateGroup')}>
+            <div className="hidden sm:flex segment" role="group" aria-label={t('transport.rate')}>
               {RATES.map((r) => (
                 <button
                   key={r}
@@ -228,7 +229,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
               <button
                 type="button"
                 onClick={onToggleMute}
-                aria-label={isMuted ? t('unmute') : t('mute')}
+                aria-label={isMuted ? t('transport.unmute') : t('transport.mute')}
                 aria-pressed={isMuted}
                 className="btn btn--icon"
               >
@@ -240,7 +241,7 @@ export const TransportBar: React.FC<TransportBarProps> = ({
                 max={1}
                 step={0.05}
                 value={isMuted ? 0 : volume}
-                aria-label={t('volume')}
+                aria-label={t('transport.volume')}
                 onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
                 className="w-16 accent-accent cursor-pointer"
               />

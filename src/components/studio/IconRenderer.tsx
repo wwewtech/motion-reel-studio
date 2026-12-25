@@ -38,6 +38,8 @@ import {
   type CatalogOfficialVariant,
   type StudioIconKey,
 } from '../../library/iconCatalog';
+import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
 
 function renderStudioIcon(key: StudioIconKey, size: number, time: number): React.ReactNode {
   switch (key) {
@@ -146,6 +148,8 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
     forceMono = null,
     allowWideWordmark = false,
   }) => {
+    const { locale } = useLocale();
+    const title = localize(locale, item.title);
     const monoFilterClass =
       forceMono === 'white' ? 'brightness-0 invert' : forceMono === 'black' ? 'brightness-0' : '';
 
@@ -156,7 +160,7 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
           src={dataUrl}
           width={size}
           height={size}
-          alt={item.title}
+          alt={title}
           className={`shrink-0 object-contain select-none ${monoFilterClass}`}
           style={{
             maxWidth: allowWideWordmark ? size * 2.6 : size,
@@ -184,7 +188,7 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
         return (
           <img
             src={src}
-            alt={`${item.title} (${variant.label})`}
+            alt={`${title} (${localize(locale, variant.label)})`}
             loading="lazy"
             decoding="async"
             className={`shrink-0 object-contain select-none ${effectiveFilter}`}
@@ -240,7 +244,7 @@ export const CatalogIconRenderer: React.FC<CatalogIconRendererProps> = React.mem
       return (
         <img
           src={src}
-          alt={item.title}
+          alt={title}
           loading="lazy"
           decoding="async"
           className={`shrink-0 object-contain select-none ${effectiveFilter}`}

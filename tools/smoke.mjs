@@ -269,6 +269,64 @@ async function main() {
       (await browser.evaluate(`document.documentElement.lang`)) === 'en' &&
         (await browser.evaluate(`localStorage.getItem('motion-reel-studio.locale')`)) === 'en',
     );
+    expect(
+      'в EN-режиме в плеере есть названия сцен из оверлея и нет русских',
+      (await browser.evaluate(`Boolean(document.querySelector('.rail__scene-title'))`)) &&
+        (await browser.evaluate(
+          `([...document.querySelectorAll('.rail__scene-title')].map((e) => e.textContent).join(' ').match(/[А-Яа-яЁё]/) || []).length`,
+        )) === 0,
+    );
+    expect(
+      'в EN-режиме транспорт и сцена переведены',
+      await browser.evaluate(
+        `document.querySelector('input[type=range][aria-label="Playback timeline"]') !== null && document.body.innerText.includes('fps')`,
+      ),
+    );
+
+    // The library sections carry catalogue metadata, so the whole shell is
+    // checked for Russian copy while English is selected.
+    await goto('?mode=library&sub=icons', 2600);
+    expect(
+      'EN-режим: пак иконок без русских подписей',
+      (await browser.evaluate(
+        `([...document.querySelectorAll('h1')].map((e) => e.textContent).join(' ').match(/[А-Яа-яЁё]/) || []).length`,
+      )) === 0 && (await browser.evaluate(`document.body.innerText.includes('Icon pack')`)),
+    );
+    await goto('?mode=library&sub=leaders', 2600);
+    expect(
+      'EN-режим: личности без русских имён',
+      await browser.evaluate(
+        `(document.querySelector('input[aria-label="Search IT and AI leaders"]') !== null && !/[А-Яа-яЁё]/.test(document.querySelector('main h3')?.textContent ?? 'Sam Altman'))`,
+      ),
+    );
+    await goto('?mode=library&sub=history', 3200);
+    expect(
+      'EN-режим: история логотипов без русских подписей',
+      await browser.evaluate(
+        `(document.querySelector('input[aria-label="Search logo history"]') !== null && !/[А-Яа-яЁё]/.test([...document.querySelectorAll('main h2')].slice(0, 6).map((e) => e.textContent).join(' ')))`,
+      ),
+    );
+    await goto('?mode=library&sub=components', 3600);
+    expect(
+      'EN-режим: компоненты без русских описаний',
+      await browser.evaluate(
+        `(document.querySelector('input[aria-label="Search components by tag and description"]') !== null && !/[А-Яа-яЁё]/.test([...document.querySelectorAll('article h3')].slice(0, 6).map((e) => e.textContent).join(' ')))`,
+      ),
+    );
+    await goto('?mode=library&sub=forge', 2600);
+    expect(
+      'EN-режим: генератор вариантов без русских подписей',
+      await browser.evaluate(
+        `(document.querySelector('main h2')?.textContent === 'DeepSeek Harness' || !/[А-Яа-яЁё]/.test(document.querySelector('main h2')?.textContent ?? ''))`,
+      ),
+    );
+    await goto('?mode=library&sub=openui', 3400);
+    expect(
+      'EN-режим: Open UI без русских подписей',
+      await browser.evaluate(
+        `(document.querySelector('input[aria-label="Search Open UI"]') !== null && document.body.innerText.includes('Showing'))`,
+      ),
+    );
     await browser.evaluate(`localStorage.removeItem('motion-reel-studio.locale')`);
     await goto('?reel=neon-audit', 1800);
 

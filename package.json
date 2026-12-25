@@ -40,8 +40,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint src tools --max-warnings 0",
+    "i18n:check": "node tools/i18n-coverage.mjs",
     "lint:fix": "eslint src tools --fix",
-    "check": "npm run typecheck && npm run lint && npm run test && vite build",
+    "check": "npm run typecheck && npm run lint && npm run i18n:check && npm run test && vite build",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "release:pack": "node tools/pack-release.mjs",
     "taste:fetch": "node tools/fetch-taste-kit.mjs",
@@ -52,6 +53,7 @@
     "openui:fetch": "node tools/fetch-open-ui.mjs",
     "demo": "node tools/render-demo.mjs",
     "smoke": "node tools/smoke.mjs",
+    "smoke:en": "node tools/check-en.mjs",
     "smoke:render": "node tools/smoke-render.mjs"
   },
   "dependencies": {

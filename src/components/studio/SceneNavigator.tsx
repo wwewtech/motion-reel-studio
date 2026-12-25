@@ -3,6 +3,9 @@ import { Volume2 } from 'lucide-react';
 import { formatShortTime, type SceneDef, type SfxType } from '../../motion/timeline';
 import type { ReelConfig } from '../../motion/reels';
 import { soundEngine } from '../../audio/soundEngine';
+import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
+import type { StringKey } from '../../i18n';
 
 interface SceneNavigatorProps {
   reel: ReelConfig;
@@ -13,27 +16,17 @@ interface SceneNavigatorProps {
   onChangeMode: (m: 'scenes' | 'audio') => void;
 }
 
-const SFX_SHOWCASE: { type: SfxType; name: string; desc: string; pitch: number }[] = [
-  {
-    type: 'whip',
-    name: 'Вжух-переход',
-    desc: 'Быстрый направленный свайп и blur-кат',
-    pitch: 1.08,
-  },
-  { type: 'whoosh', name: 'Мягкий вжух', desc: 'Воздушная смена сцены', pitch: 1.0 },
-  { type: 'pop', name: 'Поп карточки', desc: 'Упругое появление UI-блока', pitch: 1.05 },
-  {
-    type: 'keycap',
-    name: 'Клавиша 1–5',
-    desc: 'Стеклянный акцент для цифр советов',
-    pitch: 1.1,
-  },
-  { type: 'sweep', name: 'Шкала / сканер', desc: 'Восходящий свайп прогресс-бара', pitch: 1.02 },
-  { type: 'chime', name: 'Галочка', desc: 'Кристальный аккорд подтверждения', pitch: 1.12 },
-  { type: 'click', name: 'Клик', desc: 'Тактильный механический щелчок', pitch: 1.08 },
-  { type: 'alert', name: 'Статус / лимит', desc: 'Двойной статусный импульс', pitch: 0.96 },
-  { type: 'error', name: 'Штамп / ошибка', desc: 'Низкий акцент предупреждения', pitch: 0.92 },
-  { type: 'coin', name: 'Токен / счётчик', desc: 'Металлический звон', pitch: 1.08 },
+const SFX_SHOWCASE: { type: SfxType; pitch: number }[] = [
+  { type: 'whip', pitch: 1.08 },
+  { type: 'whoosh', pitch: 1.0 },
+  { type: 'pop', pitch: 1.05 },
+  { type: 'keycap', pitch: 1.1 },
+  { type: 'sweep', pitch: 1.02 },
+  { type: 'chime', pitch: 1.12 },
+  { type: 'click', pitch: 1.08 },
+  { type: 'alert', pitch: 0.96 },
+  { type: 'error', pitch: 0.92 },
+  { type: 'coin', pitch: 1.08 },
 ];
 
 export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
@@ -45,6 +38,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
   onChangeMode,
 }) => {
   const activeItemRef = useRef<HTMLButtonElement>(null);
+  const { locale, t } = useLocale();
 
   useEffect(() => {
     if (mode === 'scenes' && activeItemRef.current) {
@@ -67,9 +61,9 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
   );
 
   return (
-    <aside aria-label="Навигация по сценам и саунд-дизайну" className="rail">
+    <aside aria-label={t('scenes.navAria')} className="rail">
       <div className="rail__head">
-        <div className="segment" role="tablist" aria-label="Раздел панели">
+        <div className="segment" role="tablist" aria-label={t('scenes.panelSection')}>
           <button
             type="button"
             role="tab"
@@ -77,7 +71,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
             onClick={() => onChangeMode('scenes')}
             className="segment__item font-sans"
           >
-            Сцены
+            {t('scenes.tabScenes')}
           </button>
           <button
             type="button"
@@ -86,7 +80,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
             onClick={() => onChangeMode('audio')}
             className="segment__item font-sans"
           >
-            Звук
+            {t('scenes.tabSound')}
           </button>
         </div>
         <span className="font-mono text-micro text-ink-faint tnum">
@@ -98,7 +92,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
         <div className="rail__body studio-scroll">
           {chapters.map((ch) => (
             <div key={ch.label} className="mb-5 last:mb-0">
-              <div className="rail__chapter">{ch.label}</div>
+              <div className="rail__chapter">{localize(locale, ch.label)}</div>
               <div className="space-y-0.5">
                 {ch.scenes.map((scene) => {
                   const isActive = scene.id === activeScene.id;
@@ -111,7 +105,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
                       aria-current={isActive ? 'true' : undefined}
                       className="rail__scene"
                     >
-                      <span className="rail__scene-title">{scene.title}</span>
+                      <span className="rail__scene-title">{localize(locale, scene.title)}</span>
                       <span className="rail__time">{formatShortTime(scene.start)}</span>
                     </button>
                   );
@@ -123,8 +117,10 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
       ) : (
         <div className="rail__body studio-scroll">
           <div className="mb-6">
-            <div className="rail__chapter mb-2">Кью активной сцены</div>
-            <div className="text-ui text-ink-muted mb-3 truncate">{activeScene.title}</div>
+            <div className="rail__chapter mb-2">{t('scenes.sceneCues')}</div>
+            <div className="text-ui text-ink-muted mb-3 truncate">
+              {localize(locale, activeScene.title)}
+            </div>
             <div className="space-y-0.5">
               {sceneCues.map((cue) => {
                 const triggered = currentTime >= cue.time;
@@ -138,7 +134,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
                     }}
                     className="rail__scene"
                   >
-                    <span className="rail__scene-title">{cue.label}</span>
+                    <span className="rail__scene-title">{localize(locale, cue.label)}</span>
                     <span
                       className="rail__time"
                       style={triggered ? { color: 'var(--color-accent)' } : undefined}
@@ -152,7 +148,7 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
           </div>
 
           <div>
-            <div className="rail__chapter mb-2">Синтезатор Web Audio</div>
+            <div className="rail__chapter mb-2">{t('scenes.synth')}</div>
             <div className="space-y-0.5">
               {SFX_SHOWCASE.map((item) => (
                 <button
@@ -165,8 +161,12 @@ export const SceneNavigator: React.FC<SceneNavigatorProps> = ({
                   className="rail__scene"
                 >
                   <span className="min-w-0">
-                    <span className="rail__scene-title block">{item.name}</span>
-                    <span className="block text-micro text-ink-faint truncate">{item.desc}</span>
+                    <span className="rail__scene-title block">
+                      {t(`sfx.${item.type}.name` as StringKey)}
+                    </span>
+                    <span className="block text-micro text-ink-faint truncate">
+                      {t(`sfx.${item.type}.desc` as StringKey)}
+                    </span>
                   </span>
                   <Volume2 className="w-4 h-4 text-ink-faint shrink-0" />
                 </button>

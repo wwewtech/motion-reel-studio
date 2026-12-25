@@ -15,18 +15,20 @@ import {
   type TargetFps,
 } from './motion/reels';
 import { soundEngine } from './audio/soundEngine';
-import { initialLocale, saveLocale, translate, type Locale } from './i18n';
+import { initialLocale, saveLocale, translate, type Locale, type StringKey } from './i18n';
 import { LocaleProvider } from './ui/locale';
+import { useLocale } from './ui/locale';
+import { ensureDataEn, localize } from './i18n/localize';
 import { shouldHandleShortcut } from './ui/shortcuts';
 import { parseStudioUrl, replaceStudioUrl } from './ui/studioUrl';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
 
-const NAV_ITEMS: { id: ViewTab; key: 'player' | 'compare' | 'scenes' | 'library' }[] = [
-  { id: 'player', key: 'player' },
-  { id: 'compare', key: 'compare' },
-  { id: 'scenes', key: 'scenes' },
-  { id: 'library', key: 'library' },
+const NAV_ITEMS: { id: ViewTab; key: StringKey }[] = [
+  { id: 'player', key: 'nav.player' },
+  { id: 'compare', key: 'nav.compare' },
+  { id: 'scenes', key: 'nav.scenes' },
+  { id: 'library', key: 'nav.library' },
 ];
 
 /**
@@ -101,10 +103,11 @@ function BrandMark() {
 }
 
 function LibraryFallback() {
+  const { t } = useLocale();
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-3 py-24">
       <div className="h-8 w-8 rounded-sm border-2 border-line-strong border-t-accent animate-spin" />
-      <p className="text-ui text-ink-faint">Загружаем библиотеку…</p>
+      <p className="text-ui text-ink-faint">{t('nav.libraryLoading')}</p>
     </div>
   );
 }
@@ -154,10 +157,34 @@ export default function App() {
   const [librarySection, setLibrarySection] = useState<LibrarySection>(initial.librarySub);
   const [openUiRef, setOpenUiRef] = useState<string | null>(initial.ref);
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const t = useCallback((key: Parameters<typeof translate>[1]) => translate(locale, key), [locale]);
+  const [dictionaryVersion, setDictionaryVersion] = useState<number>(0);
+  const t = useCallback(
+    (key: StringKey, vars?: Record<string, string | number>) => translate(locale, key, vars),
+    // dictionaryVersion makes the context change once the English overlay
+    // arrives, so consumers re-render with the translated catalogue copy.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, dictionaryVersion],
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale;
+  }, [locale]);
+
+  // The catalogue overlay (scene titles, component copy, logo eras) is fetched
+  // only when English is actually selected.
+  useEffect(() => {
+    if (locale !== 'en') return;
+    let cancelled = false;
+    ensureDataEn()
+      .then(() => {
+        if (!cancelled) setDictionaryVersion((n) => n + 1);
+      })
+      .catch(() => {
+        // Keep the Russian copy when the overlay cannot load.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [locale]);
 
   const handleChangeLocale = useCallback((next: Locale) => {
@@ -175,10 +202,15 @@ export default function App() {
   const lastRenderCommitRef = useRef<number>(0);
   const fpsSamplesRef = useRef<number[]>([]);
   const refVideoRef = useRef<HTMLVideoElement | null>(null);
+  const localeRef = useRef<Locale>(locale);
 
   useEffect(() => {
     reelRef.current = activeReel;
   }, [activeReel]);
+
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
 
   const syncReferenceVideo = useCallback(
     (targetTime: number, playing: boolean, forceSeek = false) => {
@@ -254,7 +286,7 @@ export default function App() {
       const cues = getTriggeredCuesInReel(reel, prevT, nextT);
       for (const cue of cues) {
         soundEngine.play(cue.type, cue.pitch ?? 1, cue.volume ?? 1);
-        setLastSfxLabel(cue.label);
+        setLastSfxLabel(localize(localeRef.current, cue.label));
       }
 
       timeRef.current = nextT;
@@ -335,13 +367,13 @@ export default function App() {
       setCurrentTime(target);
       syncReferenceVideo(target, true, true);
       soundEngine.play('whoosh', 1.05, 0.75);
-      setLastSfxLabel(`Переход: ${scene.title}`);
+      setLastSfxLabel(t('player.sceneTransition', { title: localize(locale, scene.title) }));
       if (viewTab === 'scenes') {
         setViewTab('player');
       }
       setIsPlaying(true);
     },
-    [syncReferenceVideo, viewTab],
+    [syncReferenceVideo, viewTab, locale, t],
   );
 
   const handlePrevScene = useCallback(() => {
@@ -482,7 +514,7 @@ export default function App() {
             <span className="app-mark__name">Motion Reel Studio</span>
           </div>
 
-          <nav aria-label={t('studioModes')} className="app-nav">
+          <nav aria-label={t('nav.aria')} className="app-nav">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
@@ -502,8 +534,8 @@ export default function App() {
           <div
             className="segment shrink-0"
             role="group"
-            aria-label={t('language')}
-            title={t('language')}
+            aria-label={t('nav.language')}
+            title={t('nav.language')}
           >
             {(['ru', 'en'] as Locale[]).map((item) => (
               <button
@@ -520,7 +552,7 @@ export default function App() {
         </header>
 
         {viewTab !== 'library' && (
-          <div className="reel-strip shrink-0" role="tablist" aria-label={t('reelPicker')}>
+          <div className="reel-strip shrink-0" role="tablist" aria-label={t('nav.reelPicker')}>
             {REELS.map((reel) => {
               const selected = reel.id === activeReel.id;
               return (
@@ -532,7 +564,7 @@ export default function App() {
                   onClick={() => handleSelectReel(reel)}
                   className="reel-strip__item"
                 >
-                  <span className="reel-strip__name">{reel.shortTitle}</span>
+                  <span className="reel-strip__name">{localize(locale, reel.shortTitle)}</span>
                   <span className="reel-strip__meta">{formatShortTime(reel.duration)}</span>
                 </button>
               );
@@ -570,7 +602,7 @@ export default function App() {
               <div className="flex items-center justify-center gap-10">
                 <div className="flex flex-col items-center shrink-0">
                   <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
-                    {t('reconstruction')} · до {targetFps} fps + SFX
+                    {t('player.reconstructionLabel', { fps: targetFps })}
                   </div>
                   <StageFrame
                     reel={activeReel}
@@ -583,8 +615,8 @@ export default function App() {
                 <div className="flex flex-col items-center shrink-0">
                   <div className="text-micro text-ink-faint mb-3 whitespace-nowrap">
                     {activeReel.referenceVideoSrc
-                      ? `${t('original')} · 1080×1920`
-                      : 'Оригинальный ролик студии'}
+                      ? `${t('player.original')} · 1080×1920`
+                      : t('player.originalStudioReel')}
                   </div>
                   {activeReel.referenceVideoSrc ? (
                     <div
@@ -615,10 +647,11 @@ export default function App() {
                       }}
                       className="rounded-lg border border-line bg-surface flex flex-col items-center justify-center p-8 text-center"
                     >
-                      <div className="text-title font-semibold">{activeReel.title}</div>
+                      <div className="text-title font-semibold">
+                        {localize(locale, activeReel.title)}
+                      </div>
                       <p className="text-body text-ink-muted leading-relaxed mt-2">
-                        Этот ролик создан напрямую в Motion-движке по мотивам ваших референсов. Для
-                        покадрового сравнения 1:1 с исходным MP4 выберите ролик с референсом.
+                        {t('player.studioReelNote')}
                       </p>
                       <div className="flex flex-col gap-2 pt-4 w-full">
                         {REELS.filter((r) => r.referenceVideoSrc).map((r) => (
@@ -628,7 +661,7 @@ export default function App() {
                             onClick={() => handleSelectReel(r)}
                             className="btn btn--ghost w-full"
                           >
-                            Сравнить с «{r.shortTitle}»
+                            {t('player.compareWith', { title: localize(locale, r.shortTitle) })}
                           </button>
                         ))}
                       </div>
@@ -643,11 +676,12 @@ export default function App() {
             <div className="max-w-[1200px] mx-auto h-full overflow-y-auto studio-scroll px-6 py-6">
               <div className="mb-6">
                 <h1 className="text-title font-semibold text-ink">
-                  {activeReel.title} · {activeReel.scenes.length} сцен
+                  {localize(locale, activeReel.title)} ·{' '}
+                  {t('player.sceneCount', { count: activeReel.scenes.length })}
                 </h1>
                 <p className="text-body text-ink-muted mt-1">
-                  {activeReel.subtitle} · Режим {targetFps} fps. Нажмите на сцену, чтобы перейти и
-                  включить звук.
+                  {localize(locale, activeReel.subtitle)} ·{' '}
+                  {t('player.fpsMode', { fps: targetFps })}
                 </p>
               </div>
 
@@ -662,7 +696,7 @@ export default function App() {
                       aria-current={isActive ? 'true' : undefined}
                       className="rail__scene"
                     >
-                      <span className="rail__scene-title">{scene.title}</span>
+                      <span className="rail__scene-title">{localize(locale, scene.title)}</span>
                       <span className="rail__time">{formatShortTime(scene.start)}</span>
                     </button>
                   );

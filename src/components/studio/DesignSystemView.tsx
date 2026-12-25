@@ -1,6 +1,8 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { LIBRARY_STATS } from '../../library/libraryStats';
 import type { CatalogIconItem } from '../../library/iconCatalog';
+import type { StringKey } from '../../i18n';
+import { useLocale } from '../../ui/locale';
 
 export type LibrarySection = 'icons' | 'history' | 'forge' | 'leaders' | 'components' | 'openui';
 
@@ -40,20 +42,21 @@ const VariantForgeView = lazy(() =>
   import('./VariantForgeView').then((module) => ({ default: module.VariantForgeView })),
 );
 
-const SECTIONS: { id: LibrarySection; label: string; count: number | null }[] = [
-  { id: 'icons', label: 'Пак иконок', count: LIBRARY_STATS.icons },
-  { id: 'history', label: 'История логотипов', count: LIBRARY_STATS.logoHistories },
-  { id: 'forge', label: 'Генератор вариантов', count: null },
-  { id: 'leaders', label: 'Личности IT и ИИ', count: LIBRARY_STATS.leaders },
-  { id: 'components', label: 'Компоненты и графика', count: LIBRARY_STATS.components },
-  { id: 'openui', label: 'Open UI', count: null },
+const SECTIONS: { id: LibrarySection; labelKey: StringKey; count: number | null }[] = [
+  { id: 'icons', labelKey: 'library.section.icons', count: LIBRARY_STATS.icons },
+  { id: 'history', labelKey: 'library.section.history', count: LIBRARY_STATS.logoHistories },
+  { id: 'forge', labelKey: 'library.section.forge', count: null },
+  { id: 'leaders', labelKey: 'library.section.leaders', count: LIBRARY_STATS.leaders },
+  { id: 'components', labelKey: 'library.section.components', count: LIBRARY_STATS.components },
+  { id: 'openui', labelKey: 'library.section.openui', count: null },
 ];
 
 function SectionFallback() {
+  const { t } = useLocale();
   return (
     <div className="flex items-center justify-center gap-3 py-24">
       <div className="h-6 w-6 rounded-sm border-2 border-line-strong border-t-accent animate-spin" />
-      <p className="text-ui text-ink-faint">Загружаем раздел…</p>
+      <p className="text-ui text-ink-faint">{t('library.sectionLoading')}</p>
     </div>
   );
 }
@@ -66,6 +69,8 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
   onOpenUiRefChange,
 }) => {
   const [ownSection, setOwnSection] = useState<LibrarySection>(initialSection);
+  const { locale, t } = useLocale();
+  const numberLocale = locale === 'en' ? 'en-US' : 'ru-RU';
   const section = controlledSection ?? ownSection;
   const setSection = (next: LibrarySection) => {
     if (controlledSection === undefined) setOwnSection(next);
@@ -100,29 +105,23 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-5 pb-4">
           <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
-              <h1 className="text-title font-semibold text-ink">Дизайн-система и пак иконок</h1>
+              <h1 className="text-title font-semibold text-ink">{t('library.title')}</h1>
               <p className="text-ui text-ink-muted mt-1.5">
-                <span className="font-mono tnum text-ink">
-                  {LIBRARY_STATS.icons.toLocaleString('ru-RU')}
-                </span>{' '}
-                брендов и иконок ·{' '}
-                <span className="font-mono tnum text-ink">
-                  {LIBRARY_STATS.iconVariants.toLocaleString('ru-RU')}
-                </span>{' '}
-                официальных вариантов ·{' '}
-                <span className="font-mono tnum text-ink">{LIBRARY_STATS.logoHistories}</span>{' '}
-                историй эволюции (
-                <span className="font-mono tnum text-ink">{LIBRARY_STATS.logoEras}</span> эпох) ·{' '}
-                <span className="font-mono tnum text-ink">{LIBRARY_STATS.leaders}</span> портретов
-                IT/ИИ · <span className="font-mono tnum text-ink">{LIBRARY_STATS.components}</span>{' '}
-                Motion-компонентов
+                {t('library.counts', {
+                  icons: LIBRARY_STATS.icons.toLocaleString(numberLocale),
+                  variants: LIBRARY_STATS.iconVariants.toLocaleString(numberLocale),
+                  histories: LIBRARY_STATS.logoHistories,
+                  eras: LIBRARY_STATS.logoEras,
+                  leaders: LIBRARY_STATS.leaders,
+                  components: LIBRARY_STATS.components,
+                })}
               </p>
             </div>
 
             <div
               className="segment self-start shrink-0 flex-wrap"
               role="group"
-              aria-label="Раздел библиотеки"
+              aria-label={t('library.sectionAria')}
             >
               {SECTIONS.map((item) => {
                 const active = section === item.id;
@@ -136,10 +135,10 @@ export const DesignSystemView: React.FC<DesignSystemViewProps> = ({
                       active ? 'text-ink' : ''
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                     {item.count !== null && (
                       <span className="font-mono tnum text-micro text-ink-faint">
-                        {item.count.toLocaleString('ru-RU')}
+                        {item.count.toLocaleString(numberLocale)}
                       </span>
                     )}
                   </button>

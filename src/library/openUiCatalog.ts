@@ -43,13 +43,39 @@ export const OPEN_UI_GUIDES_BASE = `https://raw.githubusercontent.com/21ar/open-
 export const OPEN_UI_CATALOG_URL = '/assets/open-ui/catalog.json';
 export const OPEN_UI_DETAILS_URL = '/assets/open-ui/details.json';
 
+export type OpenUiErrorCode =
+  | 'empty-index'
+  | 'index-schema'
+  | 'no-entries'
+  | 'index-revision'
+  | 'index-load'
+  | 'details-load'
+  | 'details-schema'
+  | 'details-revision'
+  | 'no-details'
+  | 'guide-load'
+  | 'guide-empty';
+
+/** Loader failure with a stable code, so the UI can localize it. */
+export class OpenUiError extends Error {
+  readonly code: OpenUiErrorCode;
+  readonly detail?: string | number;
+
+  constructor(code: OpenUiErrorCode, detail?: string | number) {
+    super(`Open UI: ${code}${detail === undefined ? '' : ` (${detail})`}`);
+    this.name = 'OpenUiError';
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
 export function parseOpenUiCatalog(raw: unknown): OpenUiCatalog {
-  if (!raw || typeof raw !== 'object') throw new Error('Open UI: пустой индекс');
+  if (!raw || typeof raw !== 'object') throw new OpenUiError('empty-index');
   const source = raw as Partial<OpenUiCatalog>;
-  if (source.schema !== 'open-ui-index/1') throw new Error('Open UI: неизвестная схема индекса');
-  if (!Array.isArray(source.entries)) throw new Error('Open UI: нет записей');
+  if (source.schema !== 'open-ui-index/1') throw new OpenUiError('index-schema', source.schema);
+  if (!Array.isArray(source.entries)) throw new OpenUiError('no-entries');
   if (source.commit !== OPEN_UI_COMMIT) {
-    throw new Error(`Open UI: индекс собран не с той ревизии (${source.commit})`);
+    throw new OpenUiError('index-revision', source.commit);
   }
   return source as OpenUiCatalog;
 }
@@ -57,7 +83,7 @@ export function parseOpenUiCatalog(raw: unknown): OpenUiCatalog {
 /** Fetches the index. Callers memoise the promise (see OpenUiView). */
 export async function loadOpenUiCatalog(signal?: AbortSignal): Promise<OpenUiCatalog> {
   const response = await fetch(OPEN_UI_CATALOG_URL, { signal });
-  if (!response.ok) throw new Error(`Open UI: индекс не загрузился (${response.status})`);
+  if (!response.ok) throw new OpenUiError('index-load', response.status);
   return parseOpenUiCatalog(await response.json());
 }
 
@@ -67,14 +93,14 @@ export async function loadOpenUiCatalog(signal?: AbortSignal): Promise<OpenUiCat
  */
 export async function loadOpenUiDetails(signal?: AbortSignal): Promise<OpenUiDetailsIndex> {
   const response = await fetch(OPEN_UI_DETAILS_URL, { signal });
-  if (!response.ok) throw new Error(`Open UI: описания не загрузились (${response.status})`);
+  if (!response.ok) throw new OpenUiError('details-load', response.status);
   const raw = (await response.json()) as Partial<OpenUiDetailsIndex>;
-  if (raw.schema !== 'open-ui-details/1') throw new Error('Open UI: неизвестная схема описаний');
+  if (raw.schema !== 'open-ui-details/1') throw new OpenUiError('details-schema', raw.schema);
   if (raw.commit !== OPEN_UI_COMMIT) {
-    throw new Error(`Open UI: описания собраны не с той ревизии (${raw.commit})`);
+    throw new OpenUiError('details-revision', raw.commit);
   }
   if (!raw.details || typeof raw.details !== 'object') {
-    throw new Error('Open UI: в описаниях нет записей');
+    throw new OpenUiError('no-details');
   }
   return raw as OpenUiDetailsIndex;
 }
@@ -127,9 +153,9 @@ export function countOpenUiFacet(
 /** Fetches the upstream DESIGN.md guide text for one reference. */
 export async function loadOpenUiGuide(ref: string, signal?: AbortSignal): Promise<string> {
   const response = await fetch(openUiGuideUrl(ref), { signal });
-  if (!response.ok) throw new Error(`Open UI: гид не загрузился (${response.status})`);
+  if (!response.ok) throw new OpenUiError('guide-load', response.status);
   const text = await response.text();
-  if (!text.trim()) throw new Error('Open UI: пустой гид');
+  if (!text.trim()) throw new OpenUiError('guide-empty');
   return text;
 }
 
@@ -138,12 +164,13 @@ export function openUiGuideUrl(ref: string): string {
   return `${OPEN_UI_GUIDES_BASE}/${encodeURIComponent(ref)}/DESIGN.md`;
 }
 
-export function formatOpenUiDuration(seconds: number | null): string {
+export function formatOpenUiDuration(seconds: number | null, locale: 'ru' | 'en' = 'ru'): string {
   if (seconds === null || !Number.isFinite(seconds)) return '';
   const whole = Math.floor(seconds);
   const minutes = Math.floor(whole / 60);
   const rest = whole % 60;
-  return minutes > 0 ? `${minutes}:${String(rest).padStart(2, '0')}` : `${seconds.toFixed(1)} с`;
+  if (minutes > 0) return `${minutes}:${String(rest).padStart(2, '0')}`;
+  return `${seconds.toFixed(1)} ${locale === 'en' ? 's' : 'с'}`;
 }
 
 /**

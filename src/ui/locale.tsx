@@ -1,18 +1,24 @@
 import React, { createContext, useContext } from 'react';
-import type { Locale, StringKey } from '../i18n';
+import type { Locale, StringKey, TranslateVars } from '../i18n';
 import { translate } from '../i18n';
 
-interface LocaleContextValue {
+export interface LocaleContextValue {
   locale: Locale;
-  t: (key: StringKey) => string;
+  t: (key: StringKey, vars?: TranslateVars) => string;
   onChangeLocale: (locale: Locale) => void;
 }
 
-const LocaleContext = createContext<LocaleContextValue>({
+/** Defaults to Russian so a component rendered outside the provider still shows text. */
+export const LocaleContext = createContext<LocaleContextValue>({
   locale: 'ru',
-  t: (key) => translate('ru', key),
+  t: (key, vars) => translate('ru', key, vars),
   onChangeLocale: () => {},
 });
+
+/** Current interface language and its translator. */
+export function useLocale(): LocaleContextValue {
+  return useContext(LocaleContext);
+}
 
 export function LocaleProvider({
   value,
@@ -22,9 +28,4 @@ export function LocaleProvider({
   children: React.ReactNode;
 }) {
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
-}
-
-/** Current interface language and its translator. */
-export function useLocale(): LocaleContextValue {
-  return useContext(LocaleContext);
 }

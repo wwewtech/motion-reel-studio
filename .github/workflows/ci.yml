@@ -41,6 +41,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Translation coverage
+        run: npm run i18n:check
+
       - name: Unit tests
         run: npm test
 
@@ -52,6 +55,9 @@ jobs:
 
       - name: Browser smoke test
         run: npm run smoke
+
+      - name: English UI check
+        run: npm run smoke:en
 
       - name: Render smoke test
         run: npm run smoke:render

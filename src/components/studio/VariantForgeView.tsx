@@ -20,6 +20,9 @@ import {
   type CatalogOfficialVariant,
 } from '../../library/iconCatalog';
 import { CatalogIconRenderer } from './IconRenderer';
+import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
+import type { StringKey } from '../../i18n';
 
 interface VariantForgeViewProps {
   initialItem?: CatalogIconItem | null;
@@ -43,78 +46,78 @@ type StylePresetId =
 interface StylePresetSpec {
   id: StylePresetId;
   title: string;
-  subtitle: string;
+  subtitleKey: StringKey;
   stageBg: 'dark' | 'light';
   isWide?: boolean;
 }
 
 const STYLE_PRESETS: StylePresetSpec[] = [
-  { id: 'raw', title: 'Чистый SVG', subtitle: 'Исходный прозрачный вектор', stageBg: 'dark' },
+  { id: 'raw', title: 'Pure SVG', subtitleKey: 'forge.pureSvgDesc', stageBg: 'dark' },
   {
     id: 'dark-glass',
     title: 'Dark Glass 3D',
-    subtitle: 'Стеклянный тайл (Reel 1)',
+    subtitleKey: 'forge.darkGlassDesc',
     stageBg: 'dark',
   },
   {
     id: 'light-editorial',
     title: 'Light Editorial',
-    subtitle: 'Белая карточка с тенью (Reel 2)',
+    subtitleKey: 'forge.lightEditorialDesc',
     stageBg: 'light',
   },
   {
     id: 'app-squircle',
     title: 'macOS / iOS Squircle',
-    subtitle: 'Градиентная плитка приложения',
+    subtitleKey: 'forge.appSquircleDesc',
     stageBg: 'dark',
   },
   {
     id: 'solid-brand',
     title: 'Solid Brand Fill',
-    subtitle: 'Белый глиф на бренд-фоне',
+    subtitleKey: 'forge.solidBrandDesc',
     stageBg: 'dark',
   },
   {
     id: 'neon-ring',
     title: 'Neon Plasma Ring',
-    subtitle: 'Тёмное ядро + неоновое свечение',
+    subtitleKey: 'forge.neonRingDesc',
     stageBg: 'dark',
   },
   {
     id: 'cli-pill',
     title: 'CLI / Agent Pill',
-    subtitle: 'Стеклянный чип с подписью',
+    subtitleKey: 'forge.cliPillDesc',
     stageBg: 'dark',
     isWide: true,
   },
   {
     id: 'soft-tint',
     title: 'Soft Tint Badge',
-    subtitle: 'Полупрозрачная плашка с кантом',
+    subtitleKey: 'forge.softTintDesc',
     stageBg: 'dark',
   },
   {
     id: 'blueprint',
     title: 'Blueprint Outline',
-    subtitle: 'Техническая рамка-чертёж',
+    subtitleKey: 'forge.blueprintDesc',
     stageBg: 'dark',
   },
   {
     id: 'orbit-circle',
     title: 'Orbit Avatar Circle',
-    subtitle: 'Круглый бейдж для схем и орбит',
+    subtitleKey: 'forge.orbitCircleDesc',
     stageBg: 'dark',
   },
   {
     id: 'mono-white',
     title: 'Mono White',
-    subtitle: 'Белый силуэт для тёмных сцен',
+    subtitleKey: 'forge.monoWhiteDesc',
     stageBg: 'dark',
   },
   {
     id: 'mono-ink',
     title: 'Mono Ink',
-    subtitle: 'Тёмный силуэт для светлых сцен',
+    subtitleKey: 'forge.monoInkDesc',
     stageBg: 'light',
   },
 ];
@@ -314,6 +317,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   initialItem = null,
   initialVariantKey = null,
 }) => {
+  const { locale, t } = useLocale();
   const defaultItem =
     initialItem ?? ICON_CATALOG.find((i) => i.id === 'modern:deepseek-harness') ?? ICON_CATALOG[0];
 
@@ -409,20 +413,20 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   const handleCreateCustomSvg = () => {
     const clean = sanitizeUserSvg(customSvgInput);
     if (!clean) {
-      setCustomError('Вставьте корректный SVG-код, содержащий тег <svg>...</svg>.');
+      setCustomError(t('forge.invalidSvg'));
       return;
     }
-    const title = customName.trim() || 'Мой логотип';
+    const title = customName.trim() || t('forge.defaultCustomName');
     const customItem: CatalogIconItem = {
       id: `custom:${Date.now()}`,
       slug: title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-'),
       title,
       category: 'agents',
       source: 'custom',
-      sourceLabel: 'Пользовательский SVG',
+      sourceLabel: t('forge.customSource'),
       tags: title.toLowerCase(),
       customSvgText: clean,
-      jsxImport: '// Пользовательский SVG',
+      jsxImport: `// ${t('forge.customComment')}`,
       jsxUsage: clean,
     };
     setSelectedItem(customItem);
@@ -632,7 +636,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               variant={activeVariant}
             />
             <span className="text-[13px] font-bold text-[#F5F7FA] truncate">
-              {pillLabel || selectedItem.title}
+              {pillLabel || localize(locale, selectedItem.title)}
             </span>
           </div>
         );
@@ -725,12 +729,15 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-title font-semibold text-ink truncate">{selectedItem.title}</h2>
-                <span className="font-mono tnum text-micro text-ink-faint">12 видео-вариантов</span>
+                <h2 className="text-title font-semibold text-ink truncate">
+                  {localize(locale, selectedItem.title)}
+                </h2>
+                <span className="font-mono tnum text-micro text-ink-faint">
+                  {t('forge.variantsCount')}
+                </span>
               </div>
               <p className="text-ui text-ink-muted truncate mt-0.5">
-                {selectedItem.sourceLabel ?? selectedItem.source} · Экспорт в чистый SVG, 2x PNG и
-                JSX
+                {selectedItem.sourceLabel ?? selectedItem.source} · {t('forge.exportNote')}
               </p>
             </div>
           </div>
@@ -743,7 +750,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               className="btn btn--ghost"
             >
               <Search size={14} />
-              <span>Сменить иконку</span>
+              <span>{t('forge.changeIcon')}</span>
               <span className="font-mono tnum text-micro text-ink-faint">
                 ({ICON_CATALOG.length.toLocaleString('ru-RU')})
               </span>
@@ -755,7 +762,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               className="btn btn--primary"
             >
               <Plus size={14} />
-              <span>Добавить свой SVG</span>
+              <span>{t('forge.addCustom')}</span>
             </button>
           </div>
         </div>
@@ -772,15 +779,15 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск по 1 700+ иконкам: MiniMax, DeepSeek, Orca, Zed, Ghostty, Claude, VK, Telegram..."
-                aria-label="Поиск иконок"
+                placeholder={t('forge.searchPlaceholder')}
+                aria-label={t('forge.searchIcons')}
                 className="w-full h-10 pl-9 pr-10 rounded-sm bg-surface border border-line hover:border-line-strong text-ui text-ink placeholder:text-ink-faint"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  aria-label="Очистить поиск"
+                  aria-label={t('forge.clearSearch')}
                   className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
                 >
                   <X size={14} />
@@ -803,7 +810,9 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                     }`}
                   >
                     <CatalogIconRenderer item={hit} size={20} darkSurface={true} />
-                    <span className="text-micro font-medium truncate">{hit.title}</span>
+                    <span className="text-micro font-medium truncate">
+                      {localize(locale, hit.title)}
+                    </span>
                   </button>
                 );
               })}
@@ -817,12 +826,12 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <div className="flex items-start justify-between gap-3">
               <span className="text-ui font-medium text-ink inline-flex items-center gap-1.5 min-w-0">
                 <Upload size={14} className="text-ink-faint shrink-0" />
-                <span>Загрузите .svg файл или вставьте SVG-код любого нового инструмента</span>
+                <span>{t('forge.pasteHint')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                aria-label="Закрыть загрузку SVG"
+                aria-label={t('forge.closeSvgDrawer')}
                 className="btn btn--icon shrink-0"
               >
                 <X size={14} />
@@ -833,13 +842,13 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 type="text"
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
-                placeholder="Название инструмента (например, My Agent CLI)"
-                aria-label="Название инструмента"
+                placeholder={t('forge.namePlaceholder')}
+                aria-label={t('forge.nameAria')}
                 className="h-9 px-3 rounded-sm bg-surface border border-line focus-visible:border-line-strong text-ui text-ink placeholder:text-ink-faint"
               />
               <label className="btn btn--ghost cursor-pointer">
                 <Upload size={13} />
-                <span>Файл .svg</span>
+                <span>{t('forge.fileLabel')}</span>
                 <input
                   type="file"
                   accept=".svg,image/svg+xml"
@@ -853,13 +862,13 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
               onChange={(e) => setCustomSvgInput(e.target.value)}
               rows={3}
               placeholder='<svg viewBox="0 0 24 24" ...>...</svg>'
-              aria-label="SVG-код"
+              aria-label={t('forge.svgAria')}
               className="w-full p-2.5 rounded-sm bg-surface border border-line focus-visible:border-line-strong font-mono text-micro text-ink-muted"
             />
             {customError && <div className="text-ui text-ink">{customError}</div>}
             <div className="flex justify-end">
               <button type="button" onClick={handleCreateCustomSvg} className="btn btn--ghost">
-                Сгенерировать 12 вариантов
+                {t('forge.create')}
               </button>
             </div>
           </div>
@@ -871,7 +880,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <span className="text-ui text-ink-muted inline-flex items-center gap-1.5 mr-1">
               <Sparkles size={12} className="text-ink-faint" />
               <span>
-                Официальные исходники{' '}
+                {t('forge.officialSources')}{' '}
                 <span className="font-mono tnum text-ink-faint">
                   ({selectedItem.officialVariants.length})
                 </span>
@@ -880,7 +889,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <div
               className="segment flex-wrap max-w-full"
               role="group"
-              aria-label="Официальные исходники"
+              aria-label={t('forge.sources')}
             >
               {selectedItem.officialVariants.map((v) => {
                 const active = activeVariant?.key === v.key;
@@ -894,7 +903,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                       active ? 'text-ink' : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    {v.label}
+                    {localize(locale, v.label)}
                   </button>
                 );
               })}
@@ -906,7 +915,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pt-4 border-t border-line">
           <div className="space-y-2">
             <label className="text-micro font-medium text-ink-faint block">
-              Акцентный цвет{' '}
+              {t('forge.accentColor')}{' '}
               <span className="font-mono tnum text-ink-muted">{accent.toLowerCase()}</span>
             </label>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -915,7 +924,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                   key={c}
                   type="button"
                   onClick={() => setAccent(c)}
-                  aria-label={`Цвет ${c}`}
+                  aria-label={t('forge.colorAria', { color: c })}
                   aria-pressed={accent.toLowerCase() === c.toLowerCase()}
                   className={`w-5 h-5 rounded-xs cursor-pointer border transition-colors ${
                     accent.toLowerCase() === c.toLowerCase()
@@ -929,7 +938,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 type="color"
                 value={accent}
                 onChange={(e) => setAccent(e.target.value)}
-                aria-label="Свой цвет"
+                aria-label={t('forge.customColor')}
                 className="w-6 h-6 rounded-sm bg-transparent border border-line-strong cursor-pointer"
               />
             </div>
@@ -937,7 +946,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
 
           <div className="space-y-2">
             <label className="text-micro font-medium text-ink-faint flex justify-between">
-              <span>Скругление углов</span>
+              <span>{t('forge.radius')}</span>
               <span className="font-mono tnum text-ink-muted">{radiusPct}%</span>
             </label>
             <input
@@ -952,7 +961,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
 
           <div className="space-y-2">
             <label className="text-micro font-medium text-ink-faint flex justify-between">
-              <span>Отступ внутри плитки</span>
+              <span>{t('forge.padding')}</span>
               <span className="font-mono tnum text-ink-muted">{padPct}%</span>
             </label>
             <input
@@ -967,20 +976,20 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
 
           <div className="space-y-2">
             <label className="text-micro font-medium text-ink-faint block">
-              Подпись CLI-чипа и размер PNG
+              {t('forge.cliLabel')}
             </label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={pillLabel}
                 onChange={(e) => setPillLabel(e.target.value)}
-                aria-label="Подпись CLI-чипа"
+                aria-label={t('forge.cliLabel')}
                 className="flex-1 min-w-0 h-9 px-2.5 rounded-sm bg-ground border border-line focus-visible:border-line-strong text-ui text-ink"
               />
               <select
                 value={exportSize}
                 onChange={(e) => setExportSize(Number(e.target.value))}
-                aria-label="Размер экспорта"
+                aria-label={t('forge.exportSize')}
                 className="h-9 px-2 rounded-sm bg-ground border border-line focus-visible:border-line-strong text-ui font-mono tnum text-ink"
               >
                 <option value={64}>64px</option>
@@ -1010,14 +1019,14 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-ui font-semibold text-ink">{preset.title}</h3>
-                <p className="text-micro text-ink-muted mt-0.5">{preset.subtitle}</p>
+                <p className="text-micro text-ink-muted mt-0.5">{t(preset.subtitleKey)}</p>
               </div>
               <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => handleCopySvg(preset.id)}
-                  aria-label={`Копировать SVG: ${preset.title}`}
-                  title="Копировать SVG"
+                  aria-label={t('forge.copySvgAria', { title: preset.title })}
+                  title={t('forge.copySvg')}
                   className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   {feedbackId === `${preset.id}:svg` ? (
@@ -1030,8 +1039,8 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownloadSvg(preset.id)}
-                  aria-label={`Скачать .svg: ${preset.title}`}
-                  title="Скачать .svg"
+                  aria-label={t('forge.downloadSvgAria', { title: preset.title })}
+                  title={t('forge.downloadSvg')}
                   className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   <Download size={12} className="shrink-0" />
@@ -1040,8 +1049,8 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownloadPng(preset.id)}
-                  aria-label={`Скачать PNG @2x: ${preset.title}`}
-                  title="Скачать PNG @2x"
+                  aria-label={t('forge.downloadPngAria', { title: preset.title })}
+                  title={t('forge.downloadPng')}
                   className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   <ImageIcon size={12} className="shrink-0" />
@@ -1050,8 +1059,8 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCopyJsx(preset.id)}
-                  aria-label={`Копировать React JSX: ${preset.title}`}
-                  title="Копировать React JSX"
+                  aria-label={t('forge.copyJsxAria', { title: preset.title })}
+                  title={t('forge.copyJsx')}
                   className="btn btn--ghost h-8 px-1 gap-1 text-micro min-w-0"
                 >
                   {feedbackId === `${preset.id}:jsx` ? (

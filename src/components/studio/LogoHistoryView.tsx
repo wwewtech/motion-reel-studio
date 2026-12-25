@@ -15,12 +15,14 @@ import {
 } from 'lucide-react';
 import { ICON_CATALOG, type CatalogIconItem } from '../../library/iconCatalog';
 import {
-  getStageLabelRu,
   LOGO_HISTORY_TIMELINES,
   TOTAL_LOGO_HISTORY_ERAS,
   type BrandLogoTimeline,
   type LogoHistoryEra,
 } from '../../library/logoHistoryData';
+import { useLocale } from '../../ui/locale';
+import { localize } from '../../i18n/localize';
+import type { StringKey } from '../../i18n';
 
 type HistoryGroupId = 'all' | 'tech' | 'google' | 'social' | 'ru' | 'dev';
 
@@ -245,13 +247,13 @@ const GROUP_BRAND_KEYS: Record<Exclude<HistoryGroupId, 'all'>, Set<string>> = {
   ]),
 };
 
-const GROUPS: { id: HistoryGroupId; label: string }[] = [
-  { id: 'all', label: 'Все бренды' },
-  { id: 'tech', label: 'AI и BigTech' },
-  { id: 'google', label: 'Экосистема Google' },
-  { id: 'social', label: 'Соцсети и мессенджеры' },
-  { id: 'ru', label: 'Российские бренды' },
-  { id: 'dev', label: 'Браузеры · Linux · Dev' },
+const GROUPS: { id: HistoryGroupId; labelKey: StringKey }[] = [
+  { id: 'all', labelKey: 'icons.historyGroupAll' },
+  { id: 'tech', labelKey: 'icons.historyGroupTech' },
+  { id: 'google', labelKey: 'icons.historyGroupGoogle' },
+  { id: 'social', labelKey: 'icons.historyGroupSocial' },
+  { id: 'ru', labelKey: 'icons.historyGroupRu' },
+  { id: 'dev', labelKey: 'icons.historyGroupDev' },
 ];
 
 const QUICK_HISTORY_QUERIES = [
@@ -260,8 +262,8 @@ const QUICK_HISTORY_QUERIES = [
   'OpenAI',
   'Microsoft',
   'VK',
-  'МТС',
-  'Т-Банк',
+  'MTS',
+  'T-Bank',
   'Instagram',
   'Firefox',
   '1976',
@@ -274,14 +276,23 @@ function getStageTextClass(stage: LogoHistoryEra['stage']): string {
   return 'text-ink-faint';
 }
 
+function stageLabelKey(stage: LogoHistoryEra['stage']): StringKey {
+  if (stage === 'first') return 'icons.stageFirst';
+  if (stage === 'old') return 'icons.stageOld';
+  return 'icons.stageNew';
+}
+
 export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
   onOpenIconInCatalog,
   onOpenEraInForge,
 }) => {
+  const { locale, t } = useLocale();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<HistoryGroupId>('all');
   const [darkSurface, setDarkSurface] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const stageLabel = (stage: LogoHistoryEra['stage']): string => t(stageLabelKey(stage));
 
   const iconById = useMemo(() => {
     const map = new Map<string, CatalogIconItem>();
@@ -300,14 +311,17 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
       if (!q) return true;
       const hay = [
         timeline.brandName,
+        localize(locale, timeline.brandName),
         timeline.brandKey,
-        ...timeline.eras.map((e) => `${e.years} ${e.label} ${getStageLabelRu(e.stage)}`),
+        ...timeline.eras.map(
+          (e) => `${e.years} ${localize(locale, e.label)} ${t(stageLabelKey(e.stage))}`,
+        ),
       ]
         .join(' ')
         .toLowerCase();
       return q.split(/\s+/).every((tok) => hay.includes(tok));
     });
-  }, [query, group]);
+  }, [query, group, locale, t]);
 
   const handleCopyEra = async (
     brand: BrandLogoTimeline,
@@ -327,6 +341,8 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
       }
     } else if (mode === 'svg' && era.format === 'png') {
       payload = `<img src="${era.url}" width="48" height="48" alt="${brand.brandName} (${era.years})" />`;
+    } else if (mode === 'jsx' && era.format === 'svg') {
+      payload = `<img src="${era.url}" width="48" height="48" alt="${brand.brandName} (${era.years})" />`;
     }
 
     void navigator.clipboard?.writeText(payload).catch(() => {});
@@ -343,12 +359,16 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
         <div className="min-w-0 max-w-3xl">
           <div className="flex items-center gap-2 text-ink font-semibold text-title">
             <History size={16} className="text-ink-faint shrink-0" />
-            <span>Эволюция логотипов: первый → старые → новый</span>
+            <span>{t('icons.historyTitle')}</span>
           </div>
           <p className="text-ui text-ink-muted leading-relaxed mt-1.5">
-            <span className="font-mono tnum text-ink">{LOGO_HISTORY_TIMELINES.length}</span> брендов
-            · <span className="font-mono tnum text-ink">{TOTAL_LOGO_HISTORY_ERAS}</span>{' '}
-            подтверждённых исторических логотипов (SVG и архивные PNG). Источник:{' '}
+            {t('icons.historyLead', {
+              brands: LOGO_HISTORY_TIMELINES.length.toLocaleString(
+                locale === 'en' ? 'en-US' : 'ru-RU',
+              ),
+              eras: TOTAL_LOGO_HISTORY_ERAS.toLocaleString(locale === 'en' ? 'en-US' : 'ru-RU'),
+              icons: ICON_CATALOG.length.toLocaleString(locale === 'en' ? 'en-US' : 'ru-RU'),
+            })}{' '}
             <a
               href="https://commons.wikimedia.org/"
               target="_blank"
@@ -356,20 +376,14 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
               className="text-ink underline underline-offset-2 decoration-line-strong hover:decoration-ink"
             >
               Wikimedia Commons
-            </a>{' '}
-            и официальные бренд-файлы. Статус истории для{' '}
-            <span className="font-mono tnum text-ink">
-              {ICON_CATALOG.length.toLocaleString('ru-RU')}
-            </span>{' '}
-            значков каталога виден в инспекторе вкладки «Пак иконок». Выдуманные ретро-версии не
-            создаются.
+            </a>
           </p>
         </div>
 
         <div
           className="segment self-start lg:self-center shrink-0"
           role="group"
-          aria-label="Фон превью истории логотипов"
+          aria-label={t('icons.historyPreviewBg')}
         >
           <button
             type="button"
@@ -378,7 +392,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
             className="segment__item inline-flex items-center gap-1.5 text-ui px-3 py-2"
           >
             <Moon size={13} />
-            <span>Тёмная</span>
+            <span>{t('icons.dark')}</span>
           </button>
           <button
             type="button"
@@ -387,7 +401,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
             className="segment__item inline-flex items-center gap-1.5 text-ui px-3 py-2"
           >
             <Sun size={13} />
-            <span>Светлая</span>
+            <span>{t('icons.light')}</span>
           </button>
         </div>
       </div>
@@ -403,15 +417,15 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по бренду или году: Apple, 1976, Google, OpenAI, VK, МТС, Т-Банк, Firefox, Spotify..."
-            aria-label="Поиск в истории логотипов"
+            placeholder={t('icons.historySearchPlaceholder')}
+            aria-label={t('icons.historySearch')}
             className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Очистить поиск"
+              aria-label={t('icons.clearSearch')}
               className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
             >
               <X size={14} />
@@ -420,7 +434,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
         </div>
 
         <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap">
-          <span className="text-ui text-ink-faint">Быстрый переход</span>
+          <span className="text-ui text-ink-faint">{t('icons.quickNav')}</span>
           {QUICK_HISTORY_QUERIES.map((term) => {
             const active = query.toLowerCase() === term.toLowerCase();
             return (
@@ -439,7 +453,11 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
           })}
         </div>
 
-        <div className="segment flex-wrap self-start" role="group" aria-label="Группы брендов">
+        <div
+          className="segment flex-wrap self-start"
+          role="group"
+          aria-label={t('icons.historyGroups')}
+        >
           {GROUPS.map((g) => {
             const active = group === g.id;
             const groupKeys = g.id === 'all' ? null : GROUP_BRAND_KEYS[g.id];
@@ -454,7 +472,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                 onClick={() => setGroup(g.id)}
                 className="segment__item inline-flex items-center gap-1.5 text-ui px-3 py-2"
               >
-                <span>{g.label}</span>
+                <span>{t(g.labelKey)}</span>
                 <span className="font-mono tnum text-micro text-ink-faint">{count}</span>
               </button>
             );
@@ -466,12 +484,9 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
       {filtered.length === 0 ? (
         <div className="rounded-lg bg-surface py-14 px-6 text-center">
           <div className="text-body font-semibold text-ink">
-            По запросу «{query}» бренды с подтверждённой историей не найдены
+            {t('icons.historyEmpty', { query })}
           </div>
-          <p className="text-ui text-ink-muted mt-1.5">
-            Попробуйте название крупного бренда (Apple, Google, OpenAI, Microsoft, VK, МТС,
-            Telegram, Firefox) или год (1976, 1998, 2006).
-          </p>
+          <p className="text-ui text-ink-muted mt-1.5">{t('icons.historyEmptyHint')}</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -486,9 +501,13 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                 {/* Brand header */}
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
                   <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <h2 className="text-body font-semibold text-ink">{brand.brandName}</h2>
+                    <h2 className="text-body font-semibold text-ink">
+                      {localize(locale, brand.brandName)}
+                    </h2>
                     <span className="text-micro text-ink-faint font-mono tnum">
-                      {firstEra?.years} → {lastEra?.years} · {brand.eras.length} версий
+                      {localize(locale, firstEra?.years ?? '')} →{' '}
+                      {localize(locale, lastEra?.years ?? '')} ·{' '}
+                      {t('icons.historyVersionCount', { count: brand.eras.length })}
                     </span>
                   </div>
                   {catalogItem && onOpenIconInCatalog && (
@@ -498,7 +517,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                       className="text-ui text-ink-muted hover:text-ink inline-flex items-center gap-1.5 self-start sm:self-auto"
                     >
                       <Sparkles size={13} />
-                      <span>Открыть в паке иконок</span>
+                      <span>{t('icons.openInPack')}</span>
                     </button>
                   )}
                 </div>
@@ -521,12 +540,17 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                           <div className="space-y-0.5">
                             <div className="flex items-center justify-between gap-2 text-micro font-medium">
                               <span className={getStageTextClass(era.stage)}>
-                                {getStageLabelRu(era.stage)}
+                                {stageLabel(era.stage)}
                               </span>
-                              <span className="font-mono tnum text-ink">{era.years}</span>
+                              <span className="font-mono tnum text-ink">
+                                {localize(locale, era.years)}
+                              </span>
                             </div>
-                            <div className="text-ui text-ink-muted truncate" title={era.label}>
-                              {era.label}
+                            <div
+                              className="text-ui text-ink-muted truncate"
+                              title={localize(locale, era.label)}
+                            >
+                              {localize(locale, era.label)}
                             </div>
                           </div>
 
@@ -537,7 +561,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                           >
                             <img
                               src={era.url}
-                              alt={`${brand.brandName} ${era.years} — ${era.label}`}
+                              alt={`${localize(locale, brand.brandName)} ${localize(locale, era.years)} — ${localize(locale, era.label)}`}
                               loading="lazy"
                               decoding="async"
                               className={`max-h-[54px] max-w-[164px] w-auto h-auto object-contain select-none ${monoClass}`}
@@ -550,21 +574,21 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                                 type="button"
                                 onClick={() => void handleCopyEra(brand, era, 'svg')}
                                 className="btn btn--ghost flex-1 h-8 px-2 text-micro"
-                                title={isSvg ? 'Копировать SVG-код' : 'Копировать HTML <img>'}
+                                title={isSvg ? t('icons.copySvgCode') : t('icons.copyHtmlImg')}
                               >
                                 {copiedId === svgKey ? <Check size={12} /> : <Copy size={12} />}
                                 <span>
-                                  {copiedId === svgKey ? 'Готово' : isSvg ? 'SVG' : 'IMG'}
+                                  {copiedId === svgKey ? t('icons.copied') : isSvg ? 'SVG' : 'IMG'}
                                 </span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => void handleCopyEra(brand, era, 'jsx')}
                                 className="btn btn--ghost flex-1 h-8 px-2 text-micro"
-                                title="Копировать JSX"
+                                title={t('icons.copyJsxShort')}
                               >
                                 {copiedId === jsxKey ? <Check size={12} /> : <Code2 size={12} />}
-                                <span>{copiedId === jsxKey ? 'Готово' : 'JSX'}</span>
+                                <span>{copiedId === jsxKey ? t('icons.copied') : 'JSX'}</span>
                               </button>
                               {catalogItem && isSvg && onOpenEraInForge && (
                                 <button
@@ -573,8 +597,8 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                                     onOpenEraInForge(catalogItem, `history:${era.key}`)
                                   }
                                   className="btn btn--icon h-8 w-8"
-                                  title="Открыть эту историческую версию в генераторе 12 стилей"
-                                  aria-label="Открыть версию в генераторе 12 стилей"
+                                  title={t('icons.openInForgeTitle')}
+                                  aria-label={t('icons.openInForgeAria')}
                                 >
                                   <Wand2 size={12} />
                                 </button>
@@ -586,7 +610,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex items-center justify-between gap-1 text-micro text-ink-faint hover:text-ink transition-colors truncate"
-                              title={`Источник: ${era.sourceLabel}`}
+                              title={t('icons.source', { source: era.sourceLabel })}
                             >
                               <span className="truncate">
                                 {era.format.toUpperCase()} ·{' '}

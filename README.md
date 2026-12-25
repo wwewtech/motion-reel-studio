@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <strong>Русский</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ED8839.svg" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
@@ -50,6 +54,7 @@ Motion Reel Studio — не видеоредактор, а **конструкт�
 - **Рендер в MP4**: `npm run render` — Chrome/Edge + ffmpeg, H.264/AAC, звук из `OfflineAudioContext`.
 - **Процедурный звук**: 12 типов cues синтезируются на Web Audio, в репозитории нет аудиофайлов.
 - **Библиотека**: 1925 иконок и брендов, 3832 SVG-варианта, 195 историй логотипов (609 эр), 101 портрет IT/ИИ, 49 motion-компонентов.
+- **Два языка**: весь интерфейс, разделы библиотеки и метаданные каталога доступны на русском и английском (`EN` в шапке). Выбор сохраняется в `localStorage`.
 - **Open UI**: 2475 разобранных UI-взаимодействий — галерея с постерами, видео и ссылками на гиды.
 - **Экспорт**: SVG, JSX-сниппет, скачивание файла, JSON-манифест компонентов для агентов.
 - **Состояние в URL**: `?reel=neon-audit&t=12.6&mode=compare&fps=120` — ссылка на конкретный кадр.
@@ -70,8 +75,8 @@ npm run dev
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → 91 тест → сборка
-npm run smoke    # 35 проверок в headless Chrome по собранному dist/
+npm run check    # typecheck → lint → переводы → 102 теста → сборка
+npm run smoke    # 43 проверки в headless Chrome по собранному dist/
 ```
 
 ## Рендер видео
@@ -99,14 +104,16 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                 |
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
 | `npm run lint`          | ESLint: правила react-hooks и обычные JS-правила                |
-| `npm test`              | Vitest — 91 тест                                                |
+| `npm run i18n:check`    | Проверяет, что у каждой видимой строки каталога есть перевод    |
+| `npm test`              | Vitest — 102 теста                                              |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
 | `npm run check`         | Typecheck → lint → тесты → сборка (как в CI)                    |
 | `npm run render`        | Рендер ролика в MP4 1080×1920                                   |
 | `npm run screenshots`   | Пересобрать `docs/screenshots/` из `dist/`                      |
 | `npm run demo`          | Пересобрать демо `docs/demo/` (MP4 + GIF)                       |
-| `npm run smoke`         | Проверить собранный `dist/` в headless Chrome (35 проверок)     |
+| `npm run smoke`         | Проверить собранный `dist/` в headless Chrome (43 проверки)     |
+| `npm run smoke:en`      | Проверить, что в EN-режиме нет русских надписей вне сцены       |
 | `npm run smoke:render`  | Проверить рендер: 0.5 с в 270×480 через ffmpeg                  |
 | `npm run release:pack`  | Собрать `release/motion-reel-studio-<version>.tar.gz` + SHA-256 |
 | `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита             |
@@ -209,7 +216,7 @@ export const MY_REEL: ReelConfig = {
 ## Производительность
 
 Библиотека (≈1.5 МБ данных) вынесена в ленивый чанк и грузится только при открытии вкладки
-«Библиотека». Основной бандл — **557 КБ** (161 КБ gzip), библиотека — 1.53 МБ (431 КБ gzip),
+«Библиотека». Основной бандл — **594 КБ** (172 КБ gzip), пак иконок — 1.25 МБ (359 КБ gzip),
 CSS — 107 КБ (18 КБ gzip). Индекс Open UI лежит отдельным JSON в `public/assets/open-ui/`
 и в бандл не попадает.
 

@@ -40,15 +40,17 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 91 тест в 23 файлах (включая `src/release.test.ts`,
+- Vitest — 102 теста в 25 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`).
-- `npm run build` — основной бандл 557 КБ (161 КБ gzip), библиотека 1.53 МБ
-  (431 КБ gzip), CSS 107 КБ (18 КБ gzip).
+- `npm run build` — основной бандл 594 КБ (172 КБ gzip), пак иконок 1.25 МБ
+  (359 КБ gzip), оверлей переводов 134 КБ (46 КБ gzip), CSS 107 КБ (18 КБ gzip).
 - `npx prettier --check .` — чисто.
-- `npm run smoke` — 35 проверок в headless Chrome по собранному `dist/`: плеер,
+- `npm run i18n:check` — все 1542 видимые строки каталога имеют английский перевод.
+- `npm run smoke` — 43 проверки в headless Chrome по собранному `dist/`: плеер,
   горячие клавиши (включая `Space` на сфокусированной кнопке), сравнение 1:1,
   сцены, все разделы библиотеки, Open UI (48 карточек, webp-постеры, поиск,
   диалог с фокус-ловушкой и возвратом фокуса), мобильный 390px, ошибки консоли.
+- `npm run smoke:en` — EN-режим не показывает русский текст вне сцены реконструкции.
 - `npm run render` (1 секунда `dual-review`, 30 fps) — MP4 с H.264/AAC.
 - `npm run demo` — MP4 1080×1920 @ 60 fps, 10.0 с; GIF 200 кадров.
 - Архив распакован в чистую папку и проверен в Chrome со статического сервера:

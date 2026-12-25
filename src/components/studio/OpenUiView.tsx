@@ -9,18 +9,21 @@ import {
   loadOpenUiGuide,
   openUiGuideUrl,
   openUiPosterUrl,
+  OpenUiError,
   type OpenUiCatalog,
   type OpenUiDetails,
   type OpenUiDetailsIndex,
   type OpenUiEntry,
   type OpenUiSection,
 } from '../../library/openUiCatalog';
+import type { StringKey } from '../../i18n';
+import { useLocale } from '../../ui/locale';
 
-const SECTIONS: { id: OpenUiSection | 'all'; label: string }[] = [
-  { id: 'all', label: 'Все' },
-  { id: 'shots', label: 'Экраны приложений' },
-  { id: 'appsites', label: 'Сайты' },
-  { id: 'motion', label: 'Motion-ролики' },
+const SECTIONS: { id: OpenUiSection | 'all'; labelKey: StringKey }[] = [
+  { id: 'all', labelKey: 'openui.all' },
+  { id: 'shots', labelKey: 'openui.shots' },
+  { id: 'appsites', labelKey: 'openui.appsites' },
+  { id: 'motion', labelKey: 'openui.motion' },
 ];
 
 const PAGE_SIZE = 48;
@@ -56,6 +59,7 @@ interface OpenUiViewProps {
 
 /** Open UI is a remote library; a failed load must be retryable. */
 export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRefChange }) => {
+  const { locale, t } = useLocale();
   const [catalog, setCatalog] = useState<OpenUiCatalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -131,12 +135,20 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
         }
       })
       .catch((reason: unknown) => {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : 'Неизвестная ошибка');
+        if (!cancelled) {
+          if (reason instanceof OpenUiError) {
+            setError(
+              t(`openui.error.${reason.code}` as StringKey, { detail: reason.detail ?? '' }),
+            );
+          } else {
+            setError(reason instanceof Error ? reason.message : t('openui.unknownError'));
+          }
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [attempt]);
+  }, [attempt, t]);
 
   // The detail dialog is modal: Escape closes it, Tab stays inside it and focus
   // returns to the card that opened it. The trigger is captured at click time
@@ -213,20 +225,20 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
   };
 
   if (!catalog && !error) {
-    return <p className="text-ui text-ink-muted py-16 text-center">Загружаем Open UI…</p>;
+    return <p className="text-ui text-ink-muted py-16 text-center">{t('openui.loading')}</p>;
   }
 
   if (error) {
     return (
       <div className="rounded-lg bg-surface px-6 py-12 text-center">
-        <p className="text-body text-ink">Каталог Open UI не загрузился</p>
+        <p className="text-body text-ink">{t('openui.loadError')}</p>
         <p className="text-ui text-ink-muted mt-1.5">{error}</p>
         <button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
           className="btn btn--ghost mt-4"
         >
-          Повторить
+          {t('openui.retry')}
         </button>
       </div>
     );
@@ -239,10 +251,12 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
   return (
     <div ref={rootRef} className="space-y-5 min-w-0">
       <p className="text-ui text-ink-muted max-w-3xl">
-        <span className="text-ink">{catalog.entries.length}</span> разобранных взаимодействий из{' '}
-        {catalog.counts.shots} роликов приложений, {catalog.counts.appsites} сайтов и{' '}
-        {catalog.counts.motion} motion-роликов. Карточка открывает запись, гид и оригинал — каталог
-        ссылается на Open UI, а не копирует его.
+        {t('openui.lead', {
+          count: catalog.entries.length,
+          shots: catalog.counts.shots,
+          appsites: catalog.counts.appsites,
+          motion: catalog.counts.motion,
+        })}
       </p>
 
       {/* Search */}
@@ -258,8 +272,8 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
             setQuery(event.target.value);
             setVisible(PAGE_SIZE);
           }}
-          placeholder="Поиск по приложению, названию или тегу: Bevel, onboarding, carousel, swipe…"
-          aria-label="Поиск по Open UI"
+          placeholder={t('openui.searchPlaceholder')}
+          aria-label={t('openui.searchAria')}
           className="w-full h-11 pl-10 pr-10 rounded-sm bg-surface border border-line text-body text-ink placeholder:text-ink-faint transition-colors hover:border-line-strong"
         />
         {query && (
@@ -269,7 +283,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
               setQuery('');
               setVisible(PAGE_SIZE);
             }}
-            aria-label="Очистить поиск"
+            aria-label={t('openui.clearSearch')}
             className="btn btn--icon absolute right-1 top-1/2 -translate-y-1/2"
           >
             <X size={14} />
@@ -280,7 +294,11 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
       {/* Section + category */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="segment flex-wrap self-start" role="group" aria-label="Раздел Open UI">
+          <div
+            className="segment flex-wrap self-start"
+            role="group"
+            aria-label={t('openui.sectionAria')}
+          >
             {SECTIONS.map((item) => (
               <button
                 key={item.id}
@@ -292,13 +310,13 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                 }}
                 className="segment__item inline-flex items-center gap-1.5 font-sans text-ui px-3 py-2"
               >
-                {item.label}
+                {t(item.labelKey)}
               </button>
             ))}
           </div>
 
           <label className="flex items-center gap-2 text-ui text-ink-faint">
-            <span>Категория</span>
+            <span>{t('openui.category')}</span>
             <select
               value={category}
               onChange={(event) => {
@@ -307,7 +325,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
               }}
               className="h-9 rounded-sm bg-surface border border-line px-2 text-ui text-ink"
             >
-              <option value="">Все категории</option>
+              <option value="">{t('openui.allCategories')}</option>
               {categories.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.value} ({item.count})
@@ -320,7 +338,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="text-ui text-ink-faint inline-flex items-center gap-1.5">
             <Tag size={13} />
-            Теги
+            {t('openui.tags')}
           </span>
           {tags.map((item) => (
             <button
@@ -345,24 +363,23 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
       {/* Summary */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-ui text-ink-muted">
         <p>
-          Показано <span className="font-mono tnum text-ink">{shown.length}</span> из{' '}
-          <span className="font-mono tnum text-ink">{filtered.length}</span>
+          {t('openui.showing', { shown: shown.length, total: filtered.length })}
           {hasFilters && (
             <>
               {' '}
-              · фильтр:{' '}
+              · {t('openui.filterLabel')}:{' '}
               <button
                 type="button"
                 onClick={resetFilters}
                 className="text-ink underline underline-offset-2"
               >
-                сбросить
+                {t('openui.reset')}
               </button>
             </>
           )}
         </p>
         <span className="text-micro text-ink-faint">
-          Источник каталога:{' '}
+          {t('openui.catalogSource')}{' '}
           <span className="font-mono">{catalog.source.replace('https://github.com/', '')}</span>
         </span>
       </div>
@@ -370,10 +387,8 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
       {/* Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-lg bg-surface px-6 py-14 text-center">
-          <p className="text-body text-ink">Ничего не найдено</p>
-          <p className="text-ui text-ink-muted mt-1.5">
-            Попробуйте другое слово или сбросьте фильтры.
-          </p>
+          <p className="text-body text-ink">{t('openui.empty')}</p>
+          <p className="text-ui text-ink-muted mt-1.5">{t('openui.emptyHint')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-4">
@@ -421,7 +436,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
             onClick={() => setVisible((n) => n + PAGE_SIZE)}
             className="btn btn--ghost"
           >
-            Показать ещё {Math.min(PAGE_SIZE, filtered.length - visible)}
+            {t('openui.showMore', { count: Math.min(PAGE_SIZE, filtered.length - visible) })}
           </button>
         </div>
       )}
@@ -448,13 +463,13 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                   #{active.ref}
                   {active.category ? ` · ${active.category}` : ''}
                   {active.size ? ` · ${active.size}` : ''}
-                  {active.duration ? ` · ${formatOpenUiDuration(active.duration)}` : ''}
+                  {active.duration ? ` · ${formatOpenUiDuration(active.duration, locale)}` : ''}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveRef(null)}
-                aria-label="Закрыть"
+                aria-label={t('openui.close')}
                 className="btn btn--icon shrink-0"
                 autoFocus
               >
@@ -474,15 +489,11 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
               />
 
               {details?.short && <p className="text-body text-ink">{details.short}</p>}
-              {detailsError && (
-                <p className="text-ui text-ink-faint">
-                  Описание не загрузилось — откройте гид Open UI.
-                </p>
-              )}
+              {detailsError && <p className="text-ui text-ink-faint">{t('openui.detailsError')}</p>}
               {details?.prompt && (
                 <div className="rounded-md bg-ground border border-line p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-micro text-ink-faint">Промпт для агента</p>
+                    <p className="text-micro text-ink-faint">{t('openui.prompt')}</p>
                     <button
                       type="button"
                       onClick={() =>
@@ -490,7 +501,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                       }
                       className="text-ui text-ink-faint hover:text-ink"
                     >
-                      Копировать
+                      {t('openui.copy')}
                     </button>
                   </div>
                   <p className="text-ui text-ink-muted mt-1.5 leading-relaxed">{details.prompt}</p>
@@ -524,7 +535,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                   className="btn btn--ghost"
                 >
                   <ExternalLink size={14} />
-                  <span>Гид Open UI</span>
+                  <span>{t('openui.guide')}</span>
                 </a>
                 <a
                   href={`${catalog.source}/blob/main/guides/references/${encodeURIComponent(active.ref)}/DESIGN.md`}
@@ -533,7 +544,7 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                   className="btn btn--ghost"
                 >
                   <ExternalLink size={14} />
-                  <span>Гид на GitHub</span>
+                  <span>{t('openui.guideGithub')}</span>
                 </a>
                 <a
                   href={catalog.source}
@@ -542,13 +553,13 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
                   className="btn btn--ghost"
                 >
                   <ExternalLink size={14} />
-                  <span>Репозиторий Open UI</span>
+                  <span>{t('openui.repo')}</span>
                 </a>
               </div>
 
               {details && details.long && (
                 <div className="space-y-1.5">
-                  <p className="text-micro text-ink-faint">Как это устроено</p>
+                  <p className="text-micro text-ink-faint">{t('openui.howItWorks')}</p>
                   <p className="text-ui text-ink-muted leading-relaxed">{details.long}</p>
                 </div>
               )}
@@ -556,12 +567,10 @@ export const OpenUiView: React.FC<OpenUiViewProps> = ({ initialRef = null, onRef
               {(guide || guideError) && (
                 <details className="rounded-md bg-ground border border-line p-3">
                   <summary className="text-micro text-ink-faint cursor-pointer">
-                    Гид Open UI (DESIGN.md)
+                    {t('openui.guidePanel')}
                   </summary>
                   {guideError ? (
-                    <p className="text-ui text-ink-muted mt-2">
-                      Гид не загрузился — откройте его на GitHub.
-                    </p>
+                    <p className="text-ui text-ink-muted mt-2">{t('openui.guideError')}</p>
                   ) : (
                     <pre className="mt-2 whitespace-pre-wrap text-ui text-ink-muted leading-relaxed font-sans">
                       {guide}
