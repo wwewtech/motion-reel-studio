@@ -37,8 +37,6 @@ import { GlassCard, ProgressTrack, StatusIndicator } from '../motion/Primitives'
 import { ALEKSEEV_AVATAR_SRC } from '../../motion/reels';
 import { TECH_LEADERS } from '../../library/techLeadersData';
 import {
-  buildAgentComponentManifest,
-  buildSingleComponentAgentSpec,
   COMPONENT_META_BY_ID,
   filterComponentMetadata,
   getTopComponentTags,
@@ -46,6 +44,10 @@ import {
   SCENE_ROLE_OPTIONS,
   type SceneRoleId,
 } from '../../library/componentRegistry';
+import {
+  buildLocalizedAgentComponentManifest,
+  buildLocalizedAgentComponentSpec,
+} from '../../library/componentManifest';
 import { EXTRA_VIDEO_COMPONENTS, type ComponentGroup } from './extraVideoAssets';
 import { useLocale } from '../../ui/locale';
 import { localize } from '../../i18n/localize';
@@ -1572,8 +1574,9 @@ export const StandardComponentsKit: React.FC = () => {
         group,
         role,
         tag: activeTag,
+        locale,
       }),
-    [query, group, role, activeTag],
+    [query, group, role, activeTag, locale],
   );
 
   const hasFilters = Boolean(query.trim() || group !== 'all' || role !== 'all' || activeTag);
@@ -1593,18 +1596,20 @@ export const StandardComponentsKit: React.FC = () => {
   const handleCopyAgentSpec = (spec: StandardComponentSpec) => {
     const meta = COMPONENT_META_BY_ID[spec.id];
     if (!meta) return;
-    void navigator.clipboard?.writeText(buildSingleComponentAgentSpec(meta)).catch(() => {});
+    void navigator.clipboard
+      ?.writeText(buildLocalizedAgentComponentSpec(meta, locale))
+      .catch(() => {});
     triggerCopied(`spec:${spec.id}`);
   };
 
   const handleCopyManifest = () => {
-    const payload = JSON.stringify(buildAgentComponentManifest(), null, 2);
+    const payload = JSON.stringify(buildLocalizedAgentComponentManifest(locale), null, 2);
     void navigator.clipboard?.writeText(payload).catch(() => {});
     triggerCopied('manifest');
   };
 
   const handleDownloadManifest = () => {
-    const payload = JSON.stringify(buildAgentComponentManifest(), null, 2);
+    const payload = JSON.stringify(buildLocalizedAgentComponentManifest(locale), null, 2);
     const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

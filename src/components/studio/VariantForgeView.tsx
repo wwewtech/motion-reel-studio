@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  buildIconSvgMarkup,
   filterIconCatalog,
   getStaticAssetUrl,
   ICON_CATALOG,
@@ -22,6 +21,7 @@ import {
 import { CatalogIconRenderer } from './IconRenderer';
 import { useLocale } from '../../ui/locale';
 import { localize } from '../../i18n/localize';
+import { buildLocalizedIconSvg, localizedIconUsage } from '../../library/iconExport';
 import type { StringKey } from '../../i18n';
 
 interface VariantForgeViewProps {
@@ -270,6 +270,8 @@ function buildVariantJsx(
   variant: CatalogOfficialVariant | null,
   accent: string,
   pillLabel: string,
+  alt: string = item.title,
+  usage: string = item.jsxUsage,
 ): string {
   const src = getStaticAssetUrl(
     item,
@@ -277,14 +279,14 @@ function buildVariantJsx(
     variant,
   );
   const iconTag = src
-    ? `<img src="${src}" alt="${item.title}" className="w-8 h-8 object-contain${
+    ? `<img src="${src}" alt="${alt}" className="w-8 h-8 object-contain${
         preset === 'solid-brand' || preset === 'mono-white'
           ? ' brightness-0 invert'
           : preset === 'mono-ink'
             ? ' brightness-0'
             : ''
       }" />`
-    : item.jsxUsage;
+    : usage;
 
   switch (preset) {
     case 'raw':
@@ -339,7 +341,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   const [radiusPct, setRadiusPct] = useState<number>(24);
   const [padPct, setPadPct] = useState<number>(22);
   const [exportSize, setExportSize] = useState<number>(256);
-  const [pillLabel, setPillLabel] = useState<string>(defaultItem.title);
+  const [pillLabel, setPillLabel] = useState<string>('');
   const [rawSvgCache, setRawSvgCache] = useState<string>('');
   const [feedbackId, setFeedbackId] = useState<string | null>(null);
 
@@ -384,14 +386,14 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
         }
       }
       if (!cancelled) {
-        setRawSvgCache(buildIconSvgMarkup(selectedItem, 64, true, activeVariant));
+        setRawSvgCache(buildLocalizedIconSvg(selectedItem, locale, 64, true, activeVariant));
       }
     };
     void loadSvg();
     return () => {
       cancelled = true;
     };
-  }, [selectedItem, activeVariant]);
+  }, [selectedItem, activeVariant, locale]);
 
   const searchHits = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -399,13 +401,13 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
         Boolean,
       ) as CatalogIconItem[];
     }
-    return filterIconCatalog(ICON_CATALOG, searchQuery, 'all').slice(0, 18);
-  }, [searchQuery]);
+    return filterIconCatalog(ICON_CATALOG, searchQuery, 'all', false, locale).slice(0, 18);
+  }, [searchQuery, locale]);
 
   const handleSelectItem = (item: CatalogIconItem) => {
     setSelectedItem(item);
     setSelectedVariantKey(item.officialVariants?.[0]?.key ?? null);
-    setPillLabel(item.title);
+    setPillLabel('');
     if (item.hex) setAccent(`#${item.hex}`);
     setShowPicker(false);
   };
@@ -458,14 +460,15 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
   };
 
   const getPresetSvg = (presetId: StylePresetId) => {
-    const base = rawSvgCache || buildIconSvgMarkup(selectedItem, 64, true, activeVariant);
+    const base =
+      rawSvgCache || buildLocalizedIconSvg(selectedItem, locale, 64, true, activeVariant);
     return buildCompositeSvg(
       presetId,
       base,
       accent,
       radiusPct,
       padPct,
-      pillLabel || selectedItem.title,
+      pillLabel || localize(locale, selectedItem.title),
       exportSize,
     );
   };
@@ -482,7 +485,9 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
       selectedItem,
       activeVariant,
       accent,
-      pillLabel || selectedItem.title,
+      pillLabel || localize(locale, selectedItem.title),
+      localize(locale, selectedItem.title),
+      localizedIconUsage(selectedItem, locale),
     );
     void navigator.clipboard?.writeText(jsx).catch(() => {});
     flashFeedback(`${presetId}:jsx`);
@@ -981,7 +986,7 @@ export const VariantForgeView: React.FC<VariantForgeViewProps> = ({
             <div className="flex items-center gap-2">
               <input
                 type="text"
-                value={pillLabel}
+                value={pillLabel || localize(locale, selectedItem.title)}
                 onChange={(e) => setPillLabel(e.target.value)}
                 aria-label={t('forge.cliLabel')}
                 className="flex-1 min-w-0 h-9 px-2.5 rounded-sm bg-ground border border-line focus-visible:border-line-strong text-ui text-ink"

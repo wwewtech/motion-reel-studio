@@ -13,8 +13,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  buildIconJsxSnippet,
-  buildIconSvgMarkup,
   filterIconCatalog,
   getStaticAssetUrl,
   ICON_CATALOG,
@@ -32,6 +30,11 @@ import {
 import { CatalogIconRenderer } from './IconRenderer';
 import { useLocale } from '../../ui/locale';
 import { localize } from '../../i18n/localize';
+import {
+  buildLocalizedIconJsx,
+  buildLocalizedIconSvg,
+  localizedIconUsage,
+} from '../../library/iconExport';
 import type { StringKey } from '../../i18n';
 
 export interface LibraryIconsProps {
@@ -86,8 +89,8 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
   const [copiedMode, setCopiedMode] = useState<'svg' | 'jsx' | null>(null);
 
   const filtered = useMemo(
-    () => filterIconCatalog(ICON_CATALOG, query, category, onlyWithHistory),
-    [query, category, onlyWithHistory],
+    () => filterIconCatalog(ICON_CATALOG, query, category, onlyWithHistory, locale),
+    [query, category, onlyWithHistory, locale],
   );
 
   const selectedIcon = useMemo<CatalogIconItem | null>(() => {
@@ -164,7 +167,13 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
 
   const buildSvgPayload = async (): Promise<string> => {
     if (!selectedIcon) return '';
-    let payload = buildIconSvgMarkup(selectedIcon, iconSize, darkSurface, activeOfficialVariant);
+    let payload = buildLocalizedIconSvg(
+      selectedIcon,
+      locale,
+      iconSize,
+      darkSurface,
+      activeOfficialVariant,
+    );
     const staticUrl = getStaticAssetUrl(selectedIcon, false, activeOfficialVariant);
     if (staticUrl && !staticUrl.toLowerCase().endsWith('.png')) {
       try {
@@ -184,7 +193,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
     const payload =
       mode === 'svg'
         ? await buildSvgPayload()
-        : buildIconJsxSnippet(selectedIcon, iconSize, activeOfficialVariant);
+        : buildLocalizedIconJsx(selectedIcon, locale, iconSize, activeOfficialVariant);
 
     void navigator.clipboard?.writeText(payload).catch(() => {});
     setCopiedMode(mode);
@@ -718,7 +727,7 @@ export const LibraryIcons: React.FC<LibraryIconsProps> = ({
                   <div className="font-mono text-micro text-ink-faint truncate mt-0.5">
                     {activeOfficialVariant
                       ? activeOfficialVariant.url
-                      : `${selectedIcon.jsxImport} · ${selectedIcon.jsxUsage}`}
+                      : `${selectedIcon.jsxImport} · ${localizedIconUsage(selectedIcon, locale)}`}
                   </div>
                 </div>
               </div>

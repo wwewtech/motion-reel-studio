@@ -1,5 +1,7 @@
 # Code of Conduct
 
+<p align="center"><a href="CODE_OF_CONDUCT.en.md">English</a> · <strong>Русский</strong></p>
+
 ## Наше обязательство
 
 Мы хотим, чтобы участие в этом проекте было безопасным, дружелюбным и продуктивным

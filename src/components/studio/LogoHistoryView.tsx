@@ -329,7 +329,7 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
     mode: 'svg' | 'jsx',
   ) => {
     const key = `${brand.brandKey}:${era.key}:${mode}`;
-    let payload = `<img src="${era.url}" width={48} height={48} alt="${brand.brandName} (${era.years})" />`;
+    let payload = `<img src="${era.url}" width={48} height={48} alt="${localize(locale, brand.brandName)} (${localize(locale, era.years)})" />`;
     if (mode === 'svg' && era.format === 'svg') {
       try {
         const res = await fetch(era.url);
@@ -340,9 +340,9 @@ export const LogoHistoryView: React.FC<LogoHistoryViewProps> = ({
         // Fallback to img tag
       }
     } else if (mode === 'svg' && era.format === 'png') {
-      payload = `<img src="${era.url}" width="48" height="48" alt="${brand.brandName} (${era.years})" />`;
+      payload = `<img src="${era.url}" width="48" height="48" alt="${localize(locale, brand.brandName)} (${localize(locale, era.years)})" />`;
     } else if (mode === 'jsx' && era.format === 'svg') {
-      payload = `<img src="${era.url}" width="48" height="48" alt="${brand.brandName} (${era.years})" />`;
+      payload = `<img src="${era.url}" width="48" height="48" alt="${localize(locale, brand.brandName)} (${localize(locale, era.years)})" />`;
     }
 
     void navigator.clipboard?.writeText(payload).catch(() => {});

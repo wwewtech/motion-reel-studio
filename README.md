@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-91%20passing-2E7D32.svg" alt="91 tests" />
+  <img src="https://img.shields.io/badge/tests-114%20passing-2E7D32.svg" alt="114 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -75,7 +75,7 @@ npm run dev
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → lint → переводы → 102 теста → сборка
+npm run check    # typecheck → lint → переводы → 114 тестов → сборка
 npm run smoke    # 43 проверки в headless Chrome по собранному dist/
 ```
 
@@ -105,7 +105,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
 | `npm run lint`          | ESLint: правила react-hooks и обычные JS-правила                |
 | `npm run i18n:check`    | Проверяет, что у каждой видимой строки каталога есть перевод    |
-| `npm test`              | Vitest — 102 теста                                              |
+| `npm test`              | Vitest — 114 тестов                                             |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
 | `npm run check`         | Typecheck → lint → тесты → сборка (как в CI)                    |

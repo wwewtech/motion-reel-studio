@@ -1,5 +1,7 @@
 # Design system
 
+<p align="center"><a href="DESIGN-SYSTEM.en.md">English</a> · <strong>Русский</strong></p>
+
 The studio's interface follows the **Taste Skill** rules vendored in
 `skills/taste-skill/` (see [skills/taste-skill/UPSTREAM.md](../skills/taste-skill/UPSTREAM.md)).
 This file records what that means for this project and which files own what.

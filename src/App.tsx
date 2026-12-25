@@ -20,6 +20,7 @@ import { LocaleProvider } from './ui/locale';
 import { useLocale } from './ui/locale';
 import { ensureDataEn, localize } from './i18n/localize';
 import { shouldHandleShortcut } from './ui/shortcuts';
+import { applyPageMeta } from './ui/pageMeta';
 import { parseStudioUrl, replaceStudioUrl } from './ui/studioUrl';
 
 type ViewTab = 'player' | 'compare' | 'scenes' | 'library';
@@ -167,7 +168,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    applyPageMeta(locale);
   }, [locale]);
 
   // The catalogue overlay (scene titles, component copy, logo eras) is fetched

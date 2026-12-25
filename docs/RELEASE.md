@@ -1,5 +1,7 @@
 # Релизный чеклист
 
+<p align="center"><a href="RELEASE.en.md">English</a> · <strong>Русский</strong></p>
+
 Текущая версия: **1.1.0** (см. `package.json`, `CHANGELOG.md`).
 
 ## Как выпустить
@@ -40,19 +42,24 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 102 теста в 25 файлах (включая `src/release.test.ts`,
-  `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`).
+- Vitest — 114 тестов в 28 файлах (включая `src/release.test.ts`,
+  `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
+  `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,
+  `src/ui/pageMeta.test.ts`).
 - `npm run build` — основной бандл 594 КБ (172 КБ gzip), пак иконок 1.25 МБ
   (359 КБ gzip), оверлей переводов 134 КБ (46 КБ gzip), CSS 107 КБ (18 КБ gzip).
 - `npx prettier --check .` — чисто.
 - `npm run i18n:check` — все 1542 видимые строки каталога имеют английский перевод.
 - `npm run smoke` — 43 проверки в headless Chrome по собранному `dist/`: плеер,
   горячие клавиши (включая `Space` на сфокусированной кнопке), сравнение 1:1,
-  сцены, все разделы библиотеки, Open UI (48 карточек, webp-постеры, поиск,
-  диалог с фокус-ловушкой и возвратом фокуса), мобильный 390px, ошибки консоли.
+  сцены, все разделы библиотеки, EN-режим в плеере и всех разделах библиотеки,
+  Open UI (48 карточек, webp-постеры, поиск, диалог с фокус-ловушкой и возвратом
+  фокуса), мобильный 390px, ошибки консоли.
 - `npm run smoke:en` — EN-режим не показывает русский текст вне сцены реконструкции.
 - `npm run render` (1 секунда `dual-review`, 30 fps) — MP4 с H.264/AAC.
 - `npm run demo` — MP4 1080×1920 @ 60 fps, 10.0 с; GIF 200 кадров.
+- Метаданные страницы, манифесты и экспортные сниппеты следуют выбранному языку
+  (`npm run smoke:en` и тесты `pageMeta`, `componentManifest`, `iconExport`).
 - Архив распакован в чистую папку и проверен в Chrome со статического сервера:
   Open UI и плеер работают.
 - `npm audit` — 0 уязвимостей.

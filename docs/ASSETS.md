@@ -1,5 +1,7 @@
 # Ассеты и их лицензии
 
+<p align="center"><a href="ASSETS.en.md">English</a> · <strong>Русский</strong></p>
+
 Код проекта — MIT ([LICENSE](../LICENSE)). Всё, что лежит в `public/assets/`,
 пришло из сторонних открытых наборов и **сохраняет лицензии своих источников**.
 

@@ -94,6 +94,28 @@ export const STRINGS = {
   'sfx.expand.name': { ru: 'Раскрытие', en: 'Expand' },
   'sfx.expand.desc': { ru: 'Плавное раскрытие панели', en: 'Smooth panel expansion' },
 
+  // ---- Page metadata ----
+  'meta.title': {
+    ru: 'Motion Reel Studio — покадровая motion-графика',
+    en: 'Motion Reel Studio — frame-accurate motion graphics',
+  },
+  'meta.description': {
+    ru: 'Motion Reel Studio — детерминированный таймлайн роликов, воспроизведение до 120 fps, рендер в MP4 1080×1920, процедурный саунд-дизайн на Web Audio и библиотека из 2500+ иконок, компонентов и 2475 UI-референсов Open UI.',
+    en: 'Motion Reel Studio — a deterministic reel timeline, playback up to 120 fps, 1080×1920 MP4 rendering, procedural Web Audio sound design and a library of 2500+ icons, components and 2475 Open UI references.',
+  },
+  'meta.ogDescription': {
+    ru: 'Детерминированный таймлайн роликов, покадровое воспроизведение до 120 fps, процедурный саунд-дизайн на Web Audio и библиотека из 2500+ иконок и компонентов.',
+    en: 'A deterministic reel timeline, frame-accurate playback up to 120 fps, procedural Web Audio sound design and a library of 2500+ icons and components.',
+  },
+  'meta.twitterDescription': {
+    ru: 'Детерминированный таймлайн роликов, 120 fps, MP4 1080×1920, процедурный звук и библиотека из 2500+ ассетов.',
+    en: 'A deterministic reel timeline, 120 fps, 1080×1920 MP4, procedural sound and a library of 2500+ assets.',
+  },
+  'meta.imageAlt': {
+    ru: 'Интерфейс Motion Reel Studio: плеер с роликом и панель сцен',
+    en: 'Motion Reel Studio interface: a reel player and the scene panel',
+  },
+
   // ---- Error boundary ----
   'error.title': {
     ru: 'Студия не смогла отрисовать экран',

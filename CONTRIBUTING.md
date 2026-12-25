@@ -1,5 +1,7 @@
 # Contributing
 
+<p align="center"><a href="CONTRIBUTING.en.md">English</a> · <strong>Русский</strong></p>
+
 Спасибо, что хотите поучаствовать. Коротко о том, как это устроено.
 
 ## Быстрый старт

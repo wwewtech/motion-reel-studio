@@ -1,5 +1,7 @@
 # Security Policy
 
+<p align="center"><a href="SECURITY.en.md">English</a> · <strong>Русский</strong></p>
+
 ## Поддерживаемые версии
 
 | Версия | Поддержка |

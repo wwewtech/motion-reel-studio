@@ -65,6 +65,8 @@ export type StudioIconKey =
   | 'check-green'
   | 'coin-token';
 
+import { localize } from '../i18n/localize';
+
 export interface CatalogOfficialVariant {
   key: string;
   label: string;
@@ -1053,6 +1055,7 @@ export function filterIconCatalog(
   query: string,
   category: IconCategoryId,
   onlyWithHistory = false,
+  locale: 'ru' | 'en' = 'ru',
 ): CatalogIconItem[] {
   const q = query.trim().toLowerCase();
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
@@ -1060,6 +1063,16 @@ export function filterIconCatalog(
     if (onlyWithHistory && !item.logoHistory) return false;
     if (category !== 'all' && item.category !== category) return false;
     if (tokens.length === 0) return true;
+    if (locale === 'en') {
+      // Russian tags are the canonical index; English users also search the
+      // localized title and translated tag words.
+      const translated = item.tags
+        .split(/\s+/)
+        .map((word) => localize('en', word))
+        .join(' ');
+      const haystack = `${item.tags} ${localize('en', item.title)} ${translated}`;
+      return tokens.every((tok) => haystack.includes(tok));
+    }
     return tokens.every((tok) => item.tags.includes(tok));
   });
 }
@@ -1084,16 +1097,30 @@ export function getStaticAssetUrl(
 }
 
 /** Generates valid, standalone SVG markup for clipboard export */
+export interface IconSnippetOptions {
+  /** Title used in `alt` / `aria-label`, already localized when exported. */
+  title?: string;
+  /** Variant label used next to the title, already localized when exported. */
+  variantLabel?: string;
+  /** Replaces the catalog's JSX usage line (e.g. with a localized `alt`). */
+  usage?: string;
+  /** Replaces the catalog's JSX import comment. */
+  importComment?: string;
+}
+
 export function buildIconSvgMarkup(
   item: CatalogIconItem,
   size = 32,
   darkSurface = true,
   variantOverride?: CatalogOfficialVariant | null,
+  options: IconSnippetOptions = {},
 ): string {
+  const title = options.title ?? item.title;
+  const variantLabel = options.variantLabel ?? variantOverride?.label;
   if (variantOverride) {
     const overrideUrl = getStaticAssetUrl(item, darkSurface, variantOverride);
     if (overrideUrl) {
-      return `<img src="${overrideUrl}" width="${size}" height="${size}" alt="${item.title} (${variantOverride.label})" />`;
+      return `<img src="${overrideUrl}" width="${size}" height="${size}" alt="${title} (${variantLabel})" />`;
     }
   }
   if (item.source === 'custom' && item.customSvgText) {
@@ -1101,7 +1128,7 @@ export function buildIconSvgMarkup(
   }
   if (item.source === 'simple-icons' && item.brandPath) {
     const fill = resolveBrandColor(item.hex ?? 'FFFFFF', darkSurface);
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}"><title>${item.title}</title><path d="${item.brandPath}" /></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}"><title>${title}</title><path d="${item.brandPath}" /></svg>`;
   }
   if (item.source === 'lucide' && item.lucideNodes) {
     const stroke = darkSurface ? '#F3F5F8' : '#111318';
@@ -1117,33 +1144,36 @@ export function buildIconSvgMarkup(
   }
   const url = getStaticAssetUrl(item, darkSurface, variantOverride);
   if (url) {
-    return `<img src="${url}" width="${size}" height="${size}" alt="${item.title}" />`;
+    return `<img src="${url}" width="${size}" height="${size}" alt="${title}" />`;
   }
-  return `${item.jsxImport}\n${item.jsxUsage}`;
+  return `${options.importComment ?? item.jsxImport}\n${options.usage ?? item.jsxUsage}`;
 }
 
 export function buildIconJsxSnippet(
   item: CatalogIconItem,
   size = 32,
   variantOverride?: CatalogOfficialVariant | null,
+  options: IconSnippetOptions = {},
 ): string {
+  const title = options.title ?? item.title;
+  const variantLabel = options.variantLabel ?? variantOverride?.label;
   if (variantOverride) {
     const overrideUrl = getStaticAssetUrl(item, false, variantOverride);
     if (overrideUrl) {
-      return `<img src="${overrideUrl}" width={${size}} height={${size}} alt="${item.title} (${variantOverride.label})" />`;
+      return `<img src="${overrideUrl}" width={${size}} height={${size}} alt="${title} (${variantLabel})" />`;
     }
   }
   if (item.source === 'custom' && item.customSvgText) {
     return item.customSvgText;
   }
   if (item.source === 'simple-icons' && item.brandPath) {
-    return `<svg width={${size}} height={${size}} viewBox="0 0 24 24" fill="#${item.hex ?? 'FFFFFF'}" aria-label="${item.title}">\n  <path d="${item.brandPath}" />\n</svg>`;
+    return `<svg width={${size}} height={${size}} viewBox="0 0 24 24" fill="#${item.hex ?? 'FFFFFF'}" aria-label="${title}">\n  <path d="${item.brandPath}" />\n</svg>`;
   }
   const url = getStaticAssetUrl(item, false, variantOverride);
   if (url) {
-    return `<img src="${url}" width={${size}} height={${size}} alt="${item.title}" />`;
+    return `<img src="${url}" width={${size}} height={${size}} alt="${title}" />`;
   }
-  return `${item.jsxImport}\n${item.jsxUsage.replace(/size=\{\d+\}/, `size={${size}}`)}`;
+  return `${options.importComment ?? item.jsxImport}\n${(options.usage ?? item.jsxUsage).replace(/size=\{\d+\}/, `size={${size}}`)}`;
 }
 
 /** Ensures dark monochrome brand logos (e.g. #000000 GitHub/Vercel/Apple/Cursor) remain crisp on dark studio surfaces */

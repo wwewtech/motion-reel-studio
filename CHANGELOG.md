@@ -26,7 +26,8 @@
 - **Тесты оболочки**: `App.test.tsx`, `TransportBar.test.tsx`, `OpenUiView.test.tsx`,
   `LibraryIcons.test.tsx`, `DesignSystemView.test.tsx`, `VariantForgeView.test.tsx`,
   `LogoHistoryView.test.tsx`, `TechLeadersGallery.test.tsx`, `soundEngine.test.ts`,
-  `i18n.test.ts`, `dataEn.test.ts`, `localizeTree.test.tsx` — всего 102 теста.
+  `i18n.test.ts`, `dataEn.test.ts`, `localizeTree.test.tsx`, `componentManifest.test.ts`,
+  `iconExport.test.ts`, `pageMeta.test.ts` — всего 114 тестов.
 - **Язык интерфейса RU/EN**: переключатель в шапке, выбор хранится в localStorage,
   `html lang` обновляется; переведены навигация, транспорт и оболочка плеера.
 - **Карточка Open UI**: описания, промпт для агента и текст гида `DESIGN.md`
@@ -76,9 +77,22 @@
   и `localizeTree.test.tsx` закрепляют это в тестах; `npm run smoke:en`
   (`tools/check-en.mjs`) обходит все экраны в реальном Chrome и падает, если
   вне сцены реконструкции видна хоть одна кириллическая буква.
-- **README.en.md** — полный английский README; в русском README ссылки на переключение.
+- **README.en.md** — полный английский README; английские версии `ARCHITECTURE`, `DESIGN-SYSTEM`, `ASSETS`, `open-ui`, `RELEASE`, `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT` и переключатели языка в русских файлах.
 - **Smoke** вырос до 43 проверок: добавлены EN-режим в плеере, всех разделах
   библиотеки и проверка, что язык сохраняется в `html lang` и localStorage.
+
+- **Локализация метаданных страницы и экспорта.** В EN-режиме меняются `<title>`,
+  description, Open Graph / Twitter-теги, `og:locale`, alt обложки и webmanifest
+  (`public/site.en.webmanifest`); компонент `src/ui/pageMeta.ts` обновляет head
+  при переключении языка. Копируемый и скачиваемый манифест компонентов и
+  однокомпонентная спека для агентов теперь следуют выбранному языку
+  (`src/library/componentManifest.ts`).
+- **EN-экспорт и поиск.** Сниппеты SVG/JSX и `alt` у иконок и логотипов
+  экспортируются на языке интерфейса (`src/library/iconExport.ts`); со ставными
+  подписями вариантов (`2026 Icon`, `1972–present · New mark`) работает
+  пословный разбор в `localize()`. Поиск по иконкам, компонентам и личностям в
+  EN-режиме учитывает английские названия, описания и теги, сохраняя русские как
+  канонический индекс.
 
 ### Изменено
 
@@ -142,7 +156,7 @@
 
 ### Тесты
 
-- Всего 102 теста в 25 файлах; 1542 строки данных покрыты оверлеем (проверяется
+- Всего 114 тестов в 28 файлах; 1542 строки данных покрыты оверлеем (проверяется
   программно), `npm run check` проходит typecheck → lint → i18n:check → тесты → сборка.
 
 ## [1.0.0] — 2026-12-22

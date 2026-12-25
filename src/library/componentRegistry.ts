@@ -1,3 +1,6 @@
+import type { Locale } from '../i18n';
+import { localize } from '../i18n/localize';
+
 export type ComponentGroupId =
   'all' | 'devices' | 'graphics' | 'typography' | 'cards' | 'code' | 'surfaces';
 
@@ -1721,6 +1724,8 @@ export const COMPONENT_META_BY_ID: Record<string, AgentComponentMeta> = Object.f
 
 export interface ComponentFilterCriteria {
   query?: string;
+  /** Adds the English overlay to the searchable text so EN users find components. */
+  locale?: 'ru' | 'en';
   group?: ComponentGroupId;
   role?: SceneRoleId;
   theme?: 'all' | 'dark' | 'light' | 'both';
@@ -1736,6 +1741,7 @@ export function filterComponentMetadata<T extends { id: string }>(
   const role = criteria.role ?? 'all';
   const theme = criteria.theme ?? 'all';
   const activeTag = (criteria.tag ?? '').trim().toLowerCase();
+  const english = criteria.locale === 'en';
 
   return items.filter((item) => {
     const meta = COMPONENT_META_BY_ID[item.id];
@@ -1749,6 +1755,18 @@ export function filterComponentMetadata<T extends { id: string }>(
     if (!q) return true;
 
     const tokens = q.split(/\s+/).filter(Boolean);
+    const englishFields = english
+      ? [
+          meta.title,
+          SCENE_ROLE_LABELS[meta.role],
+          meta.description,
+          meta.whenToUse,
+          meta.avoidWhen,
+          meta.snippet,
+          ...meta.tags,
+          ...meta.props.map((p) => p.description),
+        ].map((text) => localize('en', text))
+      : [];
     const haystack = [
       meta.id,
       meta.name,
@@ -1766,6 +1784,7 @@ export function filterComponentMetadata<T extends { id: string }>(
       ...meta.tags,
       ...meta.aspectRatios,
       ...meta.props.flatMap((p) => [p.name, p.type, p.description]),
+      ...englishFields,
     ]
       .join(' ')
       .toLowerCase();
@@ -1803,7 +1822,10 @@ export function buildAgentComponentManifest(): AgentComponentManifest {
   };
 }
 
-export function buildSingleComponentAgentSpec(meta: AgentComponentMeta): string {
+export function buildSingleComponentAgentSpec(
+  meta: AgentComponentMeta,
+  roleLabel: string = SCENE_ROLE_LABELS[meta.role],
+): string {
   const propsLines = meta.props
     .map((p) => `  - ${p.name}${p.required ? '' : '?'}: ${p.type} — ${p.description}`)
     .join('\n');
@@ -1813,7 +1835,7 @@ export function buildSingleComponentAgentSpec(meta: AgentComponentMeta): string 
   return [
     `Component: ${meta.name} (${meta.id})`,
     `Title: ${meta.title}`,
-    `Role: ${meta.role} (${SCENE_ROLE_LABELS[meta.role]}) | Group: ${meta.group} | Theme: ${meta.theme}`,
+    `Role: ${meta.role} (${roleLabel}) | Group: ${meta.group} | Theme: ${meta.theme}`,
     `Format: ${meta.aspectRatios.join(', ')} | Duration: ${meta.durationSec[0]}–${meta.durationSec[1]}s | Motion: ${meta.motionStyle}`,
     `Tags: ${meta.tags.map((t) => `#${t}`).join(' ')}`,
     `Description: ${meta.description}`,

@@ -45,6 +45,8 @@ tools/capture-screenshots.mjs
 tools/lib/chrome.mjs        # dependency-free CDP client
 docs/DESIGN-SYSTEM.md       # our tokens and the rules we hold
 docs/open-ui.md             # Open UI provenance, licence caveat, rebuild
+docs/*.en.md                # English mirrors of the docs (ARCHITECTURE, ASSETS, open-ui, RELEASE, DESIGN-SYSTEM)
+README.en.md, CONTRIBUTING.en.md, SECURITY.en.md, CODE_OF_CONDUCT.en.md
 ```
 
 ## Open UI boundary
@@ -71,7 +73,11 @@ Cyrillic text shows up outside the reconstructed motion stage.
 `src/components/motion/**` is deliberately not translated: those frames are
 reconstructions of Russian-language source videos, so their copy is data.
 Component previews in `StandardComponentsKit` and `extraVideoAssets` are
-translated at render time through `localizeTree`.
+translated at render time through `localizeTree`. Icon/logo export snippets,
+the copied agent manifest, page metadata and the web manifest follow the
+selected language (`iconExport.ts`, `componentManifest.ts`, `src/ui/pageMeta.ts`,
+`public/site.en.webmanifest`). English search covers the translated catalogue
+fields while the Russian tags stay the canonical index.
 
 ## The one hard boundary
 

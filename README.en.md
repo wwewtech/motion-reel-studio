@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-102%20passing-2E7D32.svg" alt="102 tests" />
+  <img src="https://img.shields.io/badge/tests-114%20passing-2E7D32.svg" alt="114 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -57,7 +57,7 @@ with the original MP4, while `npm run render` assembles the same reel into an MP
 - **Open UI**: 2475 analysed UI interactions — a gallery with posters, videos and guide links.
 - **Export**: SVG, JSX snippets, file downloads and a JSON component manifest for agents.
 - **URL state**: `?reel=neon-audit&t=12.6&mode=compare&fps=120` — a link to a specific frame.
-- **Two languages**: the entire chrome, the library sections and the catalogue metadata are available in Russian and English (`EN` in the header). The choice is saved in `localStorage`.
+- **Two languages**: the entire chrome, the library sections, catalogue metadata, the tab title and sharing metadata, and copied agent manifests are available in Russian and English (`EN` in the header). The choice is saved in `localStorage`; the English overlay loads on demand.
 
 ## Quick start
 
@@ -75,7 +75,7 @@ after cloning run `git lfs install` (once per machine) and `git lfs pull`.
 Verify everything with one command:
 
 ```bash
-npm run check    # typecheck → lint → translation coverage → 102 tests → build
+npm run check    # typecheck → lint → translation coverage → 114 tests → build
 npm run smoke    # 43 checks in headless Chrome against the built dist/
 npm run smoke:en # scans the English UI for leftover Russian text
 ```
@@ -94,7 +94,7 @@ You need `ffmpeg` on `PATH` and Chrome or Edge (`CHROME_PATH` if the browser liv
 Frames are captured from a 540×960 artboard at 2× and streamed to ffmpeg, so no intermediate
 PNG files hit the disk. In render mode, scene transitions are computed from the reel clock,
 not wall time, so the same moment always produces the same frame.
-More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#render).
+More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 
 ## Commands
 
@@ -106,7 +106,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#render).
 | `npm run typecheck`     | `tsc --noEmit`                                                 |
 | `npm run lint`          | ESLint: React hooks rules and general JS rules                 |
 | `npm run i18n:check`    | Fails if a visible catalogue string has no English translation |
-| `npm test`              | Vitest — 102 tests                                             |
+| `npm test`              | Vitest — 114 tests                                             |
 | `npm run test:coverage` | Coverage report in `coverage/`                                 |
 | `npm run format`        | Prettier across the repository                                 |
 | `npm run check`         | Typecheck → lint → translation coverage → tests → build (CI)   |
@@ -186,7 +186,7 @@ skills/taste-skill/         # vendored design skill (MIT)
 docs/                       # architecture, assets, design system, Open UI
 ```
 
-More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md).
 
 ## Adding a reel
 
@@ -226,16 +226,16 @@ enters the bundle.
 
 - [AGENTS.md](AGENTS.md) — repository map and change boundaries for coding agents.
 - [public/assets/agent-component-manifest.json](public/assets/agent-component-manifest.json) — manifest of the 49 components with tags, roles and props.
-- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — tokens and interface rules.
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.en.md) — tokens and interface rules.
 - [skills/taste-skill](skills/taste-skill) — vendored design skill (MIT).
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — timeline, player, renderer, sound, library.
-- [Design system](docs/DESIGN-SYSTEM.md) — tokens, rules, file ownership.
-- [Assets and licences](docs/ASSETS.md) — provenance of icons, logos, videos and photos.
-- [Open UI](docs/open-ui.md) — what is vendored, how to rebuild it, licence caveats.
-- [Release checklist](docs/RELEASE.md) — release steps and publication blockers.
+- [Architecture](docs/ARCHITECTURE.en.md) — timeline, player, renderer, sound, library.
+- [Design system](docs/DESIGN-SYSTEM.en.md) — tokens, rules, file ownership.
+- [Assets and licences](docs/ASSETS.en.md) — provenance of icons, logos, videos and photos.
+- [Open UI](docs/open-ui.en.md) — what is vendored, how to rebuild it, licence caveats.
+- [Release checklist](docs/RELEASE.en.md) — release steps and publication blockers.
 - [CHANGELOG.md](CHANGELOG.md) — history of changes.
 
 ## Release
@@ -267,12 +267,12 @@ committed — `npm run release:pack` rebuilds them.
 
 ## Contributing
 
-Send a PR — see [CONTRIBUTING.md](CONTRIBUTING.md); the rules are in
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report vulnerabilities via [SECURITY.md](SECURITY.md).
+Send a PR — see [CONTRIBUTING.md](CONTRIBUTING.en.md); the rules are in
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.en.md). Report vulnerabilities via [SECURITY.md](SECURITY.en.md).
 
 ## Licences
 
 The code is [MIT](LICENSE). Icons, logos and portraits come from third-party sets under their own
 licences; the Open UI index is metadata of a public catalogue with no declared licence. The full
-breakdown is in [docs/ASSETS.md](docs/ASSETS.md). Two photos of real people under `public/assets/`
+breakdown is in [docs/ASSETS.md](docs/ASSETS.en.md). Two photos of real people under `public/assets/`
 are marked as unverified and must be replaced before a public release.

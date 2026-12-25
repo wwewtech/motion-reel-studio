@@ -84,6 +84,10 @@ describe('App shell', () => {
     expect(screen.getByRole('button', { name: 'Player' })).toBeTruthy();
     expect(window.localStorage.getItem('motion-reel-studio.locale')).toBe('en');
     expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toContain('frame-accurate motion graphics');
+    expect(document.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe(
+      'en_US',
+    );
   });
 
   test('switching to the library updates the URL and loads its chunk', async () => {

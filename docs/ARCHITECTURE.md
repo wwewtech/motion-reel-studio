@@ -1,5 +1,7 @@
 # Архитектура
 
+<p align="center"><a href="ARCHITECTURE.en.md">English</a> · <strong>Русский</strong></p>
+
 ## Общая схема
 
 ```
