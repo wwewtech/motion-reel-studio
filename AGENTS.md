@@ -23,7 +23,8 @@ src/
 │   ├── soundEngine.ts      # procedural Web Audio synthesis + offline render
 │   └── wav.ts              # PCM WAV encoder used by the renderer
 ├── ui/                     # shortcuts, URL state, ErrorBoundary, locale context
-├── i18n.ts                 # RU/EN dictionary for the chrome
+├── i18n.ts                 # translate(locale, key, vars) over src/i18n/strings.ts
+├── i18n/                   # RU/EN strings, catalogue overlay, tree localization
 ├── components/
 │   ├── motion/             # reconstructed frames + primitives  ← DO NOT RESTYLE
 │   └── studio/             # transport, scene rail, library sections (each lazy), RenderStage
@@ -34,7 +35,10 @@ tools/fetch-open-ui.mjs     # rebuilds public/assets/open-ui/catalog.json
 tools/render-reel.mjs       # offline MP4 renderer (headless Chrome + ffmpeg)
 tools/render-demo.mjs       # README demo clip (MP4 + GIF) via render-reel
 tools/pack-release.mjs      # release archive + SHA-256 in release/
-tools/smoke.mjs            # headless-Chrome smoke of dist/ (35 checks, used by CI)
+tools/smoke.mjs            # headless-Chrome smoke of dist/ (43 checks, used by CI)
+tools/check-en.mjs         # walks the English UI, fails on visible Cyrillic
+tools/i18n-coverage.mjs    # fails when a visible catalogue string has no English entry
+tools/i18n-translate.mjs   # one-off overlay generator (provenance only)
 tools/smoke-render.mjs     # renders 0.5 s through ffmpeg and probes the MP4
 tools/lib/serve.mjs        # shared static server for dist/
 tools/capture-screenshots.mjs
@@ -53,6 +57,21 @@ shows it on demand. Do not vendor Open UI media: upstream has no declared licenc
 Changing the pinned commit means updating `OPEN_UI_COMMIT` in
 `src/library/openUiCatalog.ts` (a test compares it with the shipped index) and
 re-running `npm run openui:fetch`.
+
+## Translation boundary
+
+UI chrome lives in `src/i18n/strings.ts` as `{ ru, en }` pairs, so a missing
+translation is a type error. Catalogue data (scene titles, cue labels,
+component metadata, logo-history labels) stays authored in Russian; the English
+overlay is `src/i18n/dataEn.ts`, keyed by the exact Russian string, loaded on
+demand as its own chunk. `npm run i18n:check` fails when a visible string has no
+entry, and `npm run smoke:en` walks the built studio in English and fails if any
+Cyrillic text shows up outside the reconstructed motion stage.
+
+`src/components/motion/**` is deliberately not translated: those frames are
+reconstructions of Russian-language source videos, so their copy is data.
+Component previews in `StandardComponentsKit` and `extraVideoAssets` are
+translated at render time through `localizeTree`.
 
 ## The one hard boundary
 
@@ -78,7 +97,7 @@ The short version:
 
 ```bash
 npm run dev        # dev server on :3000
-npm run check      # typecheck + lint + tests + build (what CI runs)
+npm run check      # typecheck + lint + i18n:check + tests + build (what CI runs)
 npm run lint       # ESLint 10, flat config, react-hooks rules
 npm run test       # vitest
 npm run format     # prettier
@@ -87,7 +106,9 @@ npm run render -- --reel neon-audit   # MP4 1080×1920; needs ffmpeg + Chrome
 npm run screenshots # re-capture docs/screenshots from dist/ (hero is DPR 2)
 npm run demo        # re-render docs/demo/ (10s clip MP4 + GIF)
 npm run release:pack # build release/ archive + checksum (needs CHANGELOG entry)
-npm run smoke       # 35 browser checks against dist/ (needs npm run build)
+npm run smoke       # 43 browser checks against dist/ (needs npm run build)
+npm run smoke:en    # scans the English UI for leftover Russian text
+npm run i18n:check  # visible catalogue strings must have an English overlay entry
 npm run smoke:render # 0.5 s render through real ffmpeg (needs dist/ + ffmpeg)
 npm run openui:fetch # rebuild the Open UI index from the pinned commit
 ```
