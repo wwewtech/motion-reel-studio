@@ -42,7 +42,7 @@ Current version: **1.1.0** (see `package.json`, `CHANGELOG.md`).
 ## What was verified for 1.1.0
 
 - `tsc --noEmit` (`strict: true`) — no errors.
-- Vitest — 120 tests in 30 files (including `src/release.test.ts`,
+- Vitest — 121 tests in 30 files (including `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
   `src/i18n/dataEn.test.ts`, `src/i18n/localizeTree.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,

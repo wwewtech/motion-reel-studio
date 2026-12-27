@@ -42,7 +42,7 @@
 ## Что проверено для 1.1.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 120 тестов в 30 файлах (включая `src/release.test.ts`,
+- Vitest — 121 тест в 30 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,
   `src/ui/pageMeta.test.ts`).

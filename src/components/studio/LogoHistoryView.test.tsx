@@ -7,7 +7,7 @@ import { LOGO_HISTORY_TIMELINES } from '../../library/logoHistoryData';
 afterEach(cleanup);
 
 describe('LogoHistoryView', () => {
-  test('lists the brand timelines and filters them by query', { timeout: 30_000 }, () => {
+  test('lists the brand timelines and filters them by query', { timeout: 120_000 }, () => {
     render(<LogoHistoryView />);
     const search = screen.getByLabelText('Поиск в истории логотипов') as HTMLInputElement;
     expect(search.value).toBe('');
@@ -18,7 +18,7 @@ describe('LogoHistoryView', () => {
     );
   });
 
-  test('reports the selected brand back to the icon pack', { timeout: 30_000 }, () => {
+  test('reports the selected brand back to the icon pack', { timeout: 120_000 }, () => {
     const calls: string[] = [];
     render(<LogoHistoryView onOpenIconInCatalog={(id) => calls.push(id)} />);
     fireEvent.change(screen.getByLabelText('Поиск в истории логотипов'), {

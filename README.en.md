@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-120%20passing-2E7D32.svg" alt="120 tests" />
+  <img src="https://img.shields.io/badge/tests-121%20passing-2E7D32.svg" alt="121 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -75,7 +75,7 @@ after cloning run `git lfs install` (once per machine) and `git lfs pull`.
 Verify everything with one command:
 
 ```bash
-npm run check    # typecheck → lint → translation coverage → 120 tests → build
+npm run check    # typecheck → lint → translation coverage → 121 tests → build
 npm run smoke    # 43 checks in headless Chrome against the built dist/
 npm run smoke:en # scans the English UI for leftover Russian text
 ```
@@ -108,7 +108,7 @@ More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 | `npm run typecheck`     | `tsc --noEmit`                                                 |
 | `npm run lint`          | ESLint: React hooks rules and general JS rules                 |
 | `npm run i18n:check`    | Fails if a visible catalogue string has no English translation |
-| `npm test`              | Vitest — 120 tests                                             |
+| `npm test`              | Vitest — 121 tests                                             |
 | `npm run test:coverage` | Coverage report in `coverage/`                                 |
 | `npm run format`        | Prettier across the repository                                 |
 | `npm run check`         | Typecheck → lint → translation coverage → tests → build (CI)   |
