@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { assetUrl, basePath, normalizeBase, rewriteAssetUrls } from './assetUrl';
+import { rewriteAssetUrlsWith } from './assetUrlCore';
 
 const PAGES_BASE = '/motion-reel-studio/';
 
@@ -61,5 +62,15 @@ test('rewriteAssetUrls updates paths embedded in snippets and is idempotent', ()
   assert.equal(
     rewriteAssetUrls('Путь к портрету из /assets/leaders/.', PAGES_BASE),
     'Путь к портрету из /motion-reel-studio/assets/leaders/.',
+  );
+});
+
+test('the pure core used by the build config matches the runtime helper', () => {
+  const text = '<img src="/assets/leaders/sam-altman.jpg" />';
+  assert.equal(rewriteAssetUrlsWith(text, PAGES_BASE), rewriteAssetUrls(text, PAGES_BASE));
+  assert.equal(rewriteAssetUrlsWith(text, '/'), text);
+  assert.equal(
+    rewriteAssetUrlsWith('https://example.test/assets/x.svg', PAGES_BASE),
+    'https://example.test/assets/x.svg',
   );
 });

@@ -14,7 +14,7 @@
  * Requirements: git credentials that can push the repository (the GitHub CLI
  * credential helper counts) and a Pages site whose source is the same branch.
  */
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -84,6 +84,31 @@ function main() {
 
   // `.nojekyll` is copied from public/; make sure it is present for Pages.
   writeFileSync(join(DIST, '.nojekyll'), '');
+
+  // Fail before publishing when the build would ship a root-absolute asset
+  // path under a project prefix. The static agent manifest is the one public
+  // file with embedded paths; vite.config.ts rewrites it for the base.
+  if (args.base !== '/') {
+    const manifestFile = join(DIST, 'assets', 'agent-component-manifest.json');
+    if (existsSync(manifestFile)) {
+      const manifest = readFileSync(manifestFile, 'utf8');
+      try {
+        JSON.parse(manifest);
+      } catch {
+        console.error('Собранный agent-component-manifest.json — невалидный JSON.');
+        process.exit(1);
+      }
+      if (/(^|[^\w.~-])\/assets\//.test(manifest)) {
+        console.error(`Манифест содержит пути без префикса ${args.base}; публикация остановлена.`);
+        process.exit(1);
+      }
+    }
+    const index = readFileSync(join(DIST, 'index.html'), 'utf8');
+    if (!index.includes(`${args.base}assets/`)) {
+      console.error(`index.html не содержит собранных ассетов под ${args.base}.`);
+      process.exit(1);
+    }
+  }
 
   const temp = mkdtempSync(join(tmpdir(), 'mrs-pages-'));
   try {

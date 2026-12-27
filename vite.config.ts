@@ -1,6 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { rewriteAssetUrlsWith } from './src/library/assetUrlCore';
 
 /**
  * The site is a static SPA, so every canonical URL in the HTML (og:image,
@@ -33,9 +36,36 @@ function siteUrlPlugin(): Plugin {
   };
 }
 
+/**
+ * `public/` files are copied verbatim, but the static agent manifest embeds
+ * local `/assets/...` paths inside snippets and descriptions. Under a project
+ * base those paths would 404 for anyone reading the manifest, so rewrite them
+ * the same way the runtime manifest does (see `src/library/assetUrl.ts`).
+ */
+function staticManifestBasePlugin(): Plugin {
+  let base = '/';
+  let outDir = 'dist';
+  return {
+    name: 'motion-reel-static-manifest-base',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      if (base === '/') return;
+      const file = resolve(outDir, 'assets', 'agent-component-manifest.json');
+      if (!existsSync(file)) return;
+      const source = readFileSync(file, 'utf8');
+      const next = rewriteAssetUrlsWith(source, base);
+      if (next !== source) writeFileSync(file, next);
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE_PATH,
-  plugins: [react(), tailwindcss(), siteUrlPlugin()],
+  plugins: [react(), tailwindcss(), siteUrlPlugin(), staticManifestBasePlugin()],
   resolve: {
     dedupe: ['react', 'react-dom'],
   },
