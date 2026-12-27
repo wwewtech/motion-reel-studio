@@ -7,12 +7,13 @@ import {
   type SceneDef,
   type SoundCue,
 } from './timeline';
+import { assetUrl } from '../library/assetUrl';
 
 export type ReelId = 'limits' | 'neon-audit' | 'prompt-mistakes' | 'dual-review';
 export type TargetFps = 30 | 60 | 120;
 
-export const REEL2_VIDEO_SRC = '/assets/reference/reel-2-neon-audit.mp4';
-export const ALEKSEEV_AVATAR_SRC = '/assets/avatar-alekseev.png';
+export const REEL2_VIDEO_SRC = assetUrl('/assets/reference/reel-2-neon-audit.mp4');
+export const ALEKSEEV_AVATAR_SRC = assetUrl('/assets/avatar-alekseev.png');
 
 export interface ReelConfig {
   id: ReelId;

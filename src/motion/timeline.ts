@@ -1,6 +1,8 @@
+import { assetUrl } from '../library/assetUrl';
+
 export const TOTAL_DURATION = 157.87;
-export const ORIGINAL_VIDEO_SRC = '/assets/reference/reel-1-agent-limits.mp4';
-export const AVATAR_SRC = '/assets/avatar-sachkov.png';
+export const ORIGINAL_VIDEO_SRC = assetUrl('/assets/reference/reel-1-agent-limits.mp4');
+export const AVATAR_SRC = assetUrl('/assets/avatar-sachkov.png');
 
 export type TransitionStyle = 'fadeBlur' | 'whipLeft' | 'whipRight' | 'zoomBlur';
 

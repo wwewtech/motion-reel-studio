@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-114%20passing-2E7D32.svg" alt="114 tests" />
+  <img src="https://img.shields.io/badge/tests-120%20passing-2E7D32.svg" alt="120 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -75,7 +75,7 @@ after cloning run `git lfs install` (once per machine) and `git lfs pull`.
 Verify everything with one command:
 
 ```bash
-npm run check    # typecheck → lint → translation coverage → 114 tests → build
+npm run check    # typecheck → lint → translation coverage → 120 tests → build
 npm run smoke    # 43 checks in headless Chrome against the built dist/
 npm run smoke:en # scans the English UI for leftover Russian text
 ```
@@ -102,11 +102,13 @@ More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 | ----------------------- | -------------------------------------------------------------- |
 | `npm run dev`           | Dev server on `:3000` with HMR                                 |
 | `npm run build`         | Typecheck + production build into `dist/`                      |
+| `npm run build:pages`   | Build for GitHub Pages (`base=/motion-reel-studio/`)           |
+| `npm run deploy:pages`  | Build and publish `dist/` to the `gh-pages` branch             |
 | `npm run preview`       | Preview the built bundle locally on `:4173`                    |
 | `npm run typecheck`     | `tsc --noEmit`                                                 |
 | `npm run lint`          | ESLint: React hooks rules and general JS rules                 |
 | `npm run i18n:check`    | Fails if a visible catalogue string has no English translation |
-| `npm test`              | Vitest — 114 tests                                             |
+| `npm test`              | Vitest — 120 tests                                             |
 | `npm run test:coverage` | Coverage report in `coverage/`                                 |
 | `npm run format`        | Prettier across the repository                                 |
 | `npm run check`         | Typecheck → lint → translation coverage → tests → build (CI)   |
@@ -119,6 +121,29 @@ More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 | `npm run release:pack`  | Build `release/motion-reel-studio-<version>.tar.gz` + SHA-256  |
 | `npm run openui:fetch`  | Rebuild the Open UI index from the pinned commit               |
 | `npm run taste:fetch`   | Fetch the heavy assets of the vendored Taste Skill             |
+
+## Deployment
+
+The site is a static Vite build. The primary URL is GitHub Pages:
+**https://wwewtech.github.io/motion-reel-studio/** (branch `gh-pages`, root).
+
+```bash
+npm run build:pages   # build with the /motion-reel-studio/ prefix
+npm run deploy:pages  # build + publish dist/ to gh-pages (force-push)
+```
+
+`deploy:pages` builds the project, copies `dist/` into a separate temporary git repo and pushes
+a single commit to `gh-pages` — the heavy assets never enter the history of `main`. Before publishing,
+Pages must be enabled for the `gh-pages` branch (Settings → Pages → Deploy from a branch →
+`gh-pages` / `/`). To verify a prefixed build:
+
+```bash
+node tools/smoke.mjs --base /motion-reel-studio/
+node tools/check-en.mjs --base /motion-reel-studio/
+```
+
+For Vercel/Netlify use `npm run build` (base `/`) and set the output directory to `dist`.
+Every local asset path goes through `src/library/assetUrl.ts` and follows `base`.
 
 ## Keyboard shortcuts
 

@@ -1,3 +1,5 @@
+import { assetUrl } from './assetUrl';
+
 // Verified historical logo evolution dataset (first -> old -> current)
 // Every historical asset is verified locally under /public/assets/logo-history/ with explicit Wikimedia Commons or official brand source URLs.
 
@@ -30,7 +32,7 @@ export interface IconHistoryResolution {
   reason: string;
 }
 
-export const LOGO_HISTORY_TIMELINES: BrandLogoTimeline[] = [
+const LOGO_HISTORY_TIMELINES_RAW: BrandLogoTimeline[] = [
   {
     "brandKey": "apple",
     "brandName": "Apple",
@@ -8055,6 +8057,15 @@ export const LOGO_HISTORY_TIMELINES: BrandLogoTimeline[] = [
   }
 ];
 
+/** The historical SVG/PNG files are served under the deployment base. */
+export const LOGO_HISTORY_TIMELINES: BrandLogoTimeline[] = LOGO_HISTORY_TIMELINES_RAW.map(
+  (timeline) => ({
+    ...timeline,
+    eras: timeline.eras.map((era) => ({ ...era, url: assetUrl(era.url) })),
+  }),
+);
+
+/** Historical files are served under the deployment base. */
 export const LOGO_HISTORY_BY_ICON_ID: ReadonlyMap<string, BrandLogoTimeline> = (() => {
   const map = new Map<string, BrandLogoTimeline>();
   for (const timeline of LOGO_HISTORY_TIMELINES) {

@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from './lib/chrome.mjs';
 import { serveFolder } from './lib/serve.mjs';
+import { resolveBase } from './lib/base.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST = join(ROOT, 'dist');
@@ -56,8 +57,8 @@ async function main() {
     process.exit(1);
   }
 
-  const served = await serveFolder(DIST);
-  const base = served.url;
+  const served = await serveFolder(DIST, { base: resolveBase() });
+  const base = served.url.replace(/\/$/, '');
   const launched = await launchChrome();
   const { browser } = launched;
 

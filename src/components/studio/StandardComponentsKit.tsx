@@ -52,6 +52,8 @@ import { EXTRA_VIDEO_COMPONENTS, type ComponentGroup } from './extraVideoAssets'
 import { useLocale } from '../../ui/locale';
 import { localize } from '../../i18n/localize';
 import { localizeTree } from '../../i18n/localizeTree';
+import { assetUrl, rewriteAssetUrls } from '../../library/assetUrl';
+import { withBaseAssets } from '../../library/assetTree';
 import type { StringKey } from '../../i18n';
 
 interface StandardComponentSpec {
@@ -1589,7 +1591,7 @@ export const StandardComponentsKit: React.FC = () => {
   };
 
   const handleCopyJsx = (spec: StandardComponentSpec) => {
-    void navigator.clipboard?.writeText(spec.snippet).catch(() => {});
+    void navigator.clipboard?.writeText(rewriteAssetUrls(spec.snippet)).catch(() => {});
     triggerCopied(`jsx:${spec.id}`);
   };
 
@@ -1778,7 +1780,7 @@ export const StandardComponentsKit: React.FC = () => {
           {t('components.found', {
             shown: visible.length,
             total: STANDARD_COMPONENTS.length,
-            path: '/assets/agent-component-manifest.json',
+            path: assetUrl('/assets/agent-component-manifest.json'),
           })}
         </span>
         {hasFilters && (
@@ -1816,24 +1818,26 @@ export const StandardComponentsKit: React.FC = () => {
               >
                 {/* Live preview */}
                 <div className="h-[196px] w-full overflow-hidden border-b border-line relative">
-                  {localizeTree(
-                    spec.renderPreview(clock, {
-                      auroraTone,
-                      setAuroraTone,
-                      activeStep,
-                      setActiveStep,
-                      effortIdx,
-                      setEffortIdx,
-                      mascotIdx,
-                      setMascotIdx,
-                      quoteLeaderIdx,
-                      setQuoteLeaderIdx,
-                      vsPairIdx,
-                      setVsPairIdx,
-                      backdropIdx,
-                      setBackdropIdx,
-                    }),
-                    locale,
+                  {withBaseAssets(
+                    localizeTree(
+                      spec.renderPreview(clock, {
+                        auroraTone,
+                        setAuroraTone,
+                        activeStep,
+                        setActiveStep,
+                        effortIdx,
+                        setEffortIdx,
+                        mascotIdx,
+                        setMascotIdx,
+                        quoteLeaderIdx,
+                        setQuoteLeaderIdx,
+                        vsPairIdx,
+                        setVsPairIdx,
+                        backdropIdx,
+                        setBackdropIdx,
+                      }),
+                      locale,
+                    ),
                   )}
                 </div>
 
@@ -1868,7 +1872,7 @@ export const StandardComponentsKit: React.FC = () => {
                     </div>
 
                     <p className="text-ui text-ink-muted leading-relaxed">
-                      {localize(locale, spec.description)}
+                      {rewriteAssetUrls(localize(locale, spec.description))}
                     </p>
 
                     {meta && (
@@ -1935,7 +1939,7 @@ export const StandardComponentsKit: React.FC = () => {
                                     <span className="font-mono text-ink-faint">
                                       : {prop.type}
                                     </span>{' '}
-                                    — {localize(locale, prop.description)}
+                                    — {rewriteAssetUrls(localize(locale, prop.description))}
                                   </li>
                                 ))}
                               </ul>
@@ -1975,7 +1979,7 @@ export const StandardComponentsKit: React.FC = () => {
                   {/* Footer: snippet + copy actions */}
                   <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-line">
                     <span className="text-micro text-ink-faint font-mono truncate">
-                      {localize(locale, spec.snippet)}
+                      {rewriteAssetUrls(localize(locale, spec.snippet))}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button

@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-114%20passing-2E7D32.svg" alt="114 tests" />
+  <img src="https://img.shields.io/badge/tests-120%20passing-2E7D32.svg" alt="120 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
 </p>
 
@@ -75,7 +75,7 @@ npm run dev
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → lint → переводы → 114 тестов → сборка
+npm run check    # typecheck → lint → переводы → 120 тестов → сборка
 npm run smoke    # 43 проверки в headless Chrome по собранному dist/
 ```
 
@@ -101,11 +101,13 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | ----------------------- | --------------------------------------------------------------- |
 | `npm run dev`           | Dev-сервер на `:3000` с HMR                                     |
 | `npm run build`         | Typecheck + production-сборка в `dist/`                         |
+| `npm run build:pages`   | Сборка под GitHub Pages (`base=/motion-reel-studio/`)           |
+| `npm run deploy:pages`  | Сборка и публикация `dist/` в ветку `gh-pages`                  |
 | `npm run preview`       | Локальный просмотр собранного бандла на `:4173`                 |
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
 | `npm run lint`          | ESLint: правила react-hooks и обычные JS-правила                |
 | `npm run i18n:check`    | Проверяет, что у каждой видимой строки каталога есть перевод    |
-| `npm test`              | Vitest — 114 тестов                                             |
+| `npm test`              | Vitest — 120 тестов                                             |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
 | `npm run check`         | Typecheck → lint → тесты → сборка (как в CI)                    |
@@ -118,6 +120,29 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run release:pack`  | Собрать `release/motion-reel-studio-<version>.tar.gz` + SHA-256 |
 | `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита             |
 | `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill                |
+
+## Деплой
+
+Сайт — статическая сборка Vite. Основной адрес — GitHub Pages:
+**https://wwewtech.github.io/motion-reel-studio/** (ветка `gh-pages`, корень).
+
+```bash
+npm run build:pages   # сборка с префиксом /motion-reel-studio/
+npm run deploy:pages  # сборка + публикация dist/ в gh-pages (force-push)
+```
+
+`deploy:pages` собирает проект, копирует `dist/` в отдельный временный git-репозиторий
+и пушит один коммит в `gh-pages` — тяжёлые ассеты не попадают в историю `main`.
+Перед публикацией Pages должен быть включён для ветки `gh-pages` (Settings → Pages →
+Deploy from a branch → `gh-pages` / `/`). Для проверки сборки с префиксом:
+
+```bash
+node tools/smoke.mjs --base /motion-reel-studio/
+node tools/check-en.mjs --base /motion-reel-studio/
+```
+
+Для Vercel/Netlify собирайте командой `npm run build` (base `/`) и укажите output `dist`.
+Все локальные пути к ассетам идут через `src/library/assetUrl.ts` и следуют за `base`.
 
 ## Горячие клавиши
 

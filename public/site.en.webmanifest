@@ -2,15 +2,15 @@
   "name": "Motion Reel Studio",
   "short_name": "Motion Reel",
   "description": "Frame-accurate motion graphics reconstruction: a player up to 120 fps, MP4 rendering, procedural sound and a library of 2500+ assets.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#0d0e11",
   "theme_color": "#0d0e11",
   "lang": "en",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

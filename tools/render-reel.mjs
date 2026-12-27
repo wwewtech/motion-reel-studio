@@ -25,6 +25,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from './lib/chrome.mjs';
 import { serveFolder } from './lib/serve.mjs';
+import { resolveBase } from './lib/base.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const REELS = {
@@ -163,8 +164,9 @@ async function main() {
       console.error('Нет dist/index.html. Запустите сборку или укажите --url.');
       process.exit(1);
     }
-    server = (await serveFolder(dist)).server;
-    baseUrl = `http://127.0.0.1:${server.address().port}`;
+    const served = await serveFolder(dist, { base: resolveBase() });
+    server = served.server;
+    baseUrl = served.url.replace(/\/$/, '');
   }
 
   const totalFrames = Math.max(1, Math.round((args.to - args.from) * args.fps));

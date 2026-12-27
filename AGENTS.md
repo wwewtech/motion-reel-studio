@@ -29,12 +29,14 @@ src/
 │   ├── motion/             # reconstructed frames + primitives  ← DO NOT RESTYLE
 │   └── studio/             # transport, scene rail, library sections (each lazy), RenderStage
 ├── library/                # catalogue data extracts + tests (incl. openUiCatalog)
+│   └── assetUrl.ts         # base-aware /assets/ URLs for GitHub Pages deployments
 skills/taste-skill/         # vendored design system (MIT) — see UPSTREAM.md
 tools/fetch-taste-kit.mjs   # pulls the non-vendored parts of the skill
 tools/fetch-open-ui.mjs     # rebuilds public/assets/open-ui/catalog.json
 tools/render-reel.mjs       # offline MP4 renderer (headless Chrome + ffmpeg)
 tools/render-demo.mjs       # README demo clip (MP4 + GIF) via render-reel
 tools/pack-release.mjs      # release archive + SHA-256 in release/
+tools/deploy-pages.mjs      # build with base and publish dist/ to gh-pages
 tools/smoke.mjs            # headless-Chrome smoke of dist/ (43 checks, used by CI)
 tools/check-en.mjs         # walks the English UI, fails on visible Cyrillic
 tools/i18n-coverage.mjs    # fails when a visible catalogue string has no English entry
@@ -116,6 +118,8 @@ npm run smoke       # 43 browser checks against dist/ (needs npm run build)
 npm run smoke:en    # scans the English UI for leftover Russian text
 npm run i18n:check  # visible catalogue strings must have an English overlay entry
 npm run smoke:render # 0.5 s render through real ffmpeg (needs dist/ + ffmpeg)
+npm run build:pages  # build with base=/motion-reel-studio/ for GitHub Pages
+npm run deploy:pages # build + force-push dist/ to gh-pages
 npm run openui:fetch # rebuild the Open UI index from the pinned commit
 ```
 

@@ -16,6 +16,14 @@ const SITE_URL = (
     : 'https://wwewtech.github.io/motion-reel-studio')
 ).replace(/\/$/, '');
 
+/**
+ * The site can be served from the domain root (dev, Vercel, local smoke) or
+ * from a project path like GitHub Pages' `/motion-reel-studio/`. `base` covers
+ * bundled files and `index.html`; runtime data URLs go through `src/library/assetUrl.ts`.
+ * The build command passes `--base` (or BASE_PATH) for GitHub Pages.
+ */
+const BASE_PATH = process.env.BASE_PATH ?? '/';
+
 function siteUrlPlugin(): Plugin {
   return {
     name: 'motion-reel-site-url',
@@ -26,6 +34,7 @@ function siteUrlPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: BASE_PATH,
   plugins: [react(), tailwindcss(), siteUrlPlugin()],
   resolve: {
     dedupe: ['react', 'react-dom'],

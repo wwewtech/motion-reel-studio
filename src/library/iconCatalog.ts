@@ -5,6 +5,7 @@ import { LUCIDE_ICONS, type LucideIconRecord, type LucideNode } from './lucideIc
 import { MODERN_AI_ASSETS, type ModernAiAssetRecord } from './modernAiIconsData';
 import { SOCIAL_ASSETS, type SocialAssetRecord } from './socialIconsData';
 import { LOGO_HISTORY_BY_ICON_ID, type BrandLogoTimeline } from './logoHistoryData';
+import { assetUrl, rewriteAssetUrls } from './assetUrl';
 
 export type IconCategoryId =
   | 'all'
@@ -627,6 +628,28 @@ function mapEcosystemCategory(eco: EcosystemAssetRecord): Exclude<IconCategoryId
   return 'ecosystems';
 }
 
+/** Rewrites every asset URL the item exposes for the deployment base. */
+function withBaseAssetUrls(item: CatalogIconItem): CatalogIconItem {
+  return {
+    ...item,
+    officialVariants: item.officialVariants?.map((variant) => ({
+      ...variant,
+      url: assetUrl(variant.url),
+      darkUrl: variant.darkUrl ? assetUrl(variant.darkUrl) : variant.darkUrl,
+    })),
+    ...(item.logoHistory
+      ? {
+          logoHistory: {
+            ...item.logoHistory,
+            eras: item.logoHistory.eras.map((era) => ({ ...era, url: assetUrl(era.url) })),
+          },
+        }
+      : {}),
+    jsxImport: rewriteAssetUrls(item.jsxImport),
+    jsxUsage: rewriteAssetUrls(item.jsxUsage),
+  };
+}
+
 function buildCatalog(): CatalogIconItem[] {
   // Collect merged 2026 variants keyed by LobeHub slug
   const mergedVariantsByLobe = new Map<string, CatalogOfficialVariant[]>();
@@ -932,7 +955,7 @@ function buildCatalog(): CatalogIconItem[] {
 
   return assembled.map((item) => {
     const timeline = LOGO_HISTORY_BY_ICON_ID.get(item.id);
-    if (!timeline) return item;
+    if (!timeline) return withBaseAssetUrls(item);
     const eraKeywords = timeline.eras.map((e) => `${e.years} ${e.label} ${e.stage}`).join(' ');
     const historicalVariants: CatalogOfficialVariant[] = timeline.eras.map((e) => ({
       key: `history:${e.key}`,
@@ -959,12 +982,12 @@ function buildCatalog(): CatalogIconItem[] {
             ]
           : [];
 
-    return {
+    return withBaseAssetUrls({
       ...item,
       logoHistory: timeline,
       officialVariants: [...baseVariants, ...historicalVariants],
       tags: `${item.tags} история логотипа эволюция ретро старый самый первый history logo evolution old first ${eraKeywords}`.toLowerCase(),
-    };
+    });
   });
 }
 
@@ -1083,17 +1106,17 @@ export function getStaticAssetUrl(
   variantOverride?: CatalogOfficialVariant | null,
 ): string | null {
   if (variantOverride) {
-    if (darkSurface && variantOverride.darkUrl) return variantOverride.darkUrl;
-    return variantOverride.url;
+    if (darkSurface && variantOverride.darkUrl) return assetUrl(variantOverride.darkUrl);
+    return assetUrl(variantOverride.url);
   }
   if (!item.assetDir || !item.assetFile) return null;
   if (!darkSurface && item.assetLightFile) {
-    return `/assets/${item.assetDir}/${item.assetLightFile}`;
+    return assetUrl(`/assets/${item.assetDir}/${item.assetLightFile}`);
   }
   if (darkSurface && item.assetHasDarkVariant) {
-    return `/assets/${item.assetDir}/dark/${item.assetFile}`;
+    return assetUrl(`/assets/${item.assetDir}/dark/${item.assetFile}`);
   }
-  return `/assets/${item.assetDir}/${item.assetFile}`;
+  return assetUrl(`/assets/${item.assetDir}/${item.assetFile}`);
 }
 
 /** Generates valid, standalone SVG markup for clipboard export */

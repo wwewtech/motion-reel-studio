@@ -15,7 +15,9 @@ export interface TechLeaderRecord {
   tags: string;
 }
 
-export const TECH_LEADERS: TechLeaderRecord[] = [
+import { assetUrl } from './assetUrl';
+
+const TECH_LEADERS_RAW: TechLeaderRecord[] = [
   {
     "slug": "sam-altman",
     "name": "Sam Altman",
@@ -1128,3 +1130,10 @@ export const TECH_LEADERS: TechLeaderRecord[] = [
     "tags": "artemy lebedev артемий лебедев founder, art. lebedev studio · designer студия лебедева design russia studio vk lebedev артемий лебедев"
   }
 ];
+
+/** Portraits are local files and follow the deployment base. */
+export const TECH_LEADERS: TechLeaderRecord[] = TECH_LEADERS_RAW.map((leader) => ({
+  ...leader,
+  imageSrc: assetUrl(leader.imageSrc),
+}));
+

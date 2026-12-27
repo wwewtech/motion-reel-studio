@@ -1,3 +1,5 @@
+import { assetUrl } from './assetUrl';
+
 export type OpenUiSection = 'shots' | 'appsites' | 'motion';
 
 export interface OpenUiEntry {
@@ -40,8 +42,8 @@ export const OPEN_UI_COMMIT = 'e12565d59c7d980fa5bb6c4682a8d550dbc22db5';
 export const OPEN_UI_GUIDES_BASE = `https://raw.githubusercontent.com/21ar/open-ui/${OPEN_UI_COMMIT}/guides/references`;
 
 /** Raw index shipped as a static asset (not part of the JS bundle). */
-export const OPEN_UI_CATALOG_URL = '/assets/open-ui/catalog.json';
-export const OPEN_UI_DETAILS_URL = '/assets/open-ui/details.json';
+export const OPEN_UI_CATALOG_URL = assetUrl('/assets/open-ui/catalog.json');
+export const OPEN_UI_DETAILS_URL = assetUrl('/assets/open-ui/details.json');
 
 export type OpenUiErrorCode =
   | 'empty-index'

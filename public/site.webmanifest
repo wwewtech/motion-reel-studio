@@ -2,15 +2,15 @@
   "name": "Motion Reel Studio",
   "short_name": "Motion Reel",
   "description": "Покадровая реконструкция motion-графики: плеер до 120 fps, рендер в MP4, процедурный звук и библиотека из 2500+ ассетов.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#0d0e11",
   "theme_color": "#0d0e11",
   "lang": "ru",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

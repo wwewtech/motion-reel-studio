@@ -13,6 +13,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from './lib/chrome.mjs';
 import { serveFolder } from './lib/serve.mjs';
+import { resolveBase } from './lib/base.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -69,9 +70,9 @@ async function main() {
   let server = null;
   let chrome = null;
   try {
-    const served = await serveFolder(dist);
+    const served = await serveFolder(dist, { base: resolveBase() });
     server = served.server;
-    const baseUrl = served.url;
+    const baseUrl = served.url.replace(/\/$/, '');
     const launched = await launchChrome({ args: [`--window-size=${args.width},${args.height}`] });
     chrome = launched;
     const browser = launched.browser;

@@ -58,6 +58,6 @@ describe('page metadata', () => {
     expect(manifest.lang).toBe('en');
     expect(manifest.name).toBe('Motion Reel Studio');
     expect(manifest.description).not.toMatch(/[А-Яа-яЁё]/);
-    expect(manifest.start_url).toBe('/');
+    expect(manifest.start_url).toBe('.');
   });
 });

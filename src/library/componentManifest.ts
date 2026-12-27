@@ -1,5 +1,6 @@
 import type { Locale } from '../i18n';
 import { localize } from '../i18n/localize';
+import { rewriteAssetUrls } from './assetUrl';
 import {
   buildAgentComponentManifest,
   buildSingleComponentAgentSpec,
@@ -18,18 +19,31 @@ export function localizeComponentMeta(
   meta: AgentComponentMeta,
   locale: Locale,
 ): AgentComponentMeta {
-  if (locale === 'ru') return meta;
+  const localized =
+    locale === 'ru'
+      ? meta
+      : {
+          ...meta,
+          title: localize(locale, meta.title),
+          description: localize(locale, meta.description),
+          whenToUse: localize(locale, meta.whenToUse),
+          avoidWhen: localize(locale, meta.avoidWhen),
+          snippet: localize(locale, meta.snippet),
+          tags: meta.tags.map((tag) => localize(locale, tag)),
+          props: meta.props.map((prop) => ({
+            ...prop,
+            description: localize(locale, prop.description),
+          })),
+        };
+  // Copied/downloaded snippets must point at assets served under the current
+  // deployment base (e.g. the GitHub Pages project path).
   return {
-    ...meta,
-    title: localize(locale, meta.title),
-    description: localize(locale, meta.description),
-    whenToUse: localize(locale, meta.whenToUse),
-    avoidWhen: localize(locale, meta.avoidWhen),
-    snippet: localize(locale, meta.snippet),
-    tags: meta.tags.map((tag) => localize(locale, tag)),
-    props: meta.props.map((prop) => ({
+    ...localized,
+    description: rewriteAssetUrls(localized.description),
+    snippet: rewriteAssetUrls(localized.snippet),
+    props: localized.props.map((prop) => ({
       ...prop,
-      description: localize(locale, prop.description),
+      description: rewriteAssetUrls(prop.description),
     })),
   };
 }
@@ -37,10 +51,12 @@ export function localizeComponentMeta(
 /** The manifest as copied or downloaded from the library in the current language. */
 export function buildLocalizedAgentComponentManifest(locale: Locale): AgentComponentManifest {
   const base = buildAgentComponentManifest();
-  if (locale === 'ru') return base;
-  const roles = Object.fromEntries(
-    Object.entries(base.roles).map(([role, label]) => [role, localize(locale, label)]),
-  ) as AgentComponentManifest['roles'];
+  const roles =
+    locale === 'ru'
+      ? base.roles
+      : (Object.fromEntries(
+          Object.entries(base.roles).map(([role, label]) => [role, localize(locale, label)]),
+        ) as AgentComponentManifest['roles']);
   return {
     ...base,
     roles,
@@ -50,9 +66,11 @@ export function buildLocalizedAgentComponentManifest(locale: Locale): AgentCompo
 
 /** A single-component brief for an agent, following the current language. */
 export function buildLocalizedAgentComponentSpec(meta: AgentComponentMeta, locale: Locale): string {
-  if (locale === 'ru') return buildSingleComponentAgentSpec(meta);
-  return buildSingleComponentAgentSpec(
-    localizeComponentMeta(meta, locale),
-    localize(locale, SCENE_ROLE_LABELS[meta.role]),
+  if (locale === 'ru') return rewriteAssetUrls(buildSingleComponentAgentSpec(meta));
+  return rewriteAssetUrls(
+    buildSingleComponentAgentSpec(
+      localizeComponentMeta(meta, locale),
+      localize(locale, SCENE_ROLE_LABELS[meta.role]),
+    ),
   );
 }

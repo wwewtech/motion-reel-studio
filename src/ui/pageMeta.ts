@@ -1,4 +1,5 @@
 import { translate, type Locale } from '../i18n';
+import { basePath } from '../library/assetUrl';
 
 /** Updates a head meta tag, creating it when the page did not ship one. */
 function setMeta(attribute: 'name' | 'property', key: string, content: string): void {
@@ -37,5 +38,8 @@ export function applyPageMeta(locale: Locale): void {
     manifest.rel = 'manifest';
     document.head.appendChild(manifest);
   }
-  manifest.setAttribute('href', locale === 'en' ? '/site.en.webmanifest' : '/site.webmanifest');
+  manifest.setAttribute(
+    'href',
+    basePath(locale === 'en' ? '/site.en.webmanifest' : '/site.webmanifest'),
+  );
 }
