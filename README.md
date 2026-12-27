@@ -137,8 +137,8 @@ npm run deploy:pages  # сборка + публикация dist/ в gh-pages (f
 Deploy from a branch → `gh-pages` / `/`). Для проверки сборки с префиксом:
 
 ```bash
-node tools/smoke.mjs --base /motion-reel-studio/
-node tools/check-en.mjs --base /motion-reel-studio/
+npm run smoke:pages
+npm run smoke:en:pages
 ```
 
 Для Vercel/Netlify собирайте командой `npm run build` (base `/`) и укажите output `dist`.

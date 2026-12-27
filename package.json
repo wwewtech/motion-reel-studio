@@ -55,7 +55,9 @@
     "openui:fetch": "node tools/fetch-open-ui.mjs",
     "demo": "node tools/render-demo.mjs",
     "smoke": "node tools/smoke.mjs",
+    "smoke:pages": "node tools/smoke.mjs --base /motion-reel-studio/",
     "smoke:en": "node tools/check-en.mjs",
+    "smoke:en:pages": "node tools/check-en.mjs --base /motion-reel-studio/",
     "smoke:render": "node tools/smoke-render.mjs"
   },
   "dependencies": {

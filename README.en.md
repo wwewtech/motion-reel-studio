@@ -138,8 +138,8 @@ Pages must be enabled for the `gh-pages` branch (Settings → Pages → Deploy f
 `gh-pages` / `/`). To verify a prefixed build:
 
 ```bash
-node tools/smoke.mjs --base /motion-reel-studio/
-node tools/check-en.mjs --base /motion-reel-studio/
+npm run smoke:pages
+npm run smoke:en:pages
 ```
 
 For Vercel/Netlify use `npm run build` (base `/`) and set the output directory to `dist`.

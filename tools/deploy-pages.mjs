@@ -4,7 +4,7 @@
  * the `gh-pages` branch.
  *
  *   npm run deploy:pages
- *   npm run deploy:pages -- --base /custom-prefix/ --branch gh-pages
+ *   node tools/deploy-pages.mjs --base /custom-prefix/ --branch gh-pages
  *
  * The script builds into dist/, copies the output into a throwaway git repo
  * (so the large media files never land in main's history), commits and
@@ -37,7 +37,13 @@ function run(command, args, options = {}) {
 }
 
 function parseArgs(argv) {
-  const args = { base: '/motion-reel-studio/', branch: 'gh-pages', siteUrl: '' };
+  // npm swallows flags passed after `--`, so custom values are read here from
+  // direct node invocation or from APP_BASE / PAGES_BRANCH in the environment.
+  const args = {
+    base: process.env.APP_BASE || '/motion-reel-studio/',
+    branch: process.env.PAGES_BRANCH || 'gh-pages',
+    siteUrl: process.env.SITE_URL || '',
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === '--base') args.base = argv[++i];

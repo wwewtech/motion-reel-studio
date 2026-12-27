@@ -120,6 +120,8 @@ npm run i18n:check  # visible catalogue strings must have an English overlay ent
 npm run smoke:render # 0.5 s render through real ffmpeg (needs dist/ + ffmpeg)
 npm run build:pages  # build with base=/motion-reel-studio/ for GitHub Pages
 npm run deploy:pages # build + force-push dist/ to gh-pages
+npm run smoke:pages  # browser smoke against the prefixed build
+npm run smoke:en:pages # English UI check against the prefixed build
 npm run openui:fetch # rebuild the Open UI index from the pinned commit
 ```
 
