@@ -121,6 +121,9 @@ function main() {
       process.exit(1);
     }
     run('git', ['init', '-q'], { cwd: temp });
+    // The temp repo is outside the project's .gitattributes; keep the built
+    // files byte-for-byte equal to dist/ on every host.
+    run('git', ['config', 'core.autocrlf', 'false'], { cwd: temp });
     run('git', ['checkout', '-q', '-b', args.branch], { cwd: temp });
     run('git', ['remote', 'add', 'origin', remote], { cwd: temp });
     cpSync(DIST, temp, { recursive: true });
