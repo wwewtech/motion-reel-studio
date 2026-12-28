@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'vitest';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -36,4 +39,29 @@ test('engines.node accepts the Node version used in .nvmrc', () => {
   const minimum = Number(range.match(/\d+/)?.[0]);
   assert.ok(Number.isFinite(minimum), `engines.node is not a usable range: ${range}`);
   assert.ok(major >= minimum, `.nvmrc Node ${major} is below engines.node ${minimum}`);
+});
+
+test('release-notes.mjs extracts the current CHANGELOG section with the site link', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mrs-notes-'));
+  const out = join(dir, 'notes.md');
+  try {
+    const result = spawnSync(process.execPath, ['tools/release-notes.mjs', '--out', out], {
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const notes = readFileSync(out, 'utf8');
+    assert.ok(notes.includes(`# Motion Reel Studio ${pkg.version}`), 'header with version');
+    assert.ok(notes.includes(`## [${pkg.version}]`) === false, 'changelog heading is rewritten');
+    assert.ok(notes.includes('https://wwewtech.github.io/motion-reel-studio/'), 'site link');
+    assert.ok(notes.includes(`compare/v`), 'comparison link');
+    // The next version's section must not leak into the notes.
+    const older = [...changelog.matchAll(/^## \[([^\]]+)\]/gm)]
+      .map((match) => match[1])
+      .find((version) => version !== pkg.version);
+    if (older) {
+      assert.ok(!notes.includes(`## [${older}]`), `older section ${older} leaked into notes`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

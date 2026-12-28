@@ -14,9 +14,11 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-121%20passing-2E7D32.svg" alt="121 tests" />
+  <img src="https://img.shields.io/badge/tests-122%20passing-2E7D32.svg" alt="122 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
   <a href="https://wwewtech.github.io/motion-reel-studio/"><img src="https://img.shields.io/badge/live%20site-open-2E7D32.svg" alt="Live site" /></a>
+  <a href="https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml"><img src="https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/wwewtech/motion-reel-studio/releases/latest"><img src="https://img.shields.io/github/v/release/wwewtech/motion-reel-studio" alt="Latest release" /></a>
 </p>
 
 <p align="center">
@@ -78,7 +80,7 @@ after cloning run `git lfs install` (once per machine) and `git lfs pull`.
 Verify everything with one command:
 
 ```bash
-npm run check    # typecheck → lint → translation coverage → 121 tests → build
+npm run check    # typecheck → lint → translation coverage → 122 tests → build
 npm run smoke    # 43 checks in headless Chrome against the built dist/
 npm run smoke:en # scans the English UI for leftover Russian text
 ```
@@ -111,7 +113,7 @@ More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 | `npm run typecheck`     | `tsc --noEmit`                                                 |
 | `npm run lint`          | ESLint: React hooks rules and general JS rules                 |
 | `npm run i18n:check`    | Fails if a visible catalogue string has no English translation |
-| `npm test`              | Vitest — 121 tests                                             |
+| `npm test`              | Vitest — 122 tests                                             |
 | `npm run test:coverage` | Coverage report in `coverage/`                                 |
 | `npm run format`        | Prettier across the repository                                 |
 | `npm run check`         | Typecheck → lint → translation coverage → tests → build (CI)   |
@@ -122,6 +124,7 @@ More: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md#rendering-reels).
 | `npm run smoke:en`      | Confirm that English mode shows no Russian outside the stage   |
 | `npm run smoke:render`  | Render smoke test: 0.5 s at 270×480 through ffmpeg             |
 | `npm run release:pack`  | Build `release/motion-reel-studio-<version>.tar.gz` + SHA-256  |
+| `npm run release:notes` | Build release notes from the CHANGELOG                         |
 | `npm run openui:fetch`  | Rebuild the Open UI index from the pinned commit               |
 | `npm run taste:fetch`   | Fetch the heavy assets of the vendored Taste Skill             |
 
@@ -275,11 +278,11 @@ $EDITOR CHANGELOG.md
 
 # 2. Build the site archive and its checksum
 npm run release:pack
-# → release/motion-reel-studio-1.2.0.tar.gz + .sha256
+# → release/motion-reel-studio-1.2.1.tar.gz + .sha256
 
 # 3. Commit and tag
-git add -A && git commit -m "release: 1.2.0"
-git tag -a v1.2.0 -m "Motion Reel Studio 1.2.0"
+git add -A && git commit -m "release: 1.2.1"
+git tag -a v1.2.1 -m "Motion Reel Studio 1.2.1"
 git push && git push --follow-tags
 ```
 
@@ -290,7 +293,7 @@ unavailable.
 
 The archive unpacks into `motion-reel-studio-<version>/` and contains `dist/` (the static site),
 README, LICENSE, CHANGELOG and `docs/` (architecture, asset licences). Serve the site with any
-static server, for example `npx serve motion-reel-studio-1.2.0/dist`. The archives themselves are not
+static server, for example `npx serve motion-reel-studio-1.2.1/dist`. The archives themselves are not
 committed — `npm run release:pack` rebuilds them.
 
 ## Contributing

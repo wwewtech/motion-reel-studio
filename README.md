@@ -18,9 +18,11 @@
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-3C873A.svg" alt="Node ≥ 22.12" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6.svg" alt="TypeScript 7" />
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
-  <img src="https://img.shields.io/badge/tests-121%20passing-2E7D32.svg" alt="121 tests" />
+  <img src="https://img.shields.io/badge/tests-122%20passing-2E7D32.svg" alt="122 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
   <a href="https://wwewtech.github.io/motion-reel-studio/"><img src="https://img.shields.io/badge/live%20site-open-2E7D32.svg" alt="Live site" /></a>
+  <a href="https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml"><img src="https://github.com/wwewtech/motion-reel-studio/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/wwewtech/motion-reel-studio/releases/latest"><img src="https://img.shields.io/github/v/release/wwewtech/motion-reel-studio" alt="Latest release" /></a>
 </p>
 
 ![Плеер Motion Reel Studio: кадр ролика, таймлайн со сценами и звуковыми метками, рельс сцен](docs/screenshots/hero.png)
@@ -78,7 +80,7 @@ npm run dev
 Проверить всё одной командой:
 
 ```bash
-npm run check    # typecheck → lint → переводы → 121 тест → сборка
+npm run check    # typecheck → lint → переводы → 122 теста → сборка
 npm run smoke    # 43 проверки в headless Chrome по собранному dist/
 ```
 
@@ -110,7 +112,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run typecheck`     | `tsc --noEmit`                                                  |
 | `npm run lint`          | ESLint: правила react-hooks и обычные JS-правила                |
 | `npm run i18n:check`    | Проверяет, что у каждой видимой строки каталога есть перевод    |
-| `npm test`              | Vitest — 121 тест                                               |
+| `npm test`              | Vitest — 122 теста                                              |
 | `npm run test:coverage` | Покрытие в `coverage/`                                          |
 | `npm run format`        | Prettier по репозиторию                                         |
 | `npm run check`         | Typecheck → lint → тесты → сборка (как в CI)                    |
@@ -121,6 +123,7 @@ npm run render -- --reel neon-audit --from 10 --to 20 --out renders
 | `npm run smoke:en`      | Проверить, что в EN-режиме нет русских надписей вне сцены       |
 | `npm run smoke:render`  | Проверить рендер: 0.5 с в 270×480 через ffmpeg                  |
 | `npm run release:pack`  | Собрать `release/motion-reel-studio-<version>.tar.gz` + SHA-256 |
+| `npm run release:notes` | Собрать заметки к релизу из CHANGELOG                           |
 | `npm run openui:fetch`  | Пересобрать индекс Open UI из закреплённого коммита             |
 | `npm run taste:fetch`   | Докачать тяжёлые ассеты вендоренного Taste Skill                |
 
@@ -273,11 +276,11 @@ $EDITOR CHANGELOG.md
 
 # 2. Собрать архив сайта и контрольную сумму
 npm run release:pack
-# → release/motion-reel-studio-1.2.0.tar.gz + .sha256
+# → release/motion-reel-studio-1.2.1.tar.gz + .sha256
 
 # 3. Закоммитить и поставить тег
-git add -A && git commit -m "release: 1.2.0"
-git tag -a v1.2.0 -m "Motion Reel Studio 1.2.0"
+git add -A && git commit -m "release: 1.2.1"
+git tag -a v1.2.1 -m "Motion Reel Studio 1.2.1"
 git push && git push --follow-tags
 ```
 
@@ -289,7 +292,7 @@ GitHub Release. Упаковка не зависит от GitHub Actions — `np
 Архив распаковывается в `motion-reel-studio-<version>/`; внутри `dist/` (готовый
 статический сайт), README, LICENSE, CHANGELOG и `docs/` (архитектура, лицензии ассетов).
 Сайт можно раздавать любым статическим сервером, например
-`npx serve motion-reel-studio-1.2.0/dist`. Сами архивы в git не коммитятся — их
+`npx serve motion-reel-studio-1.2.1/dist`. Сами архивы в git не коммитятся — их
 пересобирает `npm run release:pack`.
 
 ## Contributing

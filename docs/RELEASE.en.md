@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English</strong> · <a href="RELEASE.md">Русский</a></p>
 
-Current version: **1.2.0** (see `package.json`, `CHANGELOG.md`).
+Current version: **1.2.1** (see `package.json`, `CHANGELOG.md`).
 
 ## How to release
 
@@ -39,10 +39,10 @@ Current version: **1.2.0** (see `package.json`, `CHANGELOG.md`).
    If Actions are unavailable (see "Publishing and rights caveats"), attach the archive from `release/`
    manually: `gh release create vx.y.z release/*.tar.gz release/*.sha256`.
 
-## What was verified for 1.2.0
+## What was verified for 1.2.1
 
 - `tsc --noEmit` (`strict: true`) — no errors.
-- Vitest — 121 tests in 30 files (including `src/release.test.ts`,
+- Vitest — 122 tests in 30 files (including `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
   `src/i18n/dataEn.test.ts`, `src/i18n/localizeTree.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,

@@ -1,7 +1,7 @@
 {
   "name": "motion-reel-studio",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Frame-accurate motion graphics studio: deterministic reel timeline, 120 fps playback, Web Audio sound design, Open UI references and a 2500+ icon & component library.",
   "type": "module",
   "license": "MIT",
@@ -47,6 +47,7 @@
     "check": "npm run typecheck && npm run lint && npm run i18n:check && npm run test && vite build",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "release:pack": "node tools/pack-release.mjs",
+    "release:notes": "node tools/release-notes.mjs",
     "taste:fetch": "node tools/fetch-taste-kit.mjs",
     "taste:gate": "node skills/taste-skill/scripts/gate.mjs",
     "taste:look": "node skills/taste-skill/scripts/look.mjs",

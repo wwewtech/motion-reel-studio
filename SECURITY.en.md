@@ -19,8 +19,9 @@
 
 ## How to report
 
-Do not open a public issue. Write to the maintainer directly or to
-`security@users.noreply.github.com`. Describe:
+Do not open a public issue. Use GitHub's private channel:
+[Security → Report a vulnerability](https://github.com/wwewtech/motion-reel-studio/security/advisories/new).
+If it is unavailable, write to `security@users.noreply.github.com`. Describe:
 
 - what is vulnerable,
 - reproduction steps,

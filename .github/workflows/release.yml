@@ -36,10 +36,13 @@ jobs:
       - name: Pack release archive
         run: node tools/pack-release.mjs --no-build
 
+      - name: Build release notes from CHANGELOG
+        run: node tools/release-notes.mjs --out release/RELEASE_NOTES.md
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          body_path: release/RELEASE_NOTES.md
           fail_on_unmatched_files: true
           files: |
             release/*.tar.gz

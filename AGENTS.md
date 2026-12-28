@@ -36,6 +36,7 @@ tools/fetch-open-ui.mjs     # rebuilds public/assets/open-ui/catalog.json
 tools/render-reel.mjs       # offline MP4 renderer (headless Chrome + ffmpeg)
 tools/render-demo.mjs       # README demo clip (MP4 + GIF) via render-reel
 tools/pack-release.mjs      # release archive + SHA-256 in release/
+tools/release-notes.mjs     # GitHub release notes from the CHANGELOG section
 tools/deploy-pages.mjs      # build with base and publish dist/ to gh-pages
 tools/smoke.mjs            # headless-Chrome smoke of dist/ (43 checks, used by CI)
 tools/check-en.mjs         # walks the English UI, fails on visible Cyrillic
@@ -114,6 +115,7 @@ npm run render -- --reel neon-audit   # MP4 1080×1920; needs ffmpeg + Chrome
 npm run screenshots # re-capture docs/screenshots from dist/ (hero is DPR 2)
 npm run demo        # re-render docs/demo/ (10s clip MP4 + GIF)
 npm run release:pack # build release/ archive + checksum (needs CHANGELOG entry)
+npm run release:notes # regenerate release/RELEASE_NOTES-<version>.md from CHANGELOG
 npm run smoke       # 43 browser checks against dist/ (needs npm run build)
 npm run smoke:en    # scans the English UI for leftover Russian text
 npm run i18n:check  # visible catalogue strings must have an English overlay entry

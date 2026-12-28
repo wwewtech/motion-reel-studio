@@ -19,8 +19,9 @@
 
 ## Как сообщить
 
-Не заводите публичный issue. Напишите в личку мейнтейнеру или на
-`security@users.noreply.github.com`. Опишите:
+Не заводите публичный issue. Используйте приватный канал GitHub:
+[Security → Report a vulnerability](https://github.com/wwewtech/motion-reel-studio/security/advisories/new).
+Если он недоступен, напишите на `security@users.noreply.github.com`. Опишите:
 
 - что уязвимо,
 - шаги воспроизведения,

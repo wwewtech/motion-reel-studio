@@ -2,7 +2,7 @@
 
 <p align="center"><a href="RELEASE.en.md">English</a> · <strong>Русский</strong></p>
 
-Текущая версия: **1.2.0** (см. `package.json`, `CHANGELOG.md`).
+Текущая версия: **1.2.1** (см. `package.json`, `CHANGELOG.md`).
 
 ## Как выпустить
 
@@ -39,10 +39,10 @@
    Если экшены недоступны (см. «Публикация и правовые оговорки»), архив из `release/` можно приложить
    к релизу вручную: `gh release create vx.y.z release/*.tar.gz release/*.sha256`.
 
-## Что проверено для 1.2.0
+## Что проверено для 1.2.1
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
-- Vitest — 121 тест в 30 файлах (включая `src/release.test.ts`,
+- Vitest — 122 теста в 30 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,
   `src/ui/pageMeta.test.ts`).
