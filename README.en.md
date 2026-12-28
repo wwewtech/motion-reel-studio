@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/tests-121%20passing-2E7D32.svg" alt="121 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
+  <a href="https://wwewtech.github.io/motion-reel-studio/"><img src="https://img.shields.io/badge/live%20site-open-2E7D32.svg" alt="Live site" /></a>
 </p>
 
 <p align="center">
@@ -38,6 +39,8 @@ Motion Reel Studio is not a video editor — it is a **builder and player for de
 Every reel is described by data: scenes with exact boundaries, easing, transitions and sound cues.
 The studio computes the frame from that description, so you can stop at any moment and compare it
 with the original MP4, while `npm run render` assembles the same reel into an MP4 frame by frame.
+
+**Live version:** [wwewtech.github.io/motion-reel-studio](https://wwewtech.github.io/motion-reel-studio/).
 
 | Player                                 | Render                                |
 | -------------------------------------- | ------------------------------------- |
@@ -260,7 +263,7 @@ enters the bundle.
 - [Design system](docs/DESIGN-SYSTEM.en.md) — tokens, rules, file ownership.
 - [Assets and licences](docs/ASSETS.en.md) — provenance of icons, logos, videos and photos.
 - [Open UI](docs/open-ui.en.md) — what is vendored, how to rebuild it, licence caveats.
-- [Release checklist](docs/RELEASE.en.md) — release steps and publication blockers.
+- [Release checklist](docs/RELEASE.en.md) — release steps and publication caveats.
 - [CHANGELOG.md](CHANGELOG.md) — history of changes.
 
 ## Release
@@ -272,11 +275,11 @@ $EDITOR CHANGELOG.md
 
 # 2. Build the site archive and its checksum
 npm run release:pack
-# → release/motion-reel-studio-1.1.0.tar.gz + .sha256
+# → release/motion-reel-studio-1.2.0.tar.gz + .sha256
 
 # 3. Commit and tag
-git add -A && git commit -m "release: 1.1.0"
-git tag -a v1.1.0 -m "Motion Reel Studio 1.1.0"
+git add -A && git commit -m "release: 1.2.0"
+git tag -a v1.2.0 -m "Motion Reel Studio 1.2.0"
 git push && git push --follow-tags
 ```
 
@@ -287,7 +290,7 @@ unavailable.
 
 The archive unpacks into `motion-reel-studio-<version>/` and contains `dist/` (the static site),
 README, LICENSE, CHANGELOG and `docs/` (architecture, asset licences). Serve the site with any
-static server, for example `npx serve motion-reel-studio-1.1.0/dist`. The archives themselves are not
+static server, for example `npx serve motion-reel-studio-1.2.0/dist`. The archives themselves are not
 committed — `npm run release:pack` rebuilds them.
 
 ## Contributing
@@ -300,4 +303,5 @@ Send a PR — see [CONTRIBUTING.md](CONTRIBUTING.en.md); the rules are in
 The code is [MIT](LICENSE). Icons, logos and portraits come from third-party sets under their own
 licences; the Open UI index is metadata of a public catalogue with no declared licence. The full
 breakdown is in [docs/ASSETS.md](docs/ASSETS.en.md). Two photos of real people under `public/assets/`
-are marked as unverified and must be replaced before a public release.
+are part of the reconstructed reels; their rights are not confirmed and they will be replaced
+on a rights holder’s request.

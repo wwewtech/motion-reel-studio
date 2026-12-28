@@ -1,7 +1,7 @@
 {
   "name": "motion-reel-studio",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Frame-accurate motion graphics studio: deterministic reel timeline, 120 fps playback, Web Audio sound design, Open UI references and a 2500+ icon & component library.",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,7 @@
   "bugs": {
     "url": "https://github.com/wwewtech/motion-reel-studio/issues"
   },
-  "homepage": "https://github.com/wwewtech/motion-reel-studio#readme",
+  "homepage": "https://wwewtech.github.io/motion-reel-studio/",
   "engines": {
     "node": ">=22.12.0"
   },

@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English</strong> · <a href="RELEASE.md">Русский</a></p>
 
-Current version: **1.1.0** (see `package.json`, `CHANGELOG.md`).
+Current version: **1.2.0** (see `package.json`, `CHANGELOG.md`).
 
 ## How to release
 
@@ -36,10 +36,10 @@ Current version: **1.1.0** (see `package.json`, `CHANGELOG.md`).
 
 4. The `v*` tag starts the **Release** workflow: `format:check`, `typecheck`, tests,
    build, packaging and publishing a GitHub Release with the archive and SHA-256.
-   If Actions are unavailable (see "Blockers"), attach the archive from `release/`
+   If Actions are unavailable (see "Publishing and rights caveats"), attach the archive from `release/`
    manually: `gh release create vx.y.z release/*.tar.gz release/*.sha256`.
 
-## What was verified for 1.1.0
+## What was verified for 1.2.0
 
 - `tsc --noEmit` (`strict: true`) — no errors.
 - Vitest — 121 tests in 30 files (including `src/release.test.ts`,
@@ -47,7 +47,7 @@ Current version: **1.1.0** (see `package.json`, `CHANGELOG.md`).
   `src/i18n/dataEn.test.ts`, `src/i18n/localizeTree.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,
   `src/ui/pageMeta.test.ts`).
-- `npm run build` — main bundle 594 KB (172 KB gzip), icon pack 1.25 MB
+- `npm run build` — main bundle ~597 KB (173 KB gzip), icon pack 1.25 MB
   (359 KB gzip), English data overlay 134 KB (46 KB gzip), CSS 107 KB (18 KB gzip).
 - `npm run i18n:check` — all 1542 visible catalogue strings have an English translation.
 - `npx prettier --check .` — clean.
@@ -63,21 +63,20 @@ Current version: **1.1.0** (see `package.json`, `CHANGELOG.md`).
   server: Open UI and the player work.
 - `npm audit` — 0 vulnerabilities.
 
-## Public release blockers
+## Publishing and rights caveats
 
 - **Photos of people.** `public/assets/avatar-sachkov.png` and
-  `public/assets/avatar-alekseev.png` are photos of real people, rights not confirmed.
-  They are baked into reconstructed frames and into `docs/demo/`, `docs/screenshots/`.
-  Before a public release, either obtain permission or replace the avatars (and
-  re-capture the demo and screenshots).
-- **Open UI licence.** The source repository has no LICENSE. Only the metadata index is
-  vendored; media and guides load from the original hosts. Before a public release,
-  obtain written permission or drop the section — details in [open-ui.md](open-ui.en.md).
-- **GitHub Actions.** The private repository does not run the workflow:
-  "recent account payments have failed or your spending limit needs to be increased".
-  Public repositories get free standard runners, but that is not a guarantee —
-  check Billing after changing visibility. `npm run release:pack` works locally and
-  does not depend on Actions.
+  `public/assets/avatar-alekseev.png` are photos of real people; their rights are
+  not confirmed. They are part of the reconstructed frames, `docs/demo/` and
+  `docs/screenshots/`. A rights holder can ask for a photo to be removed; the
+  avatars would then be replaced and the demo and screenshots re-captured.
+- **Open UI licence.** The source repository has no LICENSE. Only the metadata
+  index is vendored; media and guides load from the original hosts. Details are
+  in [open-ui.md](open-ui.en.md). The index will be corrected or removed on a
+  rights holder's request.
+- **GitHub Actions.** The `Release` workflow packs the archive and publishes a
+  GitHub Release on a `v*` tag. `npm run release:pack` works locally and does
+  not depend on Actions.
 
 ## Known limitations
 

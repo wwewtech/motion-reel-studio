@@ -2,7 +2,7 @@
 
 <p align="center"><a href="RELEASE.en.md">English</a> · <strong>Русский</strong></p>
 
-Текущая версия: **1.1.0** (см. `package.json`, `CHANGELOG.md`).
+Текущая версия: **1.2.0** (см. `package.json`, `CHANGELOG.md`).
 
 ## Как выпустить
 
@@ -36,17 +36,17 @@
 
 4. Тег `v*` запускает workflow **Release**: `format:check`, `typecheck`, тесты,
    сборка, упаковка и публикация GitHub Release с архивом и SHA-256.
-   Если экшены недоступны (см. «Блокеры»), архив из `release/` можно приложить
+   Если экшены недоступны (см. «Публикация и правовые оговорки»), архив из `release/` можно приложить
    к релизу вручную: `gh release create vx.y.z release/*.tar.gz release/*.sha256`.
 
-## Что проверено для 1.1.0
+## Что проверено для 1.2.0
 
 - `tsc --noEmit` (теперь `strict: true`) — без ошибок.
 - Vitest — 121 тест в 30 файлах (включая `src/release.test.ts`,
   `src/audio/soundEngine.test.ts`, `src/components/studio/TransportBar.test.tsx`,
   `src/library/componentManifest.test.ts`, `src/library/iconExport.test.ts`,
   `src/ui/pageMeta.test.ts`).
-- `npm run build` — основной бандл 594 КБ (172 КБ gzip), пак иконок 1.25 МБ
+- `npm run build` — основной бандл ~597 КБ (173 КБ gzip), пак иконок 1.25 МБ
   (359 КБ gzip), оверлей переводов 134 КБ (46 КБ gzip), CSS 107 КБ (18 КБ gzip).
 - `npx prettier --check .` — чисто.
 - `npm run i18n:check` — все 1542 видимые строки каталога имеют английский перевод.
@@ -64,22 +64,20 @@
   Open UI и плеер работают.
 - `npm audit` — 0 уязвимостей.
 
-## Блокеры публичного релиза
+## Публикация и правовые оговорки
 
 - **Фотографии людей.** `public/assets/avatar-sachkov.png` и
   `public/assets/avatar-alekseev.png` — фото конкретных людей, права не
-  подтверждены. Они вшиты в кадры реконструкций и в `docs/demo/`,
-  `docs/screenshots/`. Перед публичным релизом нужно либо получить разрешение,
-  либо заменить аватары (и переснять демо/скриншоты).
+  подтверждены. Они входят в реконструкции кадров, `docs/demo/` и
+  `docs/screenshots/`. Правообладатель может попросить убрать фото — тогда
+  аватары заменяют и переснимают демо и скриншоты.
 - **Лицензия Open UI.** В репозитории-источнике нет LICENSE. Вендорен только
-  индекс метаданных; медиа и гиды грузятся с исходных хостов. Перед публичным
-  релизом желательно получить письменное разрешение или убрать раздел —
-  подробности в [open-ui.md](open-ui.md).
-- **GitHub Actions.** Приватный репозиторий не запускает workflow:
-  «recent account payments have failed or your spending limit needs to be
-  increased». Публичные репозитории получают бесплатные стандартные раннеры,
-  но это не гарантия — проверьте Billing после смены видимости. `npm run
-release:pack` работает локально и от Actions не зависит.
+  индекс метаданных; медиа и гиды грузятся с исходных хостов. Подробности —
+  в [open-ui.md](open-ui.md). Индекс поправят или уберут по запросу
+  правообладателя.
+- **GitHub Actions.** Workflow `Release` упаковывает архив и публикует GitHub
+  Release по тегу `v*`. `npm run release:pack` работает локально и от Actions
+  не зависит.
 
 ## Известные ограничения
 

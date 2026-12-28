@@ -46,9 +46,9 @@ video). If you bump `COMMIT` in the script, update `OPEN_UI_COMMIT` in
 Upstream **has no licence file**, therefore:
 
 - the vendored script's code and our integration are under this repository's MIT licence;
-- Open UI metadata and media belong to their authors; until explicit
-  permission/licence is obtained, do not republish the media in your builds and do not
-  distribute a mirror of the catalogue;
+- Open UI metadata and media belong to their authors; media is not vendored and
+  loads from the original hosts, while the repository carries only the metadata
+  index; the index will be corrected or removed on a rights holder’s request;
 - the UI always names the source and links to the original.
 
 If the Open UI author adds a licence, update this file and `docs/ASSETS.md`.

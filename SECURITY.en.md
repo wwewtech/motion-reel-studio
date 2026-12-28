@@ -6,7 +6,8 @@
 
 | Version | Supported |
 | ------- | --------- |
-| 1.1.x   | ✅        |
+| 1.2.x   | ✅        |
+| 1.1.x   | ❌        |
 | 1.0.x   | ❌        |
 
 ## What counts as a vulnerability

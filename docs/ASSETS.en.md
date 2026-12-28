@@ -30,10 +30,10 @@ Two files are used as avatars in reel scenes:
 - `public/assets/avatar-sachkov.png`
 - `public/assets/avatar-alekseev.png`
 
-These are photographs of real people. The rights to them are **not confirmed**, and
-before a public release they must either be replaced with our own/stock images or
-cleared with permission. Until that is done, do not publish the repository and the
-demo site openly.
+These are photographs of real people. The rights to them are **not confirmed**;
+they are used as part of the reconstructed reels, the demo and the screenshots.
+If you are a rights holder and want a photo removed, open an issue or contact
+the maintainer — the file will be replaced.
 
 ## Video
 

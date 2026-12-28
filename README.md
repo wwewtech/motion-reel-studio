@@ -20,6 +20,7 @@
   <img src="https://img.shields.io/badge/React-19-149ECA.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/tests-121%20passing-2E7D32.svg" alt="121 tests" />
   <a href="docs/open-ui.md"><img src="https://img.shields.io/badge/Open%20UI-2%20475%20references-111827.svg" alt="Open UI: 2475 references" /></a>
+  <a href="https://wwewtech.github.io/motion-reel-studio/"><img src="https://img.shields.io/badge/live%20site-open-2E7D32.svg" alt="Live site" /></a>
 </p>
 
 ![Плеер Motion Reel Studio: кадр ролика, таймлайн со сценами и звуковыми метками, рельс сцен](docs/screenshots/hero.png)
@@ -38,6 +39,8 @@ Motion Reel Studio — не видеоредактор, а **конструкт�
 Каждый ролик описан данными: сцены с точными границами, easing, переходы и звуковые cues.
 Из этого описания студия строит кадр, который можно остановить на любом моменте и сравнить
 с оригинальным MP4, а `npm run render` собирает тот же ролик в MP4 покадрово.
+
+**Живая версия:** [wwewtech.github.io/motion-reel-studio](https://wwewtech.github.io/motion-reel-studio/).
 
 | Плеер                            | Рендер                                |
 | -------------------------------- | ------------------------------------- |
@@ -258,7 +261,7 @@ CSS — 107 КБ (18 КБ gzip). Индекс Open UI лежит отдельн�
 - [Дизайн-система](docs/DESIGN-SYSTEM.md) — токены, правила, владение файлами.
 - [Ассеты и лицензии](docs/ASSETS.md) — происхождение иконок, логотипов, видео и фото.
 - [Open UI](docs/open-ui.md) — что вендорено, как пересобрать, что с лицензией.
-- [Релизный чеклист](docs/RELEASE.md) — шаги выпуска и блокеры публикации.
+- [Релизный чеклист](docs/RELEASE.md) — шаги выпуска и ограничения публикации.
 - [CHANGELOG.md](CHANGELOG.md) — история изменений.
 
 ## Релиз
@@ -270,11 +273,11 @@ $EDITOR CHANGELOG.md
 
 # 2. Собрать архив сайта и контрольную сумму
 npm run release:pack
-# → release/motion-reel-studio-1.1.0.tar.gz + .sha256
+# → release/motion-reel-studio-1.2.0.tar.gz + .sha256
 
 # 3. Закоммитить и поставить тег
-git add -A && git commit -m "release: 1.1.0"
-git tag -a v1.1.0 -m "Motion Reel Studio 1.1.0"
+git add -A && git commit -m "release: 1.2.0"
+git tag -a v1.2.0 -m "Motion Reel Studio 1.2.0"
 git push && git push --follow-tags
 ```
 
@@ -286,7 +289,7 @@ GitHub Release. Упаковка не зависит от GitHub Actions — `np
 Архив распаковывается в `motion-reel-studio-<version>/`; внутри `dist/` (готовый
 статический сайт), README, LICENSE, CHANGELOG и `docs/` (архитектура, лицензии ассетов).
 Сайт можно раздавать любым статическим сервером, например
-`npx serve motion-reel-studio-1.1.0/dist`. Сами архивы в git не коммитятся — их
+`npx serve motion-reel-studio-1.2.0/dist`. Сами архивы в git не коммитятся — их
 пересобирает `npm run release:pack`.
 
 ## Contributing
@@ -299,7 +302,8 @@ GitHub Release. Упаковка не зависит от GitHub Actions — `np
 Код — [MIT](LICENSE). Иконки, логотипы и портреты пришли из сторонних наборов со своими
 лицензиями; индекс Open UI — метаданные публичного каталога без заявленной лицензии.
 Полный разбор — в [docs/ASSETS.md](docs/ASSETS.md). Две фотографии реальных людей в
-`public/assets/` помечены как непроверенные — перед публичным релизом их нужно заменить.
+`public/assets/` используются как часть реконструкции роликов; права на них не
+подтверждены — по запросу правообладателя файлы заменят.
 
 ## English
 
